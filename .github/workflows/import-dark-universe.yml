@@ -1,0 +1,45 @@
+name: Import Dark Universe into games repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out games repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Check out original game source
+        uses: actions/checkout@v4
+        with:
+          repository: no1owns/ForgeHQ
+          ref: main
+          path: source-forgehq
+          persist-credentials: false
+
+      - name: Import complete game folder
+        run: |
+          test -f source-forgehq/projects/games/dark-universe/index.html
+          test -f source-forgehq/projects/games/dark-universe/dark-universe-it.html
+          mkdir -p games/dark-universe
+          cp -a source-forgehq/projects/games/dark-universe/. games/dark-universe/
+          rm -rf source-forgehq
+          touch .nojekyll
+
+      - name: Commit imported game files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games/dark-universe .nojekyll
+          if git diff --cached --quiet; then
+            echo "Game files already imported."
+          else
+            git commit -m "Import Dark Universe game source and assets"
+            git push origin HEAD:main
+          fi
