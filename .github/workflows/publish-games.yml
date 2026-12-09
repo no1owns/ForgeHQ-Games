@@ -1,9 +1,15 @@
-name: Publish Dark Universe
+name: Publish ForgeHQ Games
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'games/**'
+      - 'shared/**'
+      - '.nojekyll'
+      - '.github/workflows/publish-games.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
@@ -21,31 +27,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out ForgeHQ source
+      - name: Check out ForgeHQ-Games
         uses: actions/checkout@v4
-        with:
-          repository: no1owns/ForgeHQ
-          ref: main
-          persist-credentials: false
 
-      - name: Check game entry point
+      - name: Validate game files
         run: |
-          test -f projects/games/dark-universe/index.html
-          test -f projects/games/dark-universe/dark-universe-it.html
-
-      - name: Prepare standalone game site
-        run: |
-          mkdir -p "$RUNNER_TEMP/dark-universe-site"
-          cp -a projects/games/dark-universe/. "$RUNNER_TEMP/dark-universe-site/"
-          touch "$RUNNER_TEMP/dark-universe-site/.nojekyll"
+          test -f index.html
+          test -f games/dark-universe/index.html
+          test -f games/dark-universe/dark-universe-it.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload game site
+      - name: Upload games site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ runner.temp }}/dark-universe-site
+          path: .
 
       - name: Deploy to GitHub Pages
         id: deployment
