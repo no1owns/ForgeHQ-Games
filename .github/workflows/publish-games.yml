@@ -1,0 +1,52 @@
+name: Publish Dark Universe
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ForgeHQ source
+        uses: actions/checkout@v4
+        with:
+          repository: no1owns/ForgeHQ
+          ref: main
+          persist-credentials: false
+
+      - name: Check game entry point
+        run: |
+          test -f projects/games/dark-universe/index.html
+          test -f projects/games/dark-universe/dark-universe-it.html
+
+      - name: Prepare standalone game site
+        run: |
+          mkdir -p "$RUNNER_TEMP/dark-universe-site"
+          cp -a projects/games/dark-universe/. "$RUNNER_TEMP/dark-universe-site/"
+          touch "$RUNNER_TEMP/dark-universe-site/.nojekyll"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload game site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/dark-universe-site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
