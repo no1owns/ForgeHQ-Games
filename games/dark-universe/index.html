@@ -298,7 +298,7 @@ const games = {
     desc: "Return to Derry, Maine. The Losers' Club is reassembling because It has come back. Navigate the sewers, confront Pennywise, collect items, manage your Sanity and Courage, and survive. A branching text RPG with real turn-based combat and an expanding map.",
     tags: ["Horror RPG", "Branching Narrative", "Turn-Based Combat", "Stephen King", "Browser Game"],
     status: "live",
-    file: "dark-universe-it.html"
+    file: "/games/dark-universe/dark-universe-it.html"
   },
   "overlook": {
     emoji: "🏨",
@@ -383,7 +383,7 @@ function closeModal() {
 
 function launchGame() {
   if (!activeGame || !activeGame.file) return;
-  window.open(activeGame.file, "_blank");
+  window.open(new URL(activeGame.file, window.location.origin).href, "_blank", "noopener");
 }
 
 function animateCounter(el, target, duration = 1200) {
