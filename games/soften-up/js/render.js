@@ -4,6 +4,7 @@
 // knowledge (see levels/gathering.js's scenery function).
 import { ctx as g } from './canvas.js';
 import { W, H, ink, paper, sage, clay } from './constants.js';
+import { idleMotionScale } from './motion.js';
 
 export function line(points, color = ink, width = 1.7) {
   g.beginPath();
@@ -179,7 +180,7 @@ export function person(p, state) {
   // A slow idle breathing/shifting motion, always present (even standing
   // still, nobody is a frozen cutout) — small enough not to fight the
   // walk-cycle bob when p.walk is active.
-  const idle = Math.sin(state.clock * 1.6 + phase) * (1 - p.walk) * 0.8;
+  const idle = Math.sin(state.clock * 1.6 + phase) * (1 - p.walk) * 0.8 * idleMotionScale;
   const b = walking + idle;
   g.save();
   g.translate(x, y);
@@ -195,7 +196,7 @@ export function person(p, state) {
   }
   if (p.role === 'helper' && !state.done[1]) {
     // A small raised-hand "ready to help" wave, gently animated.
-    const wave = Math.sin(state.clock * 4 + phase) * 3;
+    const wave = Math.sin(state.clock * 4 + phase) * 3 * idleMotionScale;
     line([[9, -5], [16, -16 + wave], [20, -14 + wave]], sage, 2);
   }
   if (p.role === 'tense' && !state.extras.mediation) {

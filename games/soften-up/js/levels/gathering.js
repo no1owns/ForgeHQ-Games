@@ -6,6 +6,7 @@
 import { line, poly, tree, bench, crate, stall, oval, duck, ripple, noticeboard, signpost, blanket } from '../render.js';
 import { W, H, ink, paper, sage, clay } from '../constants.js';
 import { ctx as g } from '../canvas.js';
+import { idleMotionScale } from '../motion.js';
 
 // The duck's position is purely a function of time — no stored state
 // needed. An ellipse inscribed in the pond (center 145,130; pond radii
@@ -139,7 +140,7 @@ export function scenery(state) {
   const pose = duckPose(state.clock);
   const trail = duckPose(state.clock - 0.6);
   ripple(trail.x, trail.y, 0.5);
-  duck(pose.x, pose.y, pose.heading, Math.sin(state.clock * 6) * 0.6);
+  duck(pose.x, pose.y, pose.heading, Math.sin(state.clock * 6) * 0.6 * idleMotionScale);
 
   // The noticeboard + its quiet mediation moment.
   noticeboard(NOTICEBOARD.x, NOTICEBOARD.y, state.extras.mediation);
