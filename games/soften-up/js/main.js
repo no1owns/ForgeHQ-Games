@@ -6,7 +6,11 @@ import { reset, hud, loop, level } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
 import { beep } from './audio.js';
 
+let hintStep = 0;
+let hintPuzzle = -1;
 function start() {
+  hintStep = 0;
+  hintPuzzle = -1;
   reset();
   state.started = true;
   $('title').hidden = true;
@@ -35,7 +39,17 @@ $('zout').onclick = () => {
   if (state.zoom === 1) state.cam = { x: 500, y: 340 };
 };
 
-$('help').onclick = () => hud(level.hintText(state));
+$('help').onclick = () => {
+  const puzzle = state.done.findIndex(v => !v);
+  if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }
+  const clues = [
+    ['Inclusion: Who seems left out?', 'Look for the isolated person on the left.', 'Invite that person, then walk toward the bench.'],
+    ['Collaboration: Some tasks need more than one person.', 'Look for two people raising their hands near the crate.', 'Invite both helpers, then walk to the crate.'],
+    ['Problem solving: Notice where people are waiting.', 'There is an unused stall beside the busy one.', 'Click or tap the closed tea stall to open it.']
+  ];
+  if (puzzle < 0) { hud(level.hintText(state)); return; }
+  hud('Hint ' + (Math.min(hintStep,2)+1) + '/3 · ' + clues[puzzle][Math.min(hintStep++,2)]);
+};
 
 $('sound').onclick = () => {
   state.sound = !state.sound;
