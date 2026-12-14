@@ -27,6 +27,7 @@ export function reset() {
   state.fx = [];
   state.zoom = 1;
   state.cam = { x: 500, y: 340 };
+  state.extras = { mediation: false };
   $('end').hidden = true;
   hud(level.INTRO_HINT);
 }
@@ -62,6 +63,7 @@ export function update(dt) {
   updatePeople(state, dt, level);
   state.fx = state.fx.filter((f) => (f.life -= dt * 0.75) > 0);
   level.checkPuzzles(state, solve);
+  level.checkExtras(state, hud);
 }
 
 export function loop(t) {

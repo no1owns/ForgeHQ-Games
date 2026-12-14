@@ -3,9 +3,23 @@
 // lives here; render.js and characters.js only know generic primitives and
 // movement patterns. A second level would be a sibling file with the same
 // shape, swapped in by engine.js.
-import { line, poly, tree, bench, crate, stall, oval } from '../render.js';
+import { line, poly, tree, bench, crate, stall, oval, duck, ripple, noticeboard, signpost, blanket } from '../render.js';
 import { W, H, ink, paper, sage, clay } from '../constants.js';
 import { ctx as g } from '../canvas.js';
+
+// The duck's position is purely a function of time — no stored state
+// needed. An ellipse inscribed in the pond (center 145,130; pond radii
+// 115,65 — see scenery()'s pond drawing below).
+function duckPose(clock) {
+  const t = clock * 0.3;
+  const rx = 55, ry = 28;
+  const x = 145 + Math.cos(t) * rx;
+  const y = 130 + Math.sin(t) * ry;
+  // Heading follows the velocity vector (tangent to the ellipse).
+  const vx = -Math.sin(t) * rx, vy = Math.cos(t) * ry;
+  const heading = Math.atan2(vy, vx);
+  return { x, y, heading };
+}
 
 export const NAME = 'The Gathering';
 export const INTRO_HINT = 'Explore the park. Notice who needs a hand.';
@@ -25,6 +39,13 @@ function rand() {
 }
 const flecks = Array.from({ length: 470 }, () => [rand() * W, rand() * H, rand() * 8 + 2, rand() * 6]);
 
+// The noticeboard group (optional "mediation" moment — see checkExtras).
+const NOTICEBOARD = { x: 195, y: 470 };
+const TENSE_A = { x: 160, y: 495 };
+const TENSE_B = { x: 235, y: 485 };
+const TENSE_RESOLVED_A = { x: 180, y: 500 };
+const TENSE_RESOLVED_B = { x: 212, y: 498 };
+
 export function createRoster() {
   return [
     { x: 125, y: 395, role: 'lonely', home: [125, 395] },
@@ -34,6 +55,8 @@ export function createRoster() {
     { x: 735, y: 345, role: 'queue', home: [735, 345] },
     { x: 790, y: 355, role: 'queue', home: [790, 355] },
     { x: 845, y: 365, role: 'queue', home: [845, 365] },
+    { x: TENSE_A.x, y: TENSE_A.y, role: 'tense', home: [TENSE_A.x, TENSE_A.y] },
+    { x: TENSE_B.x, y: TENSE_B.y, role: 'tense', home: [TENSE_B.x, TENSE_B.y] },
     ...Array.from({ length: 7 }, (_, i) => ({
       x: 90 + i * 122, y: i % 2 ? 125 : 580, role: 'wander', home: [90 + i * 122, i % 2 ? 125 : 580],
     })),
@@ -42,11 +65,15 @@ export function createRoster() {
 
 // Where a role not currently being followed should head once a puzzle is
 // solved (characters.js calls this for anyone not wandering/invited).
-export function postSolveTarget(p, done) {
+export function postSolveTarget(p, done, extras) {
   if (done[0] && p.id === 0) return { x: 205, y: 315, speed: 100 };
   if (done[1] && (p.id === 2 || p.id === 3)) return { x: 490 + (p.id - 2) * 65, y: 465, speed: 100 };
   if (done[2] && p.id >= 4 && p.id <= 6) {
     return { x: p.id === 4 ? 760 : 880 + (p.id - 5) * 35, y: p.id === 4 ? 320 : 345, speed: 90 };
+  }
+  if (p.role === 'tense' && extras && extras.mediation) {
+    const target = p.home[0] === TENSE_A.x ? TENSE_RESOLVED_A : TENSE_RESOLVED_B;
+    return { x: target.x, y: target.y, speed: 60 };
   }
   return null;
 }
@@ -101,6 +128,25 @@ export function scenery(state) {
   }
   if (state.done[0]) oval(235, 310, 40, 19, '#a7b28e33', null);
   if (state.done[2]) oval(905, 330, 36, 18, '#a7b28e33', null);
+
+  // Environmental density matching the approved title art: a signpost and
+  // a picnic blanket, purely decorative.
+  signpost(80, 560);
+  blanket(760, 560);
+
+  // The duck's ellipse path is entirely time-driven (see duckPose above);
+  // one soft ripple trails a quarter-turn behind it.
+  const pose = duckPose(state.clock);
+  const trail = duckPose(state.clock - 0.6);
+  ripple(trail.x, trail.y, 0.5);
+  duck(pose.x, pose.y, pose.heading, Math.sin(state.clock * 6) * 0.6);
+
+  // The noticeboard + its quiet mediation moment.
+  noticeboard(NOTICEBOARD.x, NOTICEBOARD.y, state.extras.mediation);
+  if (!state.extras.mediation) {
+    const midX = (TENSE_A.x + TENSE_B.x) / 2, midY = (TENSE_A.y + TENSE_B.y) / 2 - 36;
+    line([[TENSE_A.x + 14, midY], [midX, midY - 7], [TENSE_B.x - 14, midY]], clay, 1.3);
+  }
 }
 
 // --- Puzzle definitions ---
@@ -118,6 +164,21 @@ export function checkPuzzles(state, solve) {
       [2, 3].every((i) => Math.hypot(state.people[i].x - 520, state.people[i].y - 440) < 95)) {
     state.invited = state.invited.filter((i) => i !== 2 && i !== 3);
     solve(1, 520, 440, 'Two pairs of hands made light work.');
+  }
+}
+
+// An optional, undiscovered-is-fine moment: walk near the two figures by
+// the noticeboard and the moment resolves itself — no tapping required,
+// matching "direct manipulation" via simple presence/proximity rather than
+// a menu choice. Never counted in the three required marks, never blocks
+// completion, never shown unless found.
+export function checkExtras(state, hud) {
+  if (state.extras.mediation) return;
+  const midX = (TENSE_A.x + TENSE_B.x) / 2, midY = (TENSE_A.y + TENSE_B.y) / 2;
+  if (Math.hypot(state.player.x - midX, state.player.y - midY) < 55) {
+    state.extras.mediation = true;
+    state.fx.push({ x: midX, y: midY, life: 1 });
+    hud('A quiet word between two old friends.');
   }
 }
 
@@ -146,5 +207,6 @@ export function hintText(state) {
   if (!state.done[0]) return 'Invite the isolated figure at left, then walk toward the bench.';
   if (!state.done[1]) return 'Invite both helpers near the crate, then walk toward it.';
   if (!state.done[2]) return 'Tap the closed tea stall to open another serving point.';
+  if (!state.extras.mediation) return 'All three connections made. One quiet moment still waits near the noticeboard, lower left.';
   return 'All three connections made.';
 }

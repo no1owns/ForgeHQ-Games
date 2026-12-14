@@ -66,6 +66,13 @@ export function tree(x, y, s) {
     const xx = Math.cos(a) * r, yy = -70 + Math.sin(a) * r * 0.75;
     line([[xx - 3, yy], [xx, yy + 4], [xx + 4, yy]], ink, 1);
   }
+  // Interior hatching for canopy depth, closer to the approved title art's
+  // density — a sparser ring of ticks nested inside the outer foliage edge.
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.9 + 0.6, r = 4 + (i % 4) * 4;
+    const xx = Math.cos(a) * r, yy = -70 + Math.sin(a) * r * 0.7;
+    line([[xx - 2, yy], [xx + 2, yy + 2.5]], '#4a4940aa', 0.9);
+  }
   g.restore();
 }
 
@@ -86,6 +93,70 @@ export function crate(x, y, solved) {
   line([[x + 4, y + 20], [x + 26, y - 12]]);
 }
 
+// A small swimming duck — purely decorative, autonomous (the level drives
+// its position each frame; this just draws it at whatever point it's
+// reached). `heading` in radians points the bill the way it's travelling.
+export function duck(x, y, heading, bob) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(heading);
+  oval(0, bob, 11, 7, paper, ink, 1.4);
+  oval(8, -4 + bob, 5, 4.5, paper, ink, 1.3);
+  line([[12, -4 + bob], [16, -3 + bob], [12, -2 + bob]], ink, 1.2);
+  g.restore();
+}
+
+// A gentle expanding ripple behind a swimming duck.
+export function ripple(x, y, age) {
+  const r = 4 + age * 26;
+  oval(x, y, r, r * 0.45, null, `rgba(48,47,41,${Math.max(0, 0.25 - age * 0.25)})`, 1);
+}
+
+// The community noticeboard — matches the approved title art's easel with
+// pinned squares. `pinned` lights up with a small heart once the nearby
+// mediation moment (see levels/gathering.js) has been resolved.
+export function noticeboard(x, y, pinned) {
+  g.save();
+  g.translate(x, y);
+  line([[-30, 40], [-24, -46], [24, -46], [30, 40]], ink, 2);
+  poly([[-26, -44], [26, -44], [24, 2], [-24, 2]], paper);
+  const squares = [[-14, -32], [8, -30], [-12, -14], [10, -12]];
+  squares.forEach(([sx, sy], i) => {
+    poly([[sx - 7, sy - 6], [sx + 7, sy - 6], [sx + 7, sy + 6], [sx - 7, sy + 6]], i === 3 && pinned ? sage : '#eeebdf');
+  });
+  if (pinned) {
+    line([[6, -16], [10, -11], [16, -19]], clay, 2.2);
+  }
+  g.restore();
+}
+
+// A simple two-arm signpost — pure environmental detail, matches the
+// approved title art, no interaction (yet).
+export function signpost(x, y) {
+  g.save();
+  g.translate(x, y);
+  line([[0, 40], [0, -40]], ink, 2.4);
+  poly([[2, -34], [34, -30], [34, -18], [2, -22]], paper);
+  poly([[-2, -20], [-34, -16], [-34, -4], [-2, -8]], paper);
+  for (let i = 0; i < 2; i++) line([[6 + i * 10, -28], [26 + i * 2, -27]], ink, 0.9);
+  for (let i = 0; i < 2; i++) line([[-6 - i * 10, -14], [-26 - i * 2, -13]], ink, 0.9);
+  g.restore();
+}
+
+// A loose picnic blanket with a basket — decorative density near the van,
+// matching the title art's gift-box/crate clutter.
+export function blanket(x, y) {
+  g.save();
+  g.translate(x, y);
+  poly([[-34, -10], [30, -16], [38, 14], [-26, 20]], '#eeebdf');
+  line([[-20, -6], [-16, 16]], '#c8c2b4', 1);
+  line([[2, -11], [6, 17]], '#c8c2b4', 1);
+  line([[20, -14], [24, 15]], '#c8c2b4', 1);
+  poly([[-6, -2], [16, -5], [18, 9], [-4, 12]], paper);
+  line([[-4, -2], [-4, -9], [6, -9], [6, -2]], ink, 1.4);
+  g.restore();
+}
+
 export function stall(x, y, second, solved) {
   const k = second ? 0.75 : 1;
   g.save();
@@ -103,7 +174,13 @@ export function stall(x, y, second, solved) {
 
 export function person(p, state) {
   const { x, y } = p;
-  const b = Math.sin(state.clock * 9 + (p.phase || state.clock * 9)) * p.walk * 2;
+  const phase = p.phase || state.clock * 9;
+  const walking = Math.sin(state.clock * 9 + phase) * p.walk * 2;
+  // A slow idle breathing/shifting motion, always present (even standing
+  // still, nobody is a frozen cutout) — small enough not to fight the
+  // walk-cycle bob when p.walk is active.
+  const idle = Math.sin(state.clock * 1.6 + phase) * (1 - p.walk) * 0.8;
+  const b = walking + idle;
   g.save();
   g.translate(x, y);
   oval(0, 11, 12, 4, '#302f2912', null);
@@ -115,6 +192,16 @@ export function person(p, state) {
   }
   if (p.role === 'queue' && !state.done[2]) {
     line([[-6, -37], [0, -44], [5, -38], [10, -45]], clay, 2);
+  }
+  if (p.role === 'helper' && !state.done[1]) {
+    // A small raised-hand "ready to help" wave, gently animated.
+    const wave = Math.sin(state.clock * 4 + phase) * 3;
+    line([[9, -5], [16, -16 + wave], [20, -14 + wave]], sage, 2);
+  }
+  if (p.role === 'tense' && !state.extras.mediation) {
+    // Arms folded, a small closed-off posture rather than a face — this
+    // game never draws an angry/sad face, only body language.
+    line([[-9, -6], [2, -2], [-7, 2]], clay, 2);
   }
   oval(0, -22 + b, 8, 9, paper);
   g.beginPath();
@@ -131,7 +218,9 @@ export function person(p, state) {
   line([[-7, 8], [-8 + a, 17], [-12 + a, 18]], ink, 2);
   line([[7, 8], [8 - a, 17], [12 - a, 18]], ink, 2);
   line([[-10, -4], [-15, -1 + a * 0.4]], ink, 2);
-  line([[10, -4], [15, -1 - a * 0.4]], ink, 2);
+  if (!(p.role === 'helper' && !state.done[1])) {
+    line([[10, -4], [15, -1 - a * 0.4]], ink, 2);
+  }
   if (p === state.player) {
     g.fillStyle = ink;
     g.font = '10px system-ui';

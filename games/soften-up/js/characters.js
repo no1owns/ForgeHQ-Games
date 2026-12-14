@@ -20,10 +20,13 @@ export function go(p, x, y, dt, speed) {
 
 // A 'wander' character drifts in a loose ellipse around its home point —
 // never far, never still, no two wanderers synced (phase offset per id).
-export function wanderTarget(p, clock) {
+// `amp` scales the drift radius — a smaller value reads as someone
+// comfortably settled in one spot (see role 'friend' below) rather than
+// strolling the park.
+export function wanderTarget(p, clock, amp = 1) {
   return {
-    x: p.home[0] + Math.sin(clock * 0.18 + p.phase) * 38,
-    y: p.home[1] + Math.cos(clock * 0.22 + p.phase) * 22,
+    x: p.home[0] + Math.sin(clock * 0.18 + p.phase) * 38 * amp,
+    y: p.home[1] + Math.cos(clock * 0.22 + p.phase) * 22 * amp,
   };
 }
 
@@ -40,8 +43,8 @@ const WANDER_SPEED = 35;
 const FOLLOW_SPEED = 145;
 
 // Advances every non-player character one frame. `level` supplies
-// postSolveTarget(person, done) -> {x,y,speed} | null for any role this
-// generic logic doesn't already cover (wandering, following).
+// postSolveTarget(person, done, extras) -> {x,y,speed} | null for any role
+// this generic logic doesn't already cover (wandering, following).
 export function updatePeople(state, dt, level) {
   state.people.forEach((p) => {
     const followIndex = state.invited.indexOf(p.id);
@@ -51,8 +54,13 @@ export function updatePeople(state, dt, level) {
     } else if (p.role === 'wander') {
       const t = wanderTarget(p, state.clock);
       go(p, t.x, t.y, dt, WANDER_SPEED);
+    } else if (p.role === 'friend') {
+      // Settled by the pond, not strolling — a tight, slow drift instead
+      // of standing perfectly frozen.
+      const t = wanderTarget(p, state.clock * 0.6, 0.3);
+      go(p, t.x, t.y, dt, 18);
     } else {
-      const t = level.postSolveTarget(p, state.done);
+      const t = level.postSolveTarget(p, state.done, state.extras);
       if (t) go(p, t.x, t.y, dt, t.speed);
       else p.walk = 0;
     }

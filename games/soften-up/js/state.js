@@ -17,4 +17,8 @@ export const state = {
   fx: [],
   sound: false,
   keys: {},
+  // Optional, non-required moments — distinct from `done` (the three
+  // required puzzles the HUD counts and the ending copy refers to as
+  // "three little changes"). Bonus content the player can find or skip.
+  extras: { mediation: false },
 };
