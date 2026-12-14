@@ -2,20 +2,18 @@
 
 People are the puzzle.
 
-## V1 — The Gathering
+## V1: The Gathering
 
-A hand-drawn social puzzle game. Approved art direction: organic black ink, warm paper, restrained clay and sage accents, expressive simplified people, layered illustrated environments. Gameplay prioritizes spatial exploration, direct interaction, and visible social consequences over reading or quizzes.
+A hand-drawn social puzzle game. The approved V1 gameplay is in `index.html`, and the approved title artwork is in `assets/title-screen.png`. No npm, backend, or paid services are required. The HTML was compared against the original standalone prototype and matches exactly after replacing its embedded PNG data URI with the relative asset path. The asset's presence is verified; fresh browser QA is pending.
 
-## Integration
+## Run locally
 
-The approved V1 is supplied separately as a static HTML integration package with `index.html` and `assets/title-screen.png`. Those files are pending upload; this README alone is not a playable game. No npm or backend is required for V1.
+From the repository root: `python3 -m http.server 8000`, then open `http://localhost:8000/games/soften-up/`.
 
-Keep existing games, redirects, hosting configuration, and production main unchanged until review. Target route after approval: `/games/soften-up/`.
+## Development
 
-## Next milestones
+Work on `develop/soften-up` and review draft PR #1. Keep main, existing games, redirects, DNS, and hosting configuration unchanged until Ayo approves publishing. Intended public route: `/games/soften-up/`.
 
-- Import the approved V1 and verify desktop and mobile controls.
-- Modularize game engine, characters, levels, audio, and styles.
-- Improve original hand-inked environments, character animation, and autonomous behavior.
-- Test puzzle discoverability and replayability before adding more levels.
-- Open a pull request for review before publishing.
+Art direction: organic black ink on warm paper, restrained clay and sage, expressive simple human figures, rich layered environments with depth. KIDS is a character/motion reference; Hidden Folks is a spatial/illustration reference. Create original assets. Gameplay prioritizes exploration, direct manipulation, group behavior and consequences over text or quizzes.
+
+See `CLAUDE-HANDOFF.md` for the next build and acceptance criteria.
