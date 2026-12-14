@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Soften Up · The Gathering</title>
+<link rel="stylesheet" href="css/soften-up.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Soften Up.</h1>
+    <small>FIELD NOTES / 01 · THE GATHERING</small>
+  </header>
+  <div id="hud">
+    <div id="marks" aria-label="Three puzzles"><span>1</span><span>2</span><span>3</span></div>
+    <div id="hint" aria-live="polite">People are the puzzle.</div>
+    <button id="sound" aria-pressed="false">Sound off</button>
+  </div>
+  <div id="stage">
+    <canvas id="world" width="1000" height="680" aria-label="Park social puzzle. Tap ground to walk, tap people to invite, tap objects to interact."></canvas>
+    <div id="title"><button id="play">▶ Play</button></div>
+    <div id="end" hidden>
+      <h2>Better together.</h2>
+      <p>Three little changes. One happier gathering.</p>
+      <button id="again">Play again</button>
+    </div>
+  </div>
+  <div id="tools">
+    <button id="move" class="active">Explore</button>
+    <button id="pan">Pan</button>
+    <button id="zin" aria-label="Zoom in">+</button>
+    <button id="zout" aria-label="Zoom out">−</button>
+    <button id="help">Hint</button>
+    <button id="reset">Restart</button>
+    <small>Tap people to invite them. Tap objects to act. Drag in Pan mode.</small>
+  </div>
+  <footer>Prototype 01 · Original procedural ink-style artwork · No account or network required</footer>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

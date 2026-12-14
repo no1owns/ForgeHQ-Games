@@ -1,0 +1,152 @@
+[
+  {
+    "section": "desktop-1280x800",
+    "msg": "page load: 53ms",
+    "t": 1797228296223
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "captured title screen",
+    "t": 1797228296619
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "title-screen.png decodes: true",
+    "t": 1797228296627
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "clicked Play, captured gameplay start",
+    "t": 1797228297151
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "canvas rect: {\"x\":90,\"y\":112,\"width\":1100,\"height\":748}",
+    "t": 1797228297172
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "puzzle1 invite hint: \"An invitation. Where could they belong?\"",
+    "t": 1797228297332
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "puzzle1 solved: true",
+    "t": 1797228299837
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "puzzle2 solved: true",
+    "t": 1797228303199
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "puzzle3 solved: true",
+    "t": 1797228304056
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "end screen visible: true",
+    "t": 1797228305603
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "after restart, marks reset: [false,false,false]",
+    "t": 1797228306089
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "sound toggled, aria-pressed=true",
+    "t": 1797228306215
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "pan drag produced a different frame: true",
+    "t": 1797228306730
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "keyboard movement exercised (ArrowRight)",
+    "t": 1797228308550
+  },
+  {
+    "section": "desktop-1280x800",
+    "msg": "console errors: [\"Failed to load resource: the server responded with a status of 404 (File not found)\",\"Failed to load resource: the server responded with a status of 404 (File not found)\"]",
+    "t": 1797228308550
+  },
+  {
+    "section": "mobile-iphone13-portrait",
+    "msg": "captured title screen",
+    "t": 1797228309105
+  },
+  {
+    "section": "mobile-iphone13-portrait",
+    "msg": "canvas rect: {\"x\":0,\"y\":146,\"width\":390,\"height\":265.1875}",
+    "t": 1797228309674
+  },
+  {
+    "section": "mobile-iphone13-portrait",
+    "msg": "puzzle1 solved via touch: true",
+    "t": 1797228312386
+  },
+  {
+    "section": "mobile-iphone13-portrait",
+    "msg": "tool button sizes: [{\"id\":\"move\",\"w\":73,\"h\":44},{\"id\":\"pan\",\"w\":48,\"h\":44},{\"id\":\"zin\",\"w\":44,\"h\":44},{\"id\":\"zout\",\"w\":44,\"h\":44},{\"id\":\"help\",\"w\":50,\"h\":44},{\"id\":\"reset\",\"w\":71,\"h\":44}]",
+    "t": 1797228312464
+  },
+  {
+    "section": "mobile-iphone13-portrait",
+    "msg": "console errors: none",
+    "t": 1797228312464
+  },
+  {
+    "section": "mobile-iphone13-landscape",
+    "msg": "captured title screen",
+    "t": 1797228313027
+  },
+  {
+    "section": "mobile-iphone13-landscape",
+    "msg": "canvas rect: {\"x\":239.21875,\"y\":86,\"width\":271.578125,\"height\":184.671875}",
+    "t": 1797228313607
+  },
+  {
+    "section": "mobile-iphone13-landscape",
+    "msg": "puzzle1 solved via touch: true",
+    "t": 1797228316285
+  },
+  {
+    "section": "mobile-iphone13-landscape",
+    "msg": "tool button sizes: [{\"id\":\"move\",\"w\":81,\"h\":39},{\"id\":\"pan\",\"w\":56,\"h\":39},{\"id\":\"zin\",\"w\":39,\"h\":39},{\"id\":\"zout\",\"w\":39,\"h\":39},{\"id\":\"help\",\"w\":58,\"h\":39},{\"id\":\"reset\",\"w\":79,\"h\":39}]",
+    "t": 1797228316354
+  },
+  {
+    "section": "mobile-iphone13-landscape",
+    "msg": "console errors: none",
+    "t": 1797228316354
+  },
+  {
+    "section": "mobile-android-small-portrait",
+    "msg": "captured title screen",
+    "t": 1797228316821
+  },
+  {
+    "section": "mobile-android-small-portrait",
+    "msg": "canvas rect: {\"x\":0,\"y\":152,\"width\":360,\"height\":244.796875}",
+    "t": 1797228317364
+  },
+  {
+    "section": "mobile-android-small-portrait",
+    "msg": "puzzle1 solved via touch: true",
+    "t": 1797228320088
+  },
+  {
+    "section": "mobile-android-small-portrait",
+    "msg": "tool button sizes: [{\"id\":\"move\",\"w\":73,\"h\":44},{\"id\":\"pan\",\"w\":48,\"h\":44},{\"id\":\"zin\",\"w\":44,\"h\":44},{\"id\":\"zout\",\"w\":44,\"h\":44},{\"id\":\"help\",\"w\":50,\"h\":44},{\"id\":\"reset\",\"w\":71,\"h\":44}]",
+    "t": 1797228320139
+  },
+  {
+    "section": "mobile-android-small-portrait",
+    "msg": "console errors: none",
+    "t": 1797228320139
+  }
+]
