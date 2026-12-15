@@ -58,7 +58,7 @@ function handlePointerUp(e){
   // Destination taps must take precedence over nearby characters during guidance.
   const destination=state.invited.includes(0)&&!state.done[0]?[235,310]:state.invited.includes(2)&&state.invited.includes(3)&&!state.done[1]?[520,440]:null;
   if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
-    state.player.tx=destination[0]+35;state.player.ty=destination[1]-22;return;
+    state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
   }
   const target = nearestPerson(p);
   if (target) {
@@ -149,8 +149,8 @@ function openOrders(p,$){
   $('choice-feedback').textContent='Good. Now the team knows where that order belongs.';
   if(orders.every(o=>o.placed)){
    wrap.replaceChildren();const done=document.createElement('p');done.textContent='The pickup area is clear. Jo can find every ready drink.';wrap.append(done);
-   $('choice-feedback').textContent='Nice work. Now everyone can tell which drinks are ready.';
-   solve(p.id,p.x,p.y,'Nice work. Everyone can tell which drinks are ready.');
+   $('choice-feedback').textContent='Jo: Brilliant! The pickup counter makes sense again.';
+   solve(p.id,p.x,p.y,'Jo: People are getting the drinks they actually ordered. Revolutionary!');
   }
  }
  refresh();
