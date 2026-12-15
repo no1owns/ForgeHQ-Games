@@ -50,7 +50,9 @@ export function updatePeople(state, dt, level) {
   state.people.forEach((p) => {
     const followIndex = state.invited.indexOf(p.id);
     if (followIndex >= 0) {
-      const t = followTarget(state.player, followIndex);
+      const a=state.extras?.arrival;
+      const atDestination=a&&Math.hypot(state.player.tx-state.player.x,state.player.ty-state.player.y)<10;
+      const t=atDestination?{x:a[0]-24+followIndex*50,y:a[1]+24}:followTarget(state.player, followIndex);
       go(p, t.x, t.y, dt, FOLLOW_SPEED);
     } else if (p.role === 'wander') {
       const t = wanderTarget(p, state.clock);
