@@ -18,7 +18,7 @@ function start() {
   $('title').hidden = true;
 }
 
-$('level-select').onchange=()=>{ $('menu').close();selectLevel(Number($('level-select').value));start();};
+document.querySelectorAll('[data-level]').forEach(card=>card.onclick=()=>{$('menu').close();selectLevel(Number(card.dataset.level));start();});
 $('next').onclick=()=>{selectLevel(levelIndex+1);start();};
 $('passport').onclick=()=>{$('menu').close();passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
@@ -26,7 +26,7 @@ $('choice-close').onclick=()=>$('choice').hidden=true;
 $('play').onclick = start;
 $('again').onclick = start;
 $('reset').onclick = ()=>{$('menu').close();start();};
-$('menu-open').onclick=()=>{$('menu').showModal();};
+$('menu-open').onclick=()=>{document.querySelectorAll('[data-level]').forEach(card=>card.setAttribute('aria-current',Number(card.dataset.level)===levelIndex?'true':'false'));$('menu').showModal();};
 $('menu-close').onclick=()=>$('menu').close();
 $('overview').onclick=overview;
 
