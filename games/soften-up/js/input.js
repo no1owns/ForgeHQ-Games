@@ -2,11 +2,11 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
-import {point,scale,bound,zoomAt,frameConversation} from './camera.js';
+import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js';
 import { canvas } from './canvas.js';
 import { W, H } from './constants.js';
 import { state } from './state.js';
-import { hud, solve, level } from './engine.js';
+import { hud, solve, level, guideUpdate } from './engine.js';
 import { beep, effect } from './audio.js';
 
 function worldPoint(e){return point(e.clientX,e.clientY);}
@@ -43,7 +43,7 @@ function handlePointerMove(e){
  }
  if(pointers.size!==1)return;
  if(Math.hypot(next.x-next.startX,next.y-next.startY)>6)moved=true;
- if(moved){state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
+ if(moved){if(state.guide===1){state.guidePan=true;guideUpdate();}state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
 }
 function handlePointerUp(e){
  if(!pointers.has(e.pointerId))return;
@@ -55,6 +55,11 @@ function handlePointerUp(e){
    zoomAt(state.zoom*1.35,e.clientX,e.clientY);lastTap=0;return;
  }
  lastTap=now;lastPos={x:e.clientX,y:e.clientY};
+  // Destination taps must take precedence over nearby characters during guidance.
+  const destination=state.invited.includes(0)&&!state.done[0]?[235,310]:state.invited.includes(2)&&state.invited.includes(3)&&!state.done[1]?[520,440]:null;
+  if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
+    state.player.tx=destination[0]+35;state.player.ty=destination[1]-22;return;
+  }
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
@@ -67,6 +72,7 @@ function handlePointerUp(e){
       beep(state.sound);
     }
     hud(action.text);
+    if(state.guide&&target.id===0){if(action.type==='invite')focus(235,310);guideUpdate();}
     return;
   }
 

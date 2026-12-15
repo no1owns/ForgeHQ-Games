@@ -80,3 +80,16 @@ dialog small,dialog label{font:12px/1.5 system-ui}
 .order-token[aria-pressed=true]{background:#dce3cc;border:2px solid #657451}
 .order-zones{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #choice-options .order-zone{background:#e7e9d9;border-style:dashed;text-align:center;font-size:11px}
+
+#guide{position:absolute;z-index:3;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px);max-width:380px;display:flex;gap:8px;align-items:center;background:#f8f5e9f5;border:1px solid #82916e;border-radius:12px;padding:10px 12px;box-shadow:0 3px 12px #302f2920}
+#guide div{flex:1}#guide small{font:700 10px system-ui;letter-spacing:.12em;color:#526246}#guide p{font:13px/1.4 system-ui;margin:3px 0 0}#guide-skip{font-size:11px;padding:5px 9px}
+#stamp-toast{position:absolute;z-index:6;top:calc(max(8px,env(safe-area-inset-top)) + 105px);left:50%;transform:translateX(-50%);width:min(310px,calc(100% - 24px));display:flex;align-items:center;gap:12px;background:#f8f5e9;border:1px solid #83936f;border-radius:12px;padding:12px;box-shadow:0 4px 14px #302f2920;pointer-events:none}
+#stamp-toast strong{display:block;font:700 17px Georgia}#stamp-toast small{font:11px system-ui;color:#536448}
+#stamp-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 5px;margin:14px 0 20px}
+.stamp-item{text-align:center;font:11px/1.25 system-ui;display:grid;justify-items:center;gap:4px}
+.stamp-item svg,#stamp-toast svg{width:64px;height:64px;flex-shrink:0}
+.stamp-item.locked svg{opacity:.28}.stamp-item.locked{color:#716e62}
+.stamp-item small{font:10px/1.25 system-ui;color:#716e62}
+#stamp-count{font:13px system-ui;color:#536448}#passport-dialog{width:min(450px,calc(100% - 24px))}
+.actions{flex-wrap:wrap}
+@media(max-height:480px){#guide{bottom:58px;max-width:260px}#stamp-toast{top:65px;left:auto;right:8px;transform:none}}

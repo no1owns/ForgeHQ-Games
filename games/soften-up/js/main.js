@@ -3,7 +3,7 @@
 import {bindViewport,zoomBy,overview,focus} from './camera.js';
 import { $ } from './dom.js';
 import { state } from './state.js';
-import { reset, hud, loop, level, levelIndex, selectLevel, passport } from './engine.js';
+import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
 import { beep, setSound, setScene } from './audio.js';
 
@@ -16,11 +16,15 @@ function start() {
   state.started = true;
   setScene(levelIndex);
   $('title').hidden = true;
+  startGuide();
 }
 
 document.querySelectorAll('[data-level]').forEach(card=>card.onclick=()=>{$('menu').close();selectLevel(Number(card.dataset.level));start();});
 $('next').onclick=()=>{selectLevel(levelIndex+1);start();};
 $('passport').onclick=()=>{$('menu').close();passport();$('passport-dialog').showModal();};
+$('guide-skip').onclick=()=>stopGuide();
+$('tutorial').onclick=()=>{$('menu').close();selectLevel(0);start();startGuide(true);};
+$('end-passport').onclick=()=>{passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
 $('choice-close').onclick=()=>$('choice').hidden=true;
 $('play').onclick = start;

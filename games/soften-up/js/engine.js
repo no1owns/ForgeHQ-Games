@@ -2,7 +2,8 @@
 // wires DOM events to the functions exported here; nothing in here touches
 // the DOM except the HUD text/marks and the end screen, which are the
 // game's actual status display, not input.
-import {bound} from './camera.js';
+import {stamps,readStamps,writeStamps,stampArt,skillStamps} from './achievements.js';
+import {bound,focus} from './camera.js';
 import { state } from './state.js';
 import { $ } from './dom.js';
 import { effect } from './audio.js';
@@ -15,7 +16,30 @@ export let level=levels[0];
 export let levelIndex=0;
 let completed={};
 try {completed=JSON.parse(localStorage.getItem('soften-up-passport-v3')||'{}')||{};} catch {}
+const earned=readStamps();
+for(const id of skillStamps(completed))earned[id]=true;
+writeStamps(earned);
+let toastTimer;
+function award(id){
+ if(earned[id])return;
+ const stamp=stamps.find(s=>s[0]===id);if(!stamp)return;
+ earned[id]=true;writeStamps(earned);
+ const toast=$('stamp-toast');toast.replaceChildren();
+ const art=document.createElement('span');art.innerHTML=stampArt(stamp[3]);
+ const copy=document.createElement('div');const label=document.createElement('small');label.textContent='NEW STAMP · SAVED TO PASSPORT';
+ const title=document.createElement('strong');title.textContent=stamp[1];copy.append(label,title);toast.append(art,copy);toast.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4200);
+}
 export function passport(){
+ const gallery=$('stamp-gallery');gallery.replaceChildren();
+ $('stamp-count').textContent=stamps.filter(s=>earned[s[0]]).length+' of '+stamps.length+' stamps discovered';
+ for(const [id,name,criterion,icon] of stamps){
+  const item=document.createElement('div');item.className='stamp-item'+(earned[id]?'':' locked');
+  const art=document.createElement('span');art.innerHTML=stampArt(icon);
+  const title=document.createElement('strong');title.textContent=name;
+  const desc=document.createElement('small');desc.textContent=(earned[id]?'Earned · ':'Locked · ')+criterion;
+  item.append(art,title,desc);gallery.append(item);
+ }
  const list=$('passport-list'); list.replaceChildren();
  for(const l of levels) for(const skill of l.SKILLS){
   const item=document.createElement('li');item.textContent=(completed[skill]?'✓ ':'○ ')+skill;
@@ -33,8 +57,29 @@ export function hud(text) {
   });
 }
 
+export function stopGuide(remember=true){
+ state.guide=0;$('guide').hidden=true;
+ if(remember)try{localStorage.setItem('soften-up-guide-v1','1');}catch{}
+}
+export function startGuide(force=false){
+ if(levelIndex!==0)return;
+ let seen=false;try{seen=localStorage.getItem('soften-up-guide-v1')==='1';}catch{}
+ if(seen&&!force)return;
+ state.guide=1;state.guidePan=false;focus(125,395);guideUpdate();
+}
+export function guideUpdate(){
+ if(!state.guide)return;
+ if(state.done[0]){stopGuide();return;}
+ const step=state.invited.includes(0)?3:state.guidePan?2:1;
+ state.guide=step;
+ $('guide-step').textContent='FIRST DISCOVERY · '+step+'/3';
+ $('guide-text').textContent=['','Drag the scene a little to look around. Then find the person with the question mark.','Tap the person with the question mark to invite them.','Tap the ground by the highlighted bench. Your new friend will follow you.'][step];
+ $('guide').hidden=false;
+}
 export function reset() {
   run++;
+  stopGuide(false);
+  $('stamp-toast').hidden=true;clearTimeout(toastTimer);
   $('choice').hidden=true;
   $('level-name').textContent=level.NAME;
   document.querySelectorAll('[data-level]').forEach(card=>card.setAttribute('aria-current',Number(card.dataset.level)===levelIndex?'true':'false'));
@@ -60,6 +105,13 @@ export function solve(i, x, y, text) {
   state.done[i] = true;
   completed[level.SKILLS[i]]=true;
   try {localStorage.setItem('soften-up-passport-v3',JSON.stringify(completed));}catch {}
+  for(const id of skillStamps(completed))award(id);
+  if(i===1&&levelIndex===1)award('clear');
+  if(state.done.every(Boolean)){
+   award(['park','cafe','garden'][levelIndex]);
+   if(['park','cafe','garden'].every(id=>earned[id]))award('all');
+  }
+  guideUpdate();
   passport();
   state.fx.push({ x, y, life: 1 });
   effect(state.done.every(Boolean)?'complete':'solve',state.sound);
@@ -91,6 +143,7 @@ export function update(dt) {
   state.fx = state.fx.filter((f) => (f.life -= dt * 0.75) > 0);
   level.checkPuzzles(state, solve);
   level.checkExtras(state, hud);
+  if(state.extras.mediation&&levelIndex===0&&!earned.quiet){award('quiet');passport();}
 }
 
 export function loop(t) {
