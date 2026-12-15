@@ -4,6 +4,7 @@
 // knowledge (see levels/gathering.js's scenery function).
 import { ctx as g } from './canvas.js';
 import { W, H, ink, paper, sage, clay } from './constants.js';
+import {view,scale} from './camera.js';
 import { idleMotionScale } from './motion.js';
 
 export function line(points, color = ink, width = 1.7) {
@@ -247,8 +248,10 @@ export function person(p, state) {
 export function draw(state, level) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = paper;
-  g.fillRect(0, 0, W, H);
-  g.setTransform(state.zoom, 0, 0, state.zoom, W / 2 - state.cam.x * state.zoom, H / 2 - state.cam.y * state.zoom);
+  g.fillRect(0, 0, view.width*view.dpr, view.height*view.dpr);
+  const s=scale()*view.dpr;
+  g.setTransform(s,0,0,s,view.width*view.dpr/2-state.cam.x*s,view.height*view.dpr/2-state.cam.y*s);
+  g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
   level.scenery(state);
   const actors = [...state.people, state.player].map(p=>({y:p.y, draw:()=>person(p,state)}));
   for (const prop of (level.depthProps || [])) actors.push({y:prop.y,draw:()=>tree(prop.x,prop.y,prop.s)});
@@ -257,5 +260,6 @@ export function draw(state, level) {
     const r = 10 + (1 - f.life) * 70;
     oval(f.x, f.y, r, r * 0.6, null, `rgba(111,131,87,${f.life})`, 2);
   }
+  g.restore();
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
