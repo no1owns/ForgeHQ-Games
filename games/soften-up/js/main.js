@@ -42,9 +42,9 @@ $('help').onclick = () => {
   const puzzle = state.done.findIndex(v => !v);
   if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }
   const clues = [
-    ['Inclusion: Who seems left out?', 'Look for the isolated person on the left.', 'Invite that person, then walk toward the bench.'],
-    ['Collaboration: Some tasks need more than one person.', 'Look for two people raising their hands near the crate.', 'Invite both helpers, then walk to the crate.'],
-    ['Problem solving: Notice where people are waiting.', 'There is an unused stall beside the busy one.', 'Click or tap the closed tea stall to open it.']
+    ['Can you spot someone who is alone?', 'Look for the person sitting apart from the others.', 'Tap that person, then tap the marked bench.'],
+    ['Some jobs are easier with a friend.', 'Find the two people near the wooden box.', 'Tap both helpers, then tap the marked box.'],
+    ['Can you help people who are waiting?', 'There is an empty tea stand beside the busy one.', 'Tap the closed tea stand to open it.']
   ];
   if (puzzle < 0) { hud(level.hintText(state)); return; }
   if(hintStep>=1){const p=puzzle===0?state.people[0]:puzzle===1?state.people.find(p=>[2,3].includes(p.id)&&!state.invited.includes(p.id))||{x:520,y:440}:{x:905,y:275};focus(p.x,p.y);}
