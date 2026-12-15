@@ -13,7 +13,7 @@ function worldPoint(e){return point(e.clientX,e.clientY);}
 
 function nearestPerson(p) {
   return state.people
-    .filter((n) => Math.hypot(n.x - p.x, n.y - 12 - p.y) < 30)
+    .filter((n) => Math.hypot(n.x - p.x, n.y - 12 - p.y) < Math.max(30,22/scale()))
     .sort((a, b) => Math.hypot(a.x - p.x, a.y - 12 - p.y) - Math.hypot(b.x - p.x, b.y - 12 - p.y))[0];
 }
 
@@ -70,6 +70,7 @@ function handlePointerUp(e){
     return;
   }
 
+  if(p.x<0||p.x>W||p.y<0||p.y>H)return;
   if (level.tryInteractAt(p, state, solve)) return;
 
   state.player.tx = Math.max(20, Math.min(980, p.x));
