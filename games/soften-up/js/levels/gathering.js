@@ -79,6 +79,11 @@ export function postSolveTarget(p, done, extras) {
   return null;
 }
 
+export const depthProps = [
+ {x:43,y:220,s:1.2},{x:275,y:110,s:.9},{x:410,y:105,s:1.05},
+ {x:660,y:110,s:1.2},{x:950,y:170,s:1.2},{x:960,y:560,s:1},
+ {x:115,y:610,s:1},{x:330,y:620,s:.8},{x:985,y:670,s:1.35},{x:15,y:665,s:1.25}
+];
 export function scenery(state) {
   g.fillStyle = paper;
   g.fillRect(0, 0, W, H);
@@ -104,7 +109,20 @@ export function scenery(state) {
   g.lineWidth = 1.5;
   g.stroke();
   for (let i = 0; i < 9; i++) line([[75 + i * 15, 110 + (i % 3) * 14], [88 + i * 15, 108 + (i % 3) * 14]], ink, 0.8);
-  for (const [x, y, s] of [[43, 220, 1.2], [275, 110, 0.9], [410, 105, 1.05], [660, 110, 1.2], [950, 170, 1.2], [960, 560, 1], [115, 610, 1], [330, 620, 0.8]]) tree(x, y, s);
+  // Low-contrast background terraces and planting beds separate visual planes.
+  for (const [x,y,rx,ry] of [[330,155,62,17],[575,125,84,21],[940,205,47,14],[410,600,58,17],[885,620,58,20]]) {
+    oval(x,y,rx,ry,'#e6e8d8','#acae98',.8);
+    for(let i=0;i<8;i++){
+      const px=x-rx*.75+i*rx*.2, py=y+Math.sin(i*2.1)*ry*.55;
+      line([[px-4,py-6],[px,py],[px+3,py-9]],'#777e64',.8);
+    }
+  }
+  // Pond edge: reeds and broken contour lines suggest a bank rather than a flat oval.
+  for(let i=0;i<12;i++){
+    const a=.15+i*.23, x=145+115*Math.cos(a), y=130+65*Math.sin(a);
+    line([[x-3,y+2],[x,y-8],[x+3,y+1]],'#858871',.9);
+  }
+  for(const [x,y] of [[235,300],[520,440],[785,265],[905,300]]) oval(x+10,y+8,43,13,'#302f2911',null);
   line([[300, 75], [390, 58], [480, 75], [570, 57], [655, 75]]);
   for (let i = 0; i < 9; i++) {
     const x = 307 + i * 37, y = 66 + Math.sin(i * 1.4) * 8;
@@ -159,12 +177,12 @@ export function scenery(state) {
 export function checkPuzzles(state, solve) {
   if (!state.done[0] && state.invited.includes(0) && Math.hypot(state.people[0].x - 235, state.people[0].y - 310) < 65) {
     state.invited = state.invited.filter((i) => i !== 0);
-    solve(0, 235, 300, 'A small invitation made room for someone.');
+    solve(0, 235, 300, 'Empathy & inclusion: a small invitation made room for someone.');
   }
   if (!state.done[1] && state.invited.includes(2) && state.invited.includes(3) &&
       [2, 3].every((i) => Math.hypot(state.people[i].x - 520, state.people[i].y - 440) < 95)) {
     state.invited = state.invited.filter((i) => i !== 2 && i !== 3);
-    solve(1, 520, 440, 'Two pairs of hands made light work.');
+    solve(1, 520, 440, 'Collaboration: sharing the load made the task easier.');
   }
 }
 
@@ -198,7 +216,7 @@ export function inviteAction(p, state) {
 // only the closed tea stall responds.
 export function tryInteractAt(point, state, solve) {
   if (!state.done[2] && Math.hypot(point.x - 905, point.y - 275) < 65) {
-    solve(2, 905, 300, 'A second serving point eased the crowd.');
+    solve(2, 905, 300, 'Problem solving: noticing unused resources eased the crowd.');
     return true;
   }
   return false;

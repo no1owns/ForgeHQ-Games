@@ -183,3 +183,13 @@ footer {
     display: none;
   }
 }
+
+/* Desktop: keep the world prominent without forcing vertical scrolling. */
+@media (min-width: 900px) and (min-height: 521px) {
+ main { max-width: 1600px; }
+ canvas { width: min(100%, calc((100dvh - 175px) * 1000 / 680)); height: auto; margin: auto; }
+ #stage { background: #e9e5d9; }
+ #tools { justify-content: center; }
+}
+button[hidden] { display: none; }
+canvas { cursor: grab; }

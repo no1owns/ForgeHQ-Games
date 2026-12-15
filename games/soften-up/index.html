@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Soften Up · The Gathering</title>
 <link rel="stylesheet" href="css/soften-up.css">
 </head>
@@ -13,7 +13,7 @@
     <small>FIELD NOTES / 01 · THE GATHERING</small>
   </header>
   <div id="hud">
-    <div id="marks" aria-label="Three puzzles"><span>1</span><span>2</span><span>3</span></div>
+    <div id="marks" aria-label="Three puzzles"><span title="Empathy and inclusion">1</span><span title="Collaboration">2</span><span title="Problem solving">3</span></div>
     <div id="hint" aria-live="polite">People are the puzzle.</div>
     <button id="sound" aria-pressed="false">Sound off</button>
   </div>
@@ -22,20 +22,20 @@
     <div id="title"><button id="play">▶ Play</button></div>
     <div id="end" hidden>
       <h2>Better together.</h2>
-      <p>Three little changes. One happier gathering.</p>
+      <p>You practiced inclusion, collaboration and problem solving. Small actions can change how a group works together.</p>
       <button id="again">Play again</button>
     </div>
   </div>
   <div id="tools">
-    <button id="move" class="active">Explore</button>
-    <button id="pan">Pan</button>
+    <button id="move" hidden>Explore</button>
+    <button id="pan" hidden>Pan</button>
     <button id="zin" aria-label="Zoom in">+</button>
     <button id="zout" aria-label="Zoom out">−</button>
     <button id="help">Hint</button>
     <button id="reset">Restart</button>
-    <small>Tap people to invite them. Tap objects to act. Drag in Pan mode.</small>
+    <small>Click or tap people and objects. Drag to look around when zoomed in.</small>
   </div>
-  <footer>Prototype 01 · Original procedural ink-style artwork · No account or network required</footer>
+  <footer>Development V2 · Original procedural ink-style artwork · No account or network required</footer>
 </main>
 <script type="module" src="js/main.js"></script>
 </body>

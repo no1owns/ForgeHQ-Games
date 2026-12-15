@@ -45,6 +45,7 @@ export function tree(x, y, s) {
   g.save();
   g.translate(x, y);
   g.scale(s, s);
+  oval(12, 4, 35, 10, '#302f2914', null);
   poly([[-6, 0], [-9, -55], [0, -64], [7, -48], [6, 0]]);
   line([[-3, -4], [-5, -42], [-18, -58]]);
   line([[3, -17], [3, -43], [20, -62]]);
@@ -57,7 +58,7 @@ export function tree(x, y, s) {
     i ? g.lineTo(xx, yy) : g.moveTo(xx, yy);
   }
   g.closePath();
-  g.fillStyle = paper;
+  g.fillStyle = '#e4e6d5';
   g.fill();
   g.strokeStyle = ink;
   g.lineWidth = 2;
@@ -100,10 +101,20 @@ export function crate(x, y, solved) {
 export function duck(x, y, heading, bob) {
   g.save();
   g.translate(x, y);
-  g.rotate(heading);
-  oval(0, bob, 11, 7, paper, ink, 1.4);
-  oval(8, -4 + bob, 5, 4.5, paper, ink, 1.3);
-  line([[12, -4 + bob], [16, -3 + bob], [12, -2 + bob]], ink, 1.2);
+  g.scale(Math.cos(heading) < 0 ? -1 : 1, 1);
+  g.translate(0,bob);
+  g.beginPath();
+  g.moveTo(-17,-5); g.quadraticCurveTo(-12,1,-8,-1);
+  g.bezierCurveTo(-5,-4,3,-5,7,-7);
+  g.quadraticCurveTo(7,-17,14,-17);
+  g.quadraticCurveTo(21,-16,19,-10);
+  g.quadraticCurveTo(13,-8,12,-3);
+  g.bezierCurveTo(12,6,-8,9,-14,3); g.closePath();
+  g.fillStyle=paper; g.fill(); g.strokeStyle=ink; g.lineWidth=1.3; g.stroke();
+  poly([[19,-12],[26,-10],[19,-8]],'#c6ad79');
+  oval(15,-13,1,1,ink,null);
+  g.beginPath(); g.moveTo(-10,0); g.quadraticCurveTo(-1,-5,6,0); g.quadraticCurveTo(-1,6,-10,0); g.stroke();
+  line([[-6,1],[-1,3],[3,1]],ink,.8);
   g.restore();
 }
 
@@ -239,7 +250,9 @@ export function draw(state, level) {
   g.fillRect(0, 0, W, H);
   g.setTransform(state.zoom, 0, 0, state.zoom, W / 2 - state.cam.x * state.zoom, H / 2 - state.cam.y * state.zoom);
   level.scenery(state);
-  [...state.people, state.player].sort((a, b) => a.y - b.y).forEach((p) => person(p, state));
+  const actors = [...state.people, state.player].map(p=>({y:p.y, draw:()=>person(p,state)}));
+  for (const prop of (level.depthProps || [])) actors.push({y:prop.y,draw:()=>tree(prop.x,prop.y,prop.s)});
+  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
   for (const f of state.fx) {
     const r = 10 + (1 - f.life) * 70;
     oval(f.x, f.y, r, r * 0.6, null, `rgba(111,131,87,${f.life})`, 2);

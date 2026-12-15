@@ -30,17 +30,25 @@ function handlePointerDown(e) {
 }
 
 function handlePointerMove(e) {
-  if (!state.drag || state.mode !== 'pan') return;
+  if (!state.drag) {
+    if (e.pointerType === 'mouse' && state.started) canvas.style.cursor = nearestPerson(worldPoint(e)) || level.SPOTS.some(s => Math.hypot(s.x-worldPoint(e).x,s.y-worldPoint(e).y)<s.r) ? 'pointer' : 'grab';
+    return;
+  }
+  if (Math.hypot(e.clientX-state.drag.x,e.clientY-state.drag.y)>7) state.drag.moved = true;
+  if (!state.drag.moved) return;
+  canvas.style.cursor = 'grabbing';
   const r = canvas.getBoundingClientRect();
-  state.cam.x = Math.max(0, Math.min(W, state.drag.cx - (e.clientX - state.drag.x) * W / r.width / state.zoom));
-  state.cam.y = Math.max(0, Math.min(H, state.drag.cy - (e.clientY - state.drag.y) * H / r.height / state.zoom));
+  state.cam.x = Math.max(W/(2*state.zoom), Math.min(W-W/(2*state.zoom), state.drag.cx - (e.clientX - state.drag.x) * W / r.width / state.zoom));
+  state.cam.y = Math.max(H/(2*state.zoom), Math.min(H-H/(2*state.zoom), state.drag.cy - (e.clientY - state.drag.y) * H / r.height / state.zoom));
 }
 
 function handlePointerUp(e) {
   if (!state.drag) return;
   const p = worldPoint(e);
+  const moved = state.drag.moved;
   state.drag = null;
-  if (state.mode === 'pan') return;
+  canvas.style.cursor = 'grab';
+  if (moved) return;
 
   const target = nearestPerson(p);
   if (target) {
@@ -62,6 +70,15 @@ function handlePointerUp(e) {
 }
 
 export function bindPointerInput() {
+  canvas.addEventListener('wheel', (e) => {
+    if (!state.started) return;
+    e.preventDefault();
+    const p = worldPoint(e);
+    state.zoom = Math.max(1, Math.min(2.2, state.zoom * Math.exp(-e.deltaY * 0.0015)));
+    const q = worldPoint(e);
+    state.cam.x = Math.max(W/(2*state.zoom), Math.min(W-W/(2*state.zoom),state.cam.x+p.x-q.x));
+    state.cam.y = Math.max(H/(2*state.zoom), Math.min(H-H/(2*state.zoom),state.cam.y+p.y-q.y));
+  }, {passive:false});
   canvas.addEventListener('pointerdown', handlePointerDown);
   canvas.addEventListener('pointermove', handlePointerMove);
   canvas.addEventListener('pointerup', handlePointerUp);
