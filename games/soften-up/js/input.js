@@ -55,6 +55,11 @@ function handlePointerUp(e){
    zoomAt(state.zoom*1.35,e.clientX,e.clientY);lastTap=0;return;
  }
  lastTap=now;lastPos={x:e.clientX,y:e.clientY};
+  // Destination taps must take precedence over nearby characters during guidance.
+  const destination=state.invited.includes(0)&&!state.done[0]?[235,310]:state.invited.includes(2)&&state.invited.includes(3)&&!state.done[1]?[520,440]:null;
+  if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
+    state.player.tx=destination[0]+35;state.player.ty=destination[1]-22;return;
+  }
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
@@ -67,7 +72,7 @@ function handlePointerUp(e){
       beep(state.sound);
     }
     hud(action.text);
-    if(state.guide&&target.id===0&&action.type==='invite'){focus(235,310);guideUpdate();}
+    if(state.guide&&target.id===0){if(action.type==='invite')focus(235,310);guideUpdate();}
     return;
   }
 
