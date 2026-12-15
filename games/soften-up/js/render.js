@@ -216,17 +216,35 @@ export function person(p, state) {
     // game never draws an angry/sad face, only body language.
     line([[-9, -6], [2, -2], [-7, 2]], clay, 2);
   }
-  oval(0, -22 + b, 8, 9, paper);
+  // Small individual details keep the ink characters recognizable at phone zoom.
+  const variant=p===state.player?0:(p.id||0)%5;
+  const skin=['#f0ddc3','#d9bb98','#b89071','#e9cfad','#c8a184'][variant];
+  oval(0,-22+b,8,9,skin);
+  g.beginPath();
+  g.moveTo(-8,-23+b);
+  g.quadraticCurveTo(-9,-34+b,0,-32+b);
+  g.quadraticCurveTo(9,-32+b,8,-24+b);
+  if(variant===1)g.lineTo(4,-28+b);
+  else if(variant===2)g.lineTo(-4,-26+b);
+  else g.quadraticCurveTo(0,-27+b,-8,-23+b);
+  g.fillStyle=variant===3?'#9d8064':'#4e493d';g.fill();g.strokeStyle=ink;g.lineWidth=.8;g.stroke();
+  oval(-3,-22+b,.8,.9,ink,null);oval(3,-22+b,.8,.9,ink,null);
+  const happy=p.role==='scenario'&&state.done[p.id];
+  line(happy?[[-3,-17+b],[0,-15+b],[3,-17+b]]:[[-2,-17+b],[2,-17+b]],ink,.8);
+  if(variant===4){oval(-3,-22+b,3,2.3,null,ink,.7);oval(3,-22+b,3,2.3,null,ink,.7);}
+
   g.beginPath();
   g.moveTo(-3, -13 + b);
   g.bezierCurveTo(-15, -9, -14, 9, -5, 9);
   g.quadraticCurveTo(0, 11, 5, 9);
   g.bezierCurveTo(15, 9, 14, -9, 3, -13 + b);
-  g.fillStyle = p === state.player ? sage : paper;
+  g.fillStyle = p === state.player ? sage : ['#f8f5e9','#dce1cf','#e8d9c0','#e0c9bb','#e7e2d0'][variant];
   g.fill();
   g.strokeStyle = ink;
   g.lineWidth = 2;
   g.stroke();
+  if(variant===1||variant===3){line([[-8,-4],[8,-4]],'#827b6966',.9);line([[-8,1],[8,1]],'#827b6966',.9);}
+  else if(variant===2){line([[0,-10],[0,8]],'#827b69',.8);oval(2,-2,1,1,ink,null);}
   const a = Math.sin(state.clock * 11 + (p.phase || state.clock * 11)) * p.walk * 6;
   line([[-7, 8], [-8 + a, 17], [-12 + a, 18]], ink, 2);
   line([[7, 8], [8 - a, 17], [12 - a, 18]], ink, 2);
