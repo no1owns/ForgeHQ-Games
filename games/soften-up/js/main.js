@@ -42,7 +42,8 @@ $('zin').onclick = () => {
 };
 $('zout').onclick = () => {
   state.zoom = Math.max(1, state.zoom - 0.25);
-  if (state.zoom === 1) state.cam = { x: 500, y: 340 };
+  state.cam.x=Math.max(500/state.zoom,Math.min(1000-500/state.zoom,state.cam.x));
+  state.cam.y=Math.max(340/state.zoom,Math.min(680-340/state.zoom,state.cam.y));
 };
 
 $('help').onclick = () => {
