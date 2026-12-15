@@ -25,19 +25,19 @@ function award(id){
  const stamp=stamps.find(s=>s[0]===id);if(!stamp)return;
  earned[id]=true;writeStamps(earned);
  const toast=$('stamp-toast');toast.replaceChildren();
- const art=document.createElement('span');art.innerHTML=stampArt(stamp[3]);
- const copy=document.createElement('div');const label=document.createElement('small');label.textContent='NEW STAMP · SAVED TO PASSPORT';
+ const art=document.createElement('span');art.innerHTML=stampArt(id);
+ const copy=document.createElement('div');const label=document.createElement('small');label.textContent='NEW STAMP · YOUR PASSPORT';
  const title=document.createElement('strong');title.textContent=stamp[1];copy.append(label,title);toast.append(art,copy);toast.hidden=false;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4200);
 }
 export function passport(){
  const gallery=$('stamp-gallery');gallery.replaceChildren();
- $('stamp-count').textContent=stamps.filter(s=>earned[s[0]]).length+' of '+stamps.length+' stamps discovered';
+ $('stamp-count').textContent=stamps.filter(s=>earned[s[0]]).length+' of '+stamps.length+' stamps collected';
  for(const [id,name,criterion,icon] of stamps){
   const item=document.createElement('div');item.className='stamp-item'+(earned[id]?'':' locked');
-  const art=document.createElement('span');art.innerHTML=stampArt(icon);
+  const art=document.createElement('span');art.innerHTML=stampArt(id);
   const title=document.createElement('strong');title.textContent=name;
-  const desc=document.createElement('small');desc.textContent=(earned[id]?'Earned · ':'Locked · ')+criterion;
+  const desc=document.createElement('small');desc.textContent=(earned[id]?'Collected: ':'To collect: ')+criterion;
   item.append(art,title,desc);gallery.append(item);
  }
  const list=$('passport-list'); list.replaceChildren();
@@ -73,7 +73,7 @@ export function guideUpdate(){
  const step=state.invited.includes(0)?3:state.guidePan?2:1;
  state.guide=step;
  $('guide-step').textContent='FIRST DISCOVERY · '+step+'/3';
- $('guide-text').textContent=['','Drag the scene a little to look around. Then find the person with the question mark.','Tap the person with the question mark to invite them.','Tap the ground by the highlighted bench. Your new friend will follow you.'][step];
+ $('guide-text').textContent=['','Slide a finger across the park to look around. On a computer, click and drag.','Tap or click the person with the ? above their head.','Tap the marked bench. The person you invited will follow you.'][step];
  $('guide').hidden=false;
 }
 export function reset() {
@@ -84,7 +84,7 @@ export function reset() {
   $('level-name').textContent=level.NAME;
   document.querySelectorAll('[data-level]').forEach(card=>card.setAttribute('aria-current',Number(card.dataset.level)===levelIndex?'true':'false'));
   $('next').hidden=levelIndex===levels.length-1;
-  $('end-copy').textContent='You practiced '+level.SKILLS.join(', ')+'. Try these skills in your next real conversation.';
+  $('end-copy').textContent='You made this place a little better. You practiced '+level.SKILLS.join(', ')+'. Try one of these skills in your day.';
   [...$('marks').children].forEach((el,i)=>el.title=level.SKILLS[i]);
   state.people = level.createRoster();
   state.player = { x: 460, y: 340, tx: 460, ty: 340, walk: 0, role: 'player' };
