@@ -145,3 +145,7 @@ button,select{font-size:15px;min-height:48px}
 #choice-options .order-token{padding:3px;min-height:52px}
 @media(max-height:480px){#choice{max-height:85%}}
 .large-text #choice{max-height:67%}
+
+#chapter-memories article{border-top:1px solid #b5a383;padding:14px 4px 8px}
+#chapter-memories strong{font:italic 700 19px Georgia}
+#chapter-memories p{margin:6px 0 12px}
