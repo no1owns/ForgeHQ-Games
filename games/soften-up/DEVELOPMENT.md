@@ -25,3 +25,11 @@ Polish the three existing environments before adding more. First prototype a rev
 - Added character hair, clothing, facial details and completion expressions; still procedural, not final sprite library.
 - Five changed JavaScript modules passed syntax checks; DOM IDs, three chapter cards and one Play control verified. Mocked order puzzle test passed wrong-placement recovery and completion. Actual browser visuals, touch, drag, audio and performance remain unverified.
 - Next: improve scene art and title lettering, move more tasks into world-space, cooperative garden puzzle, browser/device QA.
+
+## V5.2 — 2026-12-14
+- First-time guided introduction: camera framing, pan, invite, destination tap; skippable and replayable via pause menu.
+- Contextual question marks and destination rings in the park. Marked destinations take precedence over nearby people on tap.
+- 13 collectible illustrated stamps covering skill practice, actual chapter completions and optional noticeboard discovery; local storage, existing skill migration and gentle unlock notification. Old skill records do not prove chapter completion, so chapter stamps require completion events.
+- Passport gallery includes locked criteria and earned status; accessible from end-of-scene screen.
+- Five JS modules pass syntax checks; DOM references, unique stamp definitions, mocked persistence and migration pass. Actual device onboarding, touch interaction and full gameplay remain unverified.
+- Next: observe unassisted first-time players, refine cue visibility and add world-space cooperative tasks.
