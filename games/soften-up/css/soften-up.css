@@ -130,3 +130,22 @@ button,select{font-size:15px;min-height:48px}
 @media(min-width:550px){#stamp-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:480px){#choice,.large-text #choice{max-height:86%}#guide{max-width:290px;bottom:65px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#end{background:#f8f5e9;align-content:center}
+#end-copy{font:19px/1.45 Georgia;margin:14px auto 6px;max-width:320px}
+#end-skills{font:14px/1.45 system-ui;color:#536448;margin:0 auto 22px;max-width:320px}
+#end .actions{flex-direction:column;align-items:center;gap:8px}
+#end .actions button{width:min(250px,100%);}
+#next{background:#a7b28e;border:1.5px solid #536448;font-weight:700}
+#again{background:transparent;border-color:transparent;text-decoration:underline}
+#choice{padding:8px 12px;max-height:48%}
+#choice .choice-head{gap:4px}
+#choice-cue{margin:2px 0 5px}
+#choice-options{gap:4px}
+#choice-options .order-token{padding:3px;min-height:52px}
+@media(max-height:480px){#choice{max-height:85%}}
+.large-text #choice{max-height:67%}
+
+#chapter-memories article{border-top:1px solid #b5a383;padding:14px 4px 8px}
+#chapter-memories strong{font:italic 700 19px Georgia}
+#chapter-memories p{margin:6px 0 12px}

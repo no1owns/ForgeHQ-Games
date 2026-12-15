@@ -24,10 +24,11 @@ function duckPose(clock) {
 }
 
 export const NAME = 'The Gathering';
-export const INTRO_HINT = 'Explore the park. Notice who needs a hand.';
+export const INTRO_HINT = 'It’s picnic day! Pip is new here, Sam has a heavy box, and the tea line is growing.';
 
 // Named landmarks — not consumed by any mechanic yet, kept as level data
 // for future use (e.g. hint arrows, a "look here" cue, discoverable markers).
+export const spawn=[350,385];
 export const SPOTS = [
   { x: 235, y: 300, name: 'bench', r: 65 },
   { x: 520, y: 440, name: 'crate', r: 55 },
@@ -50,17 +51,17 @@ const TENSE_RESOLVED_B = { x: 212, y: 498 };
 
 export function createRoster() {
   return [
-    { x: 125, y: 395, role: 'lonely', home: [125, 395] },
-    { x: 270, y: 270, role: 'friend', home: [270, 270] },
-    { x: 385, y: 485, role: 'helper', home: [385, 485] },
-    { x: 620, y: 520, role: 'helper', home: [620, 520] },
+    { x: 125, y: 395, name:'Pip', role: 'lonely', home: [125, 395] },
+    { x: 270, y: 270, name:'Mabel', role: 'friend', home: [270, 270] },
+    { x: 385, y: 485, name:'Sam', role: 'helper', home: [385, 485] },
+    { x: 620, y: 520, name:'Jo', role: 'helper', home: [620, 520] },
     { x: 735, y: 345, role: 'queue', home: [735, 345] },
     { x: 790, y: 355, role: 'queue', home: [790, 355] },
     { x: 845, y: 365, role: 'queue', home: [845, 365] },
     { x: TENSE_A.x, y: TENSE_A.y, role: 'tense', home: [TENSE_A.x, TENSE_A.y] },
     { x: TENSE_B.x, y: TENSE_B.y, role: 'tense', home: [TENSE_B.x, TENSE_B.y] },
     ...Array.from({ length: 7 }, (_, i) => ({
-      x: 90 + i * 122, y: i % 2 ? 125 : 580, role: 'wander', home: [90 + i * 122, i % 2 ? 125 : 580],
+      x: 285 + i * 88, y: i % 2 ? 240 : 555, role: 'friend', home: [285 + i * 88, i % 2 ? 240 : 555],
     })),
   ].map((p, i) => ({ ...p, id: i, phase: i * 1.8, walk: 0 }));
 }
@@ -192,12 +193,12 @@ export function scenery(state) {
 export function checkPuzzles(state, solve) {
   if (!state.done[0] && state.invited.includes(0) && Math.hypot(state.people[0].x - 235, state.people[0].y - 310) < 65) {
     state.invited = state.invited.filter((i) => i !== 0);
-    solve(0, 235, 300, 'Empathy & inclusion: a small invitation made room for someone.');
+    solve(0, 235, 300, 'Pip: You saved me a spot! I thought I didn’t know anyone here.');
   }
   if (!state.done[1] && state.invited.includes(2) && state.invited.includes(3) &&
       [2, 3].every((i) => Math.hypot(state.people[i].x - 520, state.people[i].y - 440) < 95)) {
     state.invited = state.invited.filter((i) => i !== 2 && i !== 3);
-    solve(1, 520, 440, 'Collaboration: sharing the load made the task easier.');
+    solve(1, 520, 440, 'Sam: That box felt much lighter with friends. Thanks!');
   }
 }
 
@@ -222,16 +223,16 @@ export function checkExtras(state, hud) {
 // this puzzle state, and what's the feedback."
 export function inviteAction(p, state) {
   if (state.invited.includes(p.id)) return { type: 'uninvite', text: 'Let them find their own way.' };
-  if (p.role === 'lonely' && !state.done[0]) return { type: 'invite', text: 'An invitation. Where could they belong?' };
-  if (p.role === 'helper' && !state.done[1]) return { type: 'invite', text: 'A willing pair of hands.' };
-  return { type: 'none', text: 'They seem busy or content.' };
+  if (p.role === 'lonely' && !state.done[0]) return { type: 'invite', text: 'Pip: Can I sit with you? Let’s find a bench.' };
+  if (p.role === 'helper' && !state.done[1]) return { type: 'invite', text: 'I’ll help! Let’s get both of us to the wooden box.' };
+  return { type: 'none', text: 'They smile and wave.' };
 }
 
 // A direct tap/click on a world point that isn't a person — right now,
 // only the closed tea stall responds.
 export function tryInteractAt(point, state, solve) {
   if (!state.done[2] && Math.hypot(point.x - 905, point.y - 275) < 65) {
-    solve(2, 905, 300, 'Problem solving: noticing unused resources eased the crowd.');
+    solve(2, 905, 300, 'Jo: Two tea stands! Now we might actually get a tea break.');
     return true;
   }
   return false;
