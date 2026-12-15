@@ -4,14 +4,14 @@ import {ctx as g} from '../canvas.js';
 import {paper,ink,sage} from '../constants.js';
 
 const scenarios = [
- {name:'The Busy Café',intro:'The café is busy. Talk to people and notice what is getting in their way.',skills:['Active listening','Clear communication','Adaptability'],people:[
- {x:260,y:325,name:'Sam',cue:'Sam is trying to explain an order, but keeps getting interrupted.',choices:['Finish the sentence for Sam','Let Sam finish and repeat the order back','Guess what Sam wants'],correct:1,feedback:'Active listening: reflecting back what you heard reduces misunderstandings.',target:[355,280]},
- {x:570,y:395,name:'Jo',task:'orders',cue:'Ready drinks and unfinished orders are mixed together. Can you make the pickup area clear?',choices:['Explain where completed orders are placed','Tell Jo to work faster','Assume Jo will figure it out'],correct:0,feedback:'Clear communication: specific directions help people coordinate.',target:[650,310]},
- {x:785,y:455,name:'Lee',cue:'The outdoor seating is suddenly unavailable.',choices:['Keep the original seating plan','Blame the weather','Ask what guests need and reorganize seating'],correct:2,feedback:'Adaptability: adjust the plan when circumstances change.',target:[780,310]}]},
- {name:'The Community Garden',intro:'The garden needs attention. Discover what each neighbor needs.',skills:['Collaboration','Constructive feedback','Conflict resolution'],people:[
- {x:240,y:375,name:'Ari',cue:'Ari has seeds, but cannot prepare the garden bed alone.',choices:['Tell Ari to finish alone','Ask what help is needed and share the work','Take the seeds without asking'],correct:1,feedback:'Collaboration: agree on roles and combine resources.',target:[340,320]},
- {x:520,y:420,name:'Kim',cue:'Kim watered the seedlings too heavily and looks discouraged.',choices:['Point out the mistake in front of everyone','Say nothing','Privately explain what happened and suggest a gentler watering method'],correct:2,feedback:'Constructive feedback: be specific, kind and actionable.',target:[600,320]},
- {x:775,y:360,name:'Ren',cue:'Two gardeners want to use the same plot.',choices:['Ask each what they need and explore a shared solution','Choose a winner immediately','Avoid the conversation'],correct:0,feedback:'Conflict resolution: understand interests before proposing a solution.',target:[730,470]}]}
+ {name:'The Busy Café',intro:'The picnic crowd has come for tea. Jo could use a hand before the kettle gives up!',skills:['Active listening','Clear communication','Adaptability'],people:[
+ {x:265,y:310,name:'Sam',cue:'I only wanted tea. Two sugars, no milk. Somehow we’ve got to talking about soup.',choices:['Finish the sentence for Sam','Let Sam finish and repeat the order back','Guess what Sam wants'],correct:1,feedback:'Sam: Two sugars, no milk. You remembered! Thanks for listening.',target:[290,330]},
+ {x:625,y:300,name:'Jo',task:'orders',cue:'I had a system. Then the customers arrived! Can you sort the ready drinks from the ones I’m still making?',choices:['Explain where completed orders are placed','Tell Jo to work faster','Assume Jo will figure it out'],correct:0,feedback:'Clear communication: specific directions help people coordinate.',target:[650,275]},
+ {x:790,y:410,name:'Lee',cue:'Oh dear. That table is soaking wet. Where shall we sit now?',choices:['Keep the original seating plan','Blame the weather','Ask what guests need and reorganize seating'],correct:2,feedback:'Lee: A dry seat and good company. That will do nicely.',target:[830,335]}]},
+ {name:'The Community Garden',intro:'Mabel is growing flowers for the next picnic. Everyone has a different plan.',skills:['Collaboration','Constructive feedback','Conflict resolution'],people:[
+ {x:240,y:330,name:'Sam',cue:'I brought the seeds, but this bag of soil weighs more than my bicycle. Could we share the work?',choices:['Tell Ari to finish alone','Ask what help is needed and share the work','Take the seeds without asking'],correct:1,feedback:'Sam: Much easier with two pairs of hands. I owe you a cup of tea.',target:[300,330]},
+ {x:515,y:420,name:'Pip',cue:'I gave the seedlings a REALLY big drink. They don’t look happy. What should I do?',choices:['Point out the mistake in front of everyone','Say nothing','Privately explain what happened and suggest a gentler watering method'],correct:2,feedback:'Pip: A little water at a time. I think I’ve got it!',target:[555,400]},
+ {x:775,y:340,name:'Mabel',cue:'I want tomatoes. My neighbor wants flowers. Surely this little patch has room for both?',choices:['Ask each what they need and explore a shared solution','Choose a winner immediately','Avoid the conversation'],correct:0,feedback:'Mabel: Tomatoes AND flowers. The bees will be delighted.',target:[790,390]}]}
 ];
 function label(t,x,y,size=13){g.font=size+'px Georgia';g.fillStyle=ink;g.textAlign='center';g.fillText(t,x,y);}
 function bed(x,y){oval(x+10,y+12,92,23,'#302f2912',null);poly([[x-85,y],[x+50,y-42],[x+85,y-12],[x-50,y+30]],'#d9dac5');poly([[x-85,y],[x-50,y+30],[x-50,y+42],[x-85,y+12]],'#c8c0a9');poly([[x-50,y+30],[x+85,y-12],[x+85,y],[x-50,y+42]],'#e7ddc6');for(let i=0;i<5;i++){let a=x-50+i*26,b=y-i*7;line([[a-7,b-10],[a,b],[a+7,b-12]],'#617257',2);oval(a-5,b-8,5,3,sage,ink,.7);oval(a+5,b-10,5,3,sage,ink,.7);}}
@@ -19,8 +19,8 @@ function table(x,y){oval(x+8,y+16,42,12,'#302f2915',null);line([[x-23,y],[x-23,y
 function dog(x,y){oval(x,y+9,26,7,'#302f2912',null);g.save();g.translate(x,y);g.beginPath();g.moveTo(-20,-5);g.quadraticCurveTo(-28,-15,-33,-11);g.quadraticCurveTo(-26,-3,-20,1);g.bezierCurveTo(-16,9,7,8,14,0);g.lineTo(18,-9);g.quadraticCurveTo(25,-17,32,-9);g.lineTo(38,-5);g.lineTo(33,0);g.lineTo(23,0);g.lineTo(18,13);g.lineTo(13,13);g.lineTo(12,4);g.lineTo(-12,4);g.lineTo(-15,13);g.lineTo(-20,13);g.closePath();g.fillStyle='#e9dfc7';g.fill();g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();oval(28,-8,1,1,ink,null);oval(20,-9,4,7,'#bba78b',ink,1);g.restore();}
 export function makeLevel(index){
  const d=scenarios[index];
- return {NAME:d.name,INTRO_HINT:d.intro,SKILLS:d.skills,SPOTS:[],depthProps:[{x:12,y:195,s:1.1},{x:988,y:165,s:1.2},{x:8,y:680,s:1.55},{x:990,y:680,s:1.55}],
- createRoster(){return [...d.people.map((p,i)=>({...p,id:i,home:[p.x,p.y],role:'scenario',phase:i*2,walk:0})),...[[80,340],[170,505],[410,350],[475,585],[700,545],[910,375],[880,585],[100,200],[610,165]].map(([x,y],i)=>({id:i+3,x,y,home:[x,y],role:'wander',walk:0,phase:i*2}))];},
+ return {NAME:d.name,INTRO_HINT:d.intro,SKILLS:d.skills,SPOTS:[],spawn:index===0?[455,375]:[465,350],depthProps:[{x:12,y:195,s:1.1},{x:988,y:165,s:1.2},{x:8,y:680,s:1.55},{x:990,y:680,s:1.55}],
+ createRoster(){return [...d.people.map((p,i)=>({...p,id:i,home:[p.x,p.y],role:'scenario',phase:i*2,walk:0})),...(index===0?[[155,290,'Mabel'],[365,310,'Pip'],[690,335,'Customer'],[690,385,'Customer'],[520,455,'Guest'],[850,310,'Guest'],[420,540,'Walker']]:[[175,320,'Jo'],[390,310,'Neighbor'],[670,330,'Neighbor'],[850,395,'Neighbor'],[235,540,'Gardener'],[470,550,'Walker'],[725,570,'Walker']]).map(([x,y,name],i)=>({id:i+3,x,y,name,home:[x,y],role:'friend',walk:0,phase:i*2}))];},
  postSolveTarget(p,done){return p.id<3&&done[p.id]?{x:p.target[0],y:p.target[1],speed:70}:null;},
  scenery(state){g.fillStyle=paper;g.fillRect(0,0,1000,680);
  g.beginPath();g.moveTo(0,540);g.bezierCurveTo(310,470,650,530,1000,480);g.strokeStyle='#dfd7c6';g.lineWidth=75;g.stroke();g.strokeStyle='#f1ecdf';g.lineWidth=69;g.stroke();
@@ -35,6 +35,7 @@ export function makeLevel(index){
   for(const [x,y] of [[15,175],[570,205],[985,220],[180,550],[800,560]])planter(x,y);
   for(const [x,y] of [[90,185],[975,365],[530,620]])bicycle(x,y,.85);
   fence(30,570,5,30,0);fence(820,570,6,30,0);
+  if(!state.done[1]){for(let i=0;i<5;i++){const x=665+i*12,y=210+(i%2)*6;poly([[x-4,y-7],[x+4,y-7],[x+3,y+2],[x-3,y+2]],i%2?paper:'#dfc9a5');}label('Which is ready?',690,251,11);}
   if(state.done[1]){
    for(let i=0;i<3;i++){const x=674+i*15,y=207-i*3;poly([[x-5,y-8],[x+5,y-8],[x+4,y+1],[x-4,y+1]],paper);oval(x,y-8,5,2,'#d6c4a6',ink,.8);}
    g.font='bold 10px system-ui';g.fillStyle='#566647';g.textAlign='center';g.fillText('READY ✓',690,248);
@@ -55,7 +56,7 @@ export function makeLevel(index){
  dog(110+Math.sin(state.clock*.3)*45,570); 
  for(const p of state.people.filter(p=>p.id<3)){if(!state.done[p.id]){oval(p.x,p.y-49,12,9,paper,ink,1);label('?',p.x,p.y-45,12);}else{oval(p.x,p.y-49,12,9,sage,ink,1);label('✓',p.x,p.y-45,12);}}
  },
- inviteAction(p,state){return {type:'none',text:p.cue||'They seem content.'};},
+ inviteAction(p,state){const lines={Mabel:'Mabel: A cup of tea makes almost anything better.',Pip:'Pip: Is that Pickle over there?',Jo:'Jo: No spilled tea today. A personal record!'};return {type:'none',text:p.id<3?(state.done[p.id]?p.feedback:p.cue):(lines[p.name]||'A neighbor enjoying the day.')};},
  interaction(p,state){return p.id<3&&!state.done[p.id]?p:null;},
  checkPuzzles(){},checkExtras(){},tryInteractAt(){return false;},
  hintText(state){let i=state.done.findIndex(v=>!v);return i<0?'All three conversations completed.':d.people[i].name+': '+d.people[i].cue;}
