@@ -274,6 +274,20 @@ export function draw(state, level) {
   const actors = [...state.people, state.player].map(p=>({y:p.y, draw:()=>person(p,state)}));
   for (const prop of (level.depthProps || [])) actors.push({y:prop.y,draw:()=>tree(prop.x,prop.y,prop.s)});
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
+  // Gentle discovery signals, drawn above scenery so they remain legible.
+  if(state.started && level.NAME==='The Gathering'){
+    const marker=(x,y,text)=>{
+      const r=Math.max(11,15/scale());
+      oval(x,y,r,r*.8,'#f8f5e9','#788965',1.5);
+      g.fillStyle='#536747';g.textAlign='center';g.font='bold '+Math.max(11,14/scale())+'px Georgia';g.fillText(text,x,y+r*.34);
+    };
+    for(const p of state.people){
+      if((p.role==='lonely'&&!state.done[0]&&!state.invited.includes(p.id))||(p.role==='helper'&&!state.done[1]&&!state.invited.includes(p.id)))marker(p.x,p.y-48,'?');
+    }
+    if(!state.done[2])marker(905,235,'!');
+    const dest=state.invited.includes(0)&&!state.done[0]?[235,310]:state.invited.includes(2)&&state.invited.includes(3)&&!state.done[1]?[520,440]:null;
+    if(dest){g.save();g.setLineDash([5,4]);oval(dest[0],dest[1]+15,42,18,null,'#788965',2);g.restore();marker(dest[0],dest[1]+42,'↓');}
+  }
   for (const f of state.fx) {
     const r = 10 + (1 - f.life) * 70;
     oval(f.x, f.y, r, r * 0.6, null, `rgba(111,131,87,${f.life})`, 2);
