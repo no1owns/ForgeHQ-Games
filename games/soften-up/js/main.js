@@ -1,5 +1,6 @@
 // Entry point: wires DOM controls to the engine/input modules and starts
 // the game loop. Loaded as a module from index.html.
+import {bindViewport,zoomBy,overview} from './camera.js';
 import { $ } from './dom.js';
 import { state } from './state.js';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport } from './engine.js';
@@ -17,34 +18,20 @@ function start() {
   $('title').hidden = true;
 }
 
-$('level-select').onchange=()=>{selectLevel(Number($('level-select').value));start();};
+$('level-select').onchange=()=>{ $('menu').close();selectLevel(Number($('level-select').value));start();};
 $('next').onclick=()=>{selectLevel(levelIndex+1);start();};
-$('passport').onclick=()=>{passport();$('passport-dialog').showModal();};
+$('passport').onclick=()=>{$('menu').close();passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
 $('choice-close').onclick=()=>$('choice').hidden=true;
 $('play').onclick = start;
 $('again').onclick = start;
-$('reset').onclick = start;
+$('reset').onclick = ()=>{$('menu').close();start();};
+$('menu-open').onclick=()=>{$('menu').showModal();};
+$('menu-close').onclick=()=>$('menu').close();
+$('overview').onclick=overview;
 
-$('move').onclick = () => {
-  state.mode = 'move';
-  $('move').classList.add('active');
-  $('pan').classList.remove('active');
-};
-$('pan').onclick = () => {
-  state.mode = 'pan';
-  $('pan').classList.add('active');
-  $('move').classList.remove('active');
-};
-
-$('zin').onclick = () => {
-  state.zoom = Math.min(2.2, state.zoom + 0.25);
-};
-$('zout').onclick = () => {
-  state.zoom = Math.max(1, state.zoom - 0.25);
-  state.cam.x=Math.max(500/state.zoom,Math.min(1000-500/state.zoom,state.cam.x));
-  state.cam.y=Math.max(340/state.zoom,Math.min(680-340/state.zoom,state.cam.y));
-};
+$('zin').onclick=()=>zoomBy(1.25);
+$('zout').onclick=()=>zoomBy(.8);
 
 $('help').onclick = () => {
   if(levelIndex!==0){hud(level.hintText(state));return;}
@@ -70,4 +57,5 @@ $('sound').onclick = () => {
 bindPointerInput();
 bindKeyboardInput();
 reset();
+bindViewport();
 requestAnimationFrame(loop);
