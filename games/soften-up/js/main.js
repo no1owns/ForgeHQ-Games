@@ -59,6 +59,10 @@ $('sound').onclick = () => {
   beep(state.sound);
 };
 
+const textSetting=$('large-text');
+function setReadingMode(on){document.documentElement.classList.toggle('large-text',on);textSetting.checked=on;try{localStorage.setItem('soften-up-large-text',on?'1':'0');}catch{}}
+try{setReadingMode(localStorage.getItem('soften-up-large-text')==='1');}catch{}
+textSetting.onchange=()=>setReadingMode(textSetting.checked);
 bindPointerInput();
 bindKeyboardInput();
 reset();
