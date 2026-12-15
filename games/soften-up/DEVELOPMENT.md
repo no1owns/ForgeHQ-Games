@@ -17,3 +17,11 @@ Stay in this repository and GitHub Pages; avoid paid services and recurring cost
 
 ## Next milestone
 Polish the three existing environments before adding more. First prototype a reversible direct-manipulation puzzle in the café (order sorting/coordination), then add cooperative garden actions, richer animation and environmental responses. Expand asset library and separate music/effects. Add automated browser screenshots and regression tests where available. Research skill learning sources and evaluate free tools against concrete needs before adoption.
+
+## V5.1 — 2026-12-14
+- Replaced baked-in title controls with original portrait SVG and one functional button; recreated title typographically (not the original hand-lettered wordmark).
+- Added three illustrated chapter cards, active scene state, lighter HUD and overview icon.
+- Café: Jo's quiz replaced by five-drink sorting task with tap/select/place and desktop drag-and-drop, recoverable mistakes, persistent progress within the scene, and visible pickup counter update.
+- Added character hair, clothing, facial details and completion expressions; still procedural, not final sprite library.
+- Five changed JavaScript modules passed syntax checks; DOM IDs, three chapter cards and one Play control verified. Mocked order puzzle test passed wrong-placement recovery and completion. Actual browser visuals, touch, drag, audio and performance remain unverified.
+- Next: improve scene art and title lettering, move more tasks into world-space, cooperative garden puzzle, browser/device QA.

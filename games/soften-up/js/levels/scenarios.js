@@ -6,7 +6,7 @@ import {paper,ink,sage} from '../constants.js';
 const scenarios = [
  {name:'The Busy Café',intro:'The café is busy. Talk to people and notice what is getting in their way.',skills:['Active listening','Clear communication','Adaptability'],people:[
  {x:260,y:325,name:'Sam',cue:'Sam is trying to explain an order, but keeps getting interrupted.',choices:['Finish the sentence for Sam','Let Sam finish and repeat the order back','Guess what Sam wants'],correct:1,feedback:'Active listening: reflecting back what you heard reduces misunderstandings.',target:[355,280]},
- {x:570,y:395,name:'Jo',cue:'Jo cannot tell which orders are ready.',choices:['Explain where completed orders are placed','Tell Jo to work faster','Assume Jo will figure it out'],correct:0,feedback:'Clear communication: specific directions help people coordinate.',target:[650,310]},
+ {x:570,y:395,name:'Jo',task:'orders',cue:'Ready drinks and unfinished orders are mixed together. Can you make the pickup area clear?',choices:['Explain where completed orders are placed','Tell Jo to work faster','Assume Jo will figure it out'],correct:0,feedback:'Clear communication: specific directions help people coordinate.',target:[650,310]},
  {x:785,y:455,name:'Lee',cue:'The outdoor seating is suddenly unavailable.',choices:['Keep the original seating plan','Blame the weather','Ask what guests need and reorganize seating'],correct:2,feedback:'Adaptability: adjust the plan when circumstances change.',target:[780,310]}]},
  {name:'The Community Garden',intro:'The garden needs attention. Discover what each neighbor needs.',skills:['Collaboration','Constructive feedback','Conflict resolution'],people:[
  {x:240,y:375,name:'Ari',cue:'Ari has seeds, but cannot prepare the garden bed alone.',choices:['Tell Ari to finish alone','Ask what help is needed and share the work','Take the seeds without asking'],correct:1,feedback:'Collaboration: agree on roles and combine resources.',target:[340,320]},
@@ -35,6 +35,10 @@ export function makeLevel(index){
   for(const [x,y] of [[15,175],[570,205],[985,220],[180,550],[800,560]])planter(x,y);
   for(const [x,y] of [[90,185],[975,365],[530,620]])bicycle(x,y,.85);
   fence(30,570,5,30,0);fence(820,570,6,30,0);
+  if(state.done[1]){
+   for(let i=0;i<3;i++){const x=674+i*15,y=207-i*3;poly([[x-5,y-8],[x+5,y-8],[x+4,y+1],[x-4,y+1]],paper);oval(x,y-8,5,2,'#d6c4a6',ink,.8);}
+   g.font='bold 10px system-ui';g.fillStyle='#566647';g.textAlign='center';g.fillText('READY ✓',690,248);
+  }
  }else{
   g.fillStyle='#e5e7d4';g.fillRect(0,0,1000,135);g.fillRect(0,590,1000,90);
   fence(20,125,28,36,0);

@@ -37,7 +37,7 @@ export function reset() {
   run++;
   $('choice').hidden=true;
   $('level-name').textContent=level.NAME;
-  $('level-select').value=String(levelIndex);
+  document.querySelectorAll('[data-level]').forEach(card=>card.setAttribute('aria-current',Number(card.dataset.level)===levelIndex?'true':'false'));
   $('next').hidden=levelIndex===levels.length-1;
   $('end-copy').textContent='You practiced '+level.SKILLS.join(', ')+'. Try these skills in your next real conversation.';
   [...$('marks').children].forEach((el,i)=>el.title=level.SKILLS[i]);
