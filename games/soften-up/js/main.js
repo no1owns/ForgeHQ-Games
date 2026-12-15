@@ -1,6 +1,6 @@
 // Entry point: wires DOM controls to the engine/input modules and starts
 // the game loop. Loaded as a module from index.html.
-import {bindViewport,zoomBy,overview} from './camera.js';
+import {bindViewport,zoomBy,overview,focus} from './camera.js';
 import { $ } from './dom.js';
 import { state } from './state.js';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport } from './engine.js';
@@ -34,7 +34,7 @@ $('zin').onclick=()=>zoomBy(1.25);
 $('zout').onclick=()=>zoomBy(.8);
 
 $('help').onclick = () => {
-  if(levelIndex!==0){hud(level.hintText(state));return;}
+  if(levelIndex!==0){const i=state.done.findIndex(v=>!v);if(i>=0){const p=state.people.find(p=>p.id===i);if(p)focus(p.x,p.y);}hud(level.hintText(state));return;}
   const puzzle = state.done.findIndex(v => !v);
   if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }
   const clues = [
@@ -43,6 +43,7 @@ $('help').onclick = () => {
     ['Problem solving: Notice where people are waiting.', 'There is an unused stall beside the busy one.', 'Click or tap the closed tea stall to open it.']
   ];
   if (puzzle < 0) { hud(level.hintText(state)); return; }
+  if(hintStep>=1){const p=puzzle===0?state.people[0]:puzzle===1?state.people.find(p=>[2,3].includes(p.id)&&!state.invited.includes(p.id))||{x:520,y:440}:{x:905,y:275};focus(p.x,p.y);}
   hud('Hint ' + (Math.min(hintStep,2)+1) + '/3 · ' + clues[puzzle][Math.min(hintStep++,2)]);
 };
 
