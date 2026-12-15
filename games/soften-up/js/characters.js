@@ -33,10 +33,11 @@ export function wanderTarget(p, clock, amp = 1) {
 // An invited follower queues up behind/beside the player, offset by their
 // position in the invited list, so a group of followers doesn't stack.
 export function followTarget(player, indexInInvited) {
-  return {
-    x: player.x - 35 - indexInInvited * 28,
-    y: player.y + 22 + indexInInvited * 12,
-  };
+  const dx=player.tx-player.x,dy=player.ty-player.y,d=Math.hypot(dx,dy);
+  if(d>5){player.facingX=dx/d;player.facingY=dy/d;}
+  const fx=player.facingX??1,fy=player.facingY??0;
+  const back=38+indexInInvited*27;
+  return {x:Math.max(25,Math.min(975,player.x-fx*back-fy*12)),y:Math.max(40,Math.min(645,player.y-fy*back+fx*12))};
 }
 
 const WANDER_SPEED = 35;
@@ -57,7 +58,7 @@ export function updatePeople(state, dt, level) {
     } else if (p.role === 'friend') {
       // Settled by the pond, not strolling — a tight, slow drift instead
       // of standing perfectly frozen.
-      const t = wanderTarget(p, state.clock * 0.6, 0.3);
+      const t = wanderTarget(p, state.clock * 0.6, 0.12);
       go(p, t.x, t.y, dt, 18);
     } else {
       const t = level.postSolveTarget(p, state.done, state.extras);
@@ -65,4 +66,14 @@ export function updatePeople(state, dt, level) {
       else p.walk = 0;
     }
   });
+  // Keep feet separated without displacing anchored staff or puzzle actors.
+  for(const p of state.people){
+    if(!['wander','friend'].includes(p.role)&&!state.invited.includes(p.id))continue;
+    for(const q of [state.player,...state.people]){
+      if(q===p)continue;
+      const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
+      if(d>0.01&&d<26){const push=Math.min(26-d,dt*65);p.x+=dx/d*push;p.y+=dy/d*push;}
+    }
+    p.x=Math.max(24,Math.min(976,p.x));p.y=Math.max(35,Math.min(650,p.y));
+  }
 }
