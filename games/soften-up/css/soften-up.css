@@ -93,3 +93,40 @@ dialog small,dialog label{font:12px/1.5 system-ui}
 #stamp-count{font:13px system-ui;color:#536448}#passport-dialog{width:min(450px,calc(100% - 24px))}
 .actions{flex-wrap:wrap}
 @media(max-height:480px){#guide{bottom:58px;max-width:260px}#stamp-toast{top:65px;left:auto;right:8px;transform:none}}
+
+/* All-ages reading and notebook styling. Maintain contrast even for locked stamps. */
+button,select{font-size:15px;min-height:48px}
+#tools button,#menu-open,#choice-close{width:48px;min-height:48px}
+#hint{font-size:14px;line-height:1.45;top:calc(max(8px,env(safe-area-inset-top)) + 60px)}
+#guide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px)}
+#guide p,#choice-cue{font-size:16px;line-height:1.45}
+#guide small,#guide-skip{font-size:12px}
+#choice-options button{font-size:15px;line-height:1.4}
+#choice-feedback,.order-instruction{font-size:14px}
+#choice-options .order-token,#choice-options .order-zone{font-size:13px}
+.order-token small{font-size:11px;color:#514d40}
+#choice{max-height:55%;overscroll-behavior:contain}
+#passport-dialog{background:#f4ead7;border:1.5px solid #8e7d60;border-radius:6px 12px 9px 5px;box-shadow:inset 4px 0 #ded0b5;width:min(540px,calc(100% - 24px));padding:20px}
+#passport-dialog h2{font:italic 700 29px Georgia;border-bottom:1px solid #b5a383;padding-bottom:10px}
+#passport-dialog p{font:15px/1.5 Georgia}
+#stamp-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+.stamp-item{font:15px/1.3 Georgia;padding:8px 4px 10px;border-bottom:1px dashed #beae91}
+.stamp-item svg{width:96px;height:96px;transform:rotate(-3deg)}
+.stamp-item:nth-child(even) svg{transform:rotate(3deg)}
+.stamp-item small{font:12px/1.4 system-ui;color:#514d40}
+.stamp-item.locked svg{opacity:.46;filter:grayscale(1)}
+.stamp-item.locked{color:#514d40}
+#stamp-count{font-size:15px}
+#stamp-toast svg{width:76px;height:76px}
+.chapter-card small{font-size:12px}
+.reading-setting{display:flex;gap:10px;align-items:center;min-height:48px;font:15px system-ui}
+.reading-setting input{width:22px;height:22px;accent-color:#657451}
+.large-text #hint,.large-text #guide p,.large-text #choice-cue,.large-text #choice-options button,.large-text #choice-feedback,.large-text .order-instruction,.large-text dialog button,.large-text dialog p{font-size:19px}
+.large-text #stamp-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+.large-text .stamp-item{font-size:18px}
+.large-text .stamp-item small,.large-text .chapter-card small{font-size:15px}
+.large-text #choice{max-height:67%}
+.large-text #guide{max-width:430px}
+@media(min-width:550px){#stamp-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:480px){#choice,.large-text #choice{max-height:86%}#guide{max-width:290px;bottom:65px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
