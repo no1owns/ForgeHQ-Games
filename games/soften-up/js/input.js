@@ -85,6 +85,12 @@ function openConversation(p){
  $('choice-cue').textContent=p.cue;
  $('choice-feedback').textContent='';
  $('choice-options').replaceChildren();
+ if(p.task==='orders'){
+  openOrders(p,$);
+  $('choice').hidden=false;
+  $('choice-options').querySelector('button')?.focus({preventScroll:true});
+  return;
+ }
  p.choices.forEach((choice,i)=>{
   const b=document.createElement('button');b.textContent=choice;
   b.onclick=()=>{
@@ -97,6 +103,51 @@ function openConversation(p){
  });
  $('choice').hidden=false;
  $('choice-options').firstElementChild.focus({preventScroll:true});
+}
+// Tap-to-select and tap-to-place is the accessible alternative to dragging.
+function openOrders(p,$){
+ const wrap=$('choice-options');
+ const orders=state.extras.orders??=[{name:'Tea',ready:true,placed:false},{name:'Latte',ready:false,placed:false},{name:'Coffee',ready:true,placed:false},{name:'Cocoa',ready:true,placed:false},{name:'Espresso',ready:false,placed:false}];
+ let selected=-1;
+ const board=document.createElement('div');board.className='order-board';
+ const instruction=document.createElement('p');instruction.className='order-instruction';instruction.textContent='Select a drink, then place it in the right area.';
+ const source=document.createElement('div');source.className='order-source';
+ const zones=document.createElement('div');zones.className='order-zones';
+ wrap.append(instruction,board);board.append(source,zones);
+ function refresh(){
+  source.replaceChildren();zones.replaceChildren();
+  orders.forEach((o,i)=>{
+   if(o.placed)return;
+   const b=document.createElement('button');b.className='order-token';b.draggable=true;b.setAttribute('aria-pressed',String(selected===i));
+   b.innerHTML='<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M5 6h17l-2 16H8zM22 9q11-1 5 8l-6 1" fill="#eee5d1" stroke="#302f29" stroke-width="1.5"/><ellipse cx="13.5" cy="6" rx="8.5" ry="3" fill="#c5ac88" stroke="#302f29"/></svg>';
+   const t=document.createElement('span');t.textContent=o.name;b.append(t);
+   const status=document.createElement('small');status.textContent=o.ready?'Ready':'Still making';b.append(status);
+   b.onclick=()=>{selected=i;refresh();source.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});};
+   b.ondragstart=e=>{selected=i;e.dataTransfer.setData('text/plain',String(i));};
+   source.append(b);
+  });
+  for(const ready of [true,false]){
+   const b=document.createElement('button');b.className='order-zone';
+   b.textContent=(ready?'Pickup · ready':'Preparation · unfinished')+' ('+orders.filter(o=>o.placed&&o.ready===ready).length+')';
+   b.onclick=()=>place(ready);
+   b.ondragover=e=>e.preventDefault();
+   b.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(raw!=='')selected=Number(raw);place(ready);};
+   zones.append(b);
+  }
+ }
+ function place(ready){
+  const o=orders[selected];
+  if(!o||o.placed){$('choice-feedback').textContent='Choose a drink first.';return;}
+  if(o.ready!==ready){$('choice-feedback').textContent=ready?'That drink is still being made. A customer would receive an unfinished order.':'That drink is ready. Keep it where customers can find it.';effect('retry',state.sound);return;}
+  o.placed=true;selected=-1;effect('open',state.sound);refresh();
+  $('choice-feedback').textContent='Good. Now the team knows where that order belongs.';
+  if(orders.every(o=>o.placed)){
+   wrap.replaceChildren();const done=document.createElement('p');done.textContent='The pickup area is clear. Jo can find every ready drink.';wrap.append(done);
+   $('choice-feedback').textContent='Clear communication: shared visual systems reduce confusion.';
+   solve(p.id,p.x,p.y,'Clear communication: separate ready orders from work in progress.');
+  }
+ }
+ refresh();
 }
 export function bindPointerInput() {
   canvas.addEventListener('wheel',e=>{if(blocked())return;e.preventDefault();zoomAt(state.zoom*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});
