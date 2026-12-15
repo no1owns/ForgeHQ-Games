@@ -4,7 +4,7 @@ import { $ } from './dom.js';
 import { state } from './state.js';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
-import { beep } from './audio.js';
+import { beep, setSound, setScene } from './audio.js';
 
 let hintStep = 0;
 let hintPuzzle = -1;
@@ -13,6 +13,7 @@ function start() {
   hintPuzzle = -1;
   reset();
   state.started = true;
+  setScene(levelIndex);
   $('title').hidden = true;
 }
 
@@ -61,6 +62,7 @@ $('sound').onclick = () => {
   state.sound = !state.sound;
   $('sound').textContent = state.sound ? 'Sound on' : 'Sound off';
   $('sound').setAttribute('aria-pressed', state.sound);
+  setSound(state.sound);
   beep(state.sound);
 };
 
