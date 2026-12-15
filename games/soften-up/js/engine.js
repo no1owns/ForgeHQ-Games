@@ -7,9 +7,22 @@ import { $ } from './dom.js';
 import { beep } from './audio.js';
 import { draw } from './render.js';
 import { go, updatePeople } from './characters.js';
-import * as level from './levels/gathering.js';
-
-export { level };
+import * as gathering from './levels/gathering.js';
+import {cafe,garden} from './levels/scenarios.js';
+export const levels=[{...gathering,SKILLS:['Empathy & inclusion','Collaboration','Problem solving']},cafe,garden];
+export let level=levels[0];
+export let levelIndex=0;
+let completed={};
+try {completed=JSON.parse(localStorage.getItem('soften-up-passport-v3')||'{}')||{};} catch {}
+export function passport(){
+ const list=$('passport-list'); list.replaceChildren();
+ for(const l of levels) for(const skill of l.SKILLS){
+  const item=document.createElement('li');item.textContent=(completed[skill]?'✓ ':'○ ')+skill;
+  if(![...list.children].some(x=>x.textContent===item.textContent))list.append(item);
+ }
+}
+export function selectLevel(index){levelIndex=index;level=levels[index];reset();}
+let run=0;
 
 export function hud(text) {
   if (text) $('hint').textContent = text;
@@ -20,6 +33,13 @@ export function hud(text) {
 }
 
 export function reset() {
+  run++;
+  $('choice').hidden=true;
+  $('level-name').textContent='FIELD NOTES / 0'+(levelIndex+1)+' · '+level.NAME.toUpperCase();
+  $('level-select').value=String(levelIndex);
+  $('next').hidden=levelIndex===levels.length-1;
+  $('end-copy').textContent='You practiced '+level.SKILLS.join(', ')+'. Try these skills in your next real conversation.';
+  [...$('marks').children].forEach((el,i)=>el.title=level.SKILLS[i]);
   state.people = level.createRoster();
   state.player = { x: 460, y: 340, tx: 460, ty: 340, walk: 0, role: 'player' };
   state.done = [false, false, false];
@@ -35,12 +55,16 @@ export function reset() {
 export function solve(i, x, y, text) {
   if (state.done[i]) return;
   state.done[i] = true;
+  completed[level.SKILLS[i]]=true;
+  try {localStorage.setItem('soften-up-passport-v3',JSON.stringify(completed));}catch {}
+  passport();
   state.fx.push({ x, y, life: 1 });
   beep(state.sound);
   hud(text);
   if (state.done.every(Boolean)) {
+    const current=run;
     setTimeout(() => {
-      if (state.done.every(Boolean)) $('end').hidden = false;
+      if (current===run && state.done.every(Boolean)) $('end').hidden = false;
     }, 1100);
   }
 }
