@@ -2,54 +2,59 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
+import {point,scale,bound,zoomAt,frameConversation} from './camera.js';
 import { canvas } from './canvas.js';
 import { W, H } from './constants.js';
 import { state } from './state.js';
 import { hud, solve, level } from './engine.js';
 import { beep, effect } from './audio.js';
 
-function worldPoint(e) {
-  const r = canvas.getBoundingClientRect();
-  return {
-    x: ((e.clientX - r.left) * W / r.width - W / 2) / state.zoom + state.cam.x,
-    y: ((e.clientY - r.top) * H / r.height - H / 2) / state.zoom + state.cam.y,
-  };
-}
+function worldPoint(e){return point(e.clientX,e.clientY);}
 
 function nearestPerson(p) {
   return state.people
-    .filter((n) => Math.hypot(n.x - p.x, n.y - 12 - p.y) < 30)
+    .filter((n) => Math.hypot(n.x - p.x, n.y - 12 - p.y) < Math.max(30,22/scale()))
     .sort((a, b) => Math.hypot(a.x - p.x, a.y - 12 - p.y) - Math.hypot(b.x - p.x, b.y - 12 - p.y))[0];
 }
 
-function handlePointerDown(e) {
-  if (!state.started || !document.getElementById('choice').hidden) return;
-  canvas.setPointerCapture(e.pointerId);
-  const p = worldPoint(e);
-  state.drag = { x: e.clientX, y: e.clientY, cx: state.cam.x, cy: state.cam.y, p };
+const pointers=new Map();
+let moved=false,lastTap=0,lastPos=null;
+function blocked(){return !state.started||!document.getElementById('choice').hidden||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
+function handlePointerDown(e){
+ if(blocked()||e.button>0)return;
+ canvas.setPointerCapture(e.pointerId);
+ if(!pointers.size)moved=false;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});
+ if(pointers.size>1)moved=true;
 }
-
-function handlePointerMove(e) {
-  if (!state.drag) {
-    if (e.pointerType === 'mouse' && state.started) canvas.style.cursor = nearestPerson(worldPoint(e)) || level.SPOTS.some(s => Math.hypot(s.x-worldPoint(e).x,s.y-worldPoint(e).y)<s.r) ? 'pointer' : 'grab';
-    return;
-  }
-  if (Math.hypot(e.clientX-state.drag.x,e.clientY-state.drag.y)>7) state.drag.moved = true;
-  if (!state.drag.moved) return;
-  canvas.style.cursor = 'grabbing';
-  const r = canvas.getBoundingClientRect();
-  state.cam.x = Math.max(W/(2*state.zoom), Math.min(W-W/(2*state.zoom), state.drag.cx - (e.clientX - state.drag.x) * W / r.width / state.zoom));
-  state.cam.y = Math.max(H/(2*state.zoom), Math.min(H-H/(2*state.zoom), state.drag.cy - (e.clientY - state.drag.y) * H / r.height / state.zoom));
+function handlePointerMove(e){
+ const old=pointers.get(e.pointerId);
+ if(!old){if(e.pointerType==='mouse'&&state.started)canvas.style.cursor=nearestPerson(worldPoint(e))?'pointer':'grab';return;}
+ const before=[...pointers.values()];
+ const next={...old,x:e.clientX,y:e.clientY};
+ pointers.set(e.pointerId,next);
+ if(pointers.size===2){
+  const after=[...pointers.values()],dist=a=>Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  const center=a=>({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2});
+  const a=center(before),b=center(after);
+  state.cam.x-=(b.x-a.x)/scale();state.cam.y-=(b.y-a.y)/scale();
+  if(dist(before)>5)zoomAt(state.zoom*dist(after)/dist(before),b.x,b.y);
+  moved=true;return;
+ }
+ if(pointers.size!==1)return;
+ if(Math.hypot(next.x-next.startX,next.y-next.startY)>6)moved=true;
+ if(moved){state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
 }
-
-function handlePointerUp(e) {
-  if (!state.drag) return;
-  const p = worldPoint(e);
-  const moved = state.drag.moved;
-  state.drag = null;
-  canvas.style.cursor = 'grab';
-  if (moved) return;
-
+function handlePointerUp(e){
+ if(!pointers.has(e.pointerId))return;
+ pointers.delete(e.pointerId);canvas.style.cursor='grab';
+ if(moved||pointers.size||blocked())return;
+ const p=worldPoint(e);
+ const now=performance.now();
+ if(now-lastTap<320&&lastPos&&Math.hypot(e.clientX-lastPos.x,e.clientY-lastPos.y)<25&&!nearestPerson(p)){
+   zoomAt(state.zoom*1.35,e.clientX,e.clientY);lastTap=0;return;
+ }
+ lastTap=now;lastPos={x:e.clientX,y:e.clientY};
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
@@ -65,6 +70,7 @@ function handlePointerUp(e) {
     return;
   }
 
+  if(p.x<0||p.x>W||p.y<0||p.y>H)return;
   if (level.tryInteractAt(p, state, solve)) return;
 
   state.player.tx = Math.max(20, Math.min(980, p.x));
@@ -72,6 +78,7 @@ function handlePointerUp(e) {
 }
 
 function openConversation(p){
+ frameConversation(p.x,p.y);
  effect('open',state.sound);
  const $=id=>document.getElementById(id);
  $('choice-name').textContent=p.name;
@@ -89,29 +96,22 @@ function openConversation(p){
   $('choice-options').append(b);
  });
  $('choice').hidden=false;
- $('choice-options').firstElementChild.focus();
+ $('choice-options').firstElementChild.focus({preventScroll:true});
 }
 export function bindPointerInput() {
-  canvas.addEventListener('wheel', (e) => {
-    if (!state.started) return;
-    e.preventDefault();
-    const p = worldPoint(e);
-    state.zoom = Math.max(1, Math.min(2.2, state.zoom * Math.exp(-e.deltaY * 0.0015)));
-    const q = worldPoint(e);
-    state.cam.x = Math.max(W/(2*state.zoom), Math.min(W-W/(2*state.zoom),state.cam.x+p.x-q.x));
-    state.cam.y = Math.max(H/(2*state.zoom), Math.min(H-H/(2*state.zoom),state.cam.y+p.y-q.y));
-  }, {passive:false});
+  canvas.addEventListener('wheel',e=>{if(blocked())return;e.preventDefault();zoomAt(state.zoom*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});
   canvas.addEventListener('pointerdown', handlePointerDown);
   canvas.addEventListener('pointermove', handlePointerMove);
   canvas.addEventListener('pointerup', handlePointerUp);
-  canvas.addEventListener('pointercancel', () => (state.drag = null));
+  canvas.addEventListener('pointercancel', e=>{pointers.delete(e.pointerId);moved=true;});
+  canvas.addEventListener('lostpointercapture',e=>pointers.delete(e.pointerId));
 }
 
 const MOVE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'];
 
 export function bindKeyboardInput() {
   window.addEventListener('keydown', (e) => {
-    if (state.started && MOVE_KEYS.includes(e.key)) {
+    if (!blocked() && !['INPUT','SELECT','BUTTON','TEXTAREA'].includes(document.activeElement?.tagName) && MOVE_KEYS.includes(e.key)) {
       e.preventDefault();
       state.keys[e.key] = true;
     }

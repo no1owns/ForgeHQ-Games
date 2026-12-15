@@ -1,5 +1,6 @@
 // Entry point: wires DOM controls to the engine/input modules and starts
 // the game loop. Loaded as a module from index.html.
+import {bindViewport,zoomBy,overview,focus} from './camera.js';
 import { $ } from './dom.js';
 import { state } from './state.js';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport } from './engine.js';
@@ -17,37 +18,23 @@ function start() {
   $('title').hidden = true;
 }
 
-$('level-select').onchange=()=>{selectLevel(Number($('level-select').value));start();};
+$('level-select').onchange=()=>{ $('menu').close();selectLevel(Number($('level-select').value));start();};
 $('next').onclick=()=>{selectLevel(levelIndex+1);start();};
-$('passport').onclick=()=>{passport();$('passport-dialog').showModal();};
+$('passport').onclick=()=>{$('menu').close();passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
 $('choice-close').onclick=()=>$('choice').hidden=true;
 $('play').onclick = start;
 $('again').onclick = start;
-$('reset').onclick = start;
+$('reset').onclick = ()=>{$('menu').close();start();};
+$('menu-open').onclick=()=>{$('menu').showModal();};
+$('menu-close').onclick=()=>$('menu').close();
+$('overview').onclick=overview;
 
-$('move').onclick = () => {
-  state.mode = 'move';
-  $('move').classList.add('active');
-  $('pan').classList.remove('active');
-};
-$('pan').onclick = () => {
-  state.mode = 'pan';
-  $('pan').classList.add('active');
-  $('move').classList.remove('active');
-};
-
-$('zin').onclick = () => {
-  state.zoom = Math.min(2.2, state.zoom + 0.25);
-};
-$('zout').onclick = () => {
-  state.zoom = Math.max(1, state.zoom - 0.25);
-  state.cam.x=Math.max(500/state.zoom,Math.min(1000-500/state.zoom,state.cam.x));
-  state.cam.y=Math.max(340/state.zoom,Math.min(680-340/state.zoom,state.cam.y));
-};
+$('zin').onclick=()=>zoomBy(1.25);
+$('zout').onclick=()=>zoomBy(.8);
 
 $('help').onclick = () => {
-  if(levelIndex!==0){hud(level.hintText(state));return;}
+  if(levelIndex!==0){const i=state.done.findIndex(v=>!v);if(i>=0){const p=state.people.find(p=>p.id===i);if(p)focus(p.x,p.y);}hud(level.hintText(state));return;}
   const puzzle = state.done.findIndex(v => !v);
   if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }
   const clues = [
@@ -56,6 +43,7 @@ $('help').onclick = () => {
     ['Problem solving: Notice where people are waiting.', 'There is an unused stall beside the busy one.', 'Click or tap the closed tea stall to open it.']
   ];
   if (puzzle < 0) { hud(level.hintText(state)); return; }
+  if(hintStep>=1){const p=puzzle===0?state.people[0]:puzzle===1?state.people.find(p=>[2,3].includes(p.id)&&!state.invited.includes(p.id))||{x:520,y:440}:{x:905,y:275};focus(p.x,p.y);}
   hud('Hint ' + (Math.min(hintStep,2)+1) + '/3 · ' + clues[puzzle][Math.min(hintStep++,2)]);
 };
 
@@ -70,4 +58,5 @@ $('sound').onclick = () => {
 bindPointerInput();
 bindKeyboardInput();
 reset();
+bindViewport();
 requestAnimationFrame(loop);

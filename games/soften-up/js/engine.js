@@ -2,6 +2,7 @@
 // wires DOM events to the functions exported here; nothing in here touches
 // the DOM except the HUD text/marks and the end screen, which are the
 // game's actual status display, not input.
+import {bound} from './camera.js';
 import { state } from './state.js';
 import { $ } from './dom.js';
 import { effect } from './audio.js';
@@ -35,7 +36,7 @@ export function hud(text) {
 export function reset() {
   run++;
   $('choice').hidden=true;
-  $('level-name').textContent='FIELD NOTES / 0'+(levelIndex+1)+' · '+level.NAME.toUpperCase();
+  $('level-name').textContent=level.NAME;
   $('level-select').value=String(levelIndex);
   $('next').hidden=levelIndex===levels.length-1;
   $('end-copy').textContent='You practiced '+level.SKILLS.join(', ')+'. Try these skills in your next real conversation.';
@@ -44,9 +45,11 @@ export function reset() {
   state.player = { x: 460, y: 340, tx: 460, ty: 340, walk: 0, role: 'player' };
   state.done = [false, false, false];
   state.invited = [];
+  state.keys = {};
   state.fx = [];
   state.zoom = 1;
   state.cam = { x: 500, y: 340 };
+  bound();
   state.extras = { mediation: false };
   $('end').hidden = true;
   hud(level.INTRO_HINT);
@@ -64,7 +67,7 @@ export function solve(i, x, y, text) {
   if (state.done.every(Boolean)) {
     const current=run;
     setTimeout(() => {
-      if (current===run && state.done.every(Boolean)) $('end').hidden = false;
+      if (current===run && state.done.every(Boolean)) { $('choice').hidden=true; $('end').hidden = false; }
     }, 1100);
   }
 }
@@ -80,8 +83,8 @@ function movePlayerByKeys() {
 }
 
 export function update(dt) {
+  if (!state.started || $('menu').open || $('passport-dialog').open || !$('choice').hidden || !$('end').hidden) return;
   state.clock += dt;
-  if (!state.started) return;
   movePlayerByKeys();
   go(state.player, state.player.tx, state.player.ty, dt, 190);
   updatePeople(state, dt, level);
