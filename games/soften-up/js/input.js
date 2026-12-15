@@ -6,7 +6,7 @@ import { canvas } from './canvas.js';
 import { W, H } from './constants.js';
 import { state } from './state.js';
 import { hud, solve, level } from './engine.js';
-import { beep } from './audio.js';
+import { beep, effect } from './audio.js';
 
 function worldPoint(e) {
   const r = canvas.getBoundingClientRect();
@@ -72,6 +72,7 @@ function handlePointerUp(e) {
 }
 
 function openConversation(p){
+ effect('open',state.sound);
  const $=id=>document.getElementById(id);
  $('choice-name').textContent=p.name;
  $('choice-cue').textContent=p.cue;
@@ -80,7 +81,7 @@ function openConversation(p){
  p.choices.forEach((choice,i)=>{
   const b=document.createElement('button');b.textContent=choice;
   b.onclick=()=>{
-   if(i!==p.correct){$('choice-feedback').textContent='Consider what the other person needs. Try another response.';b.disabled=true;return;}
+   if(i!==p.correct){effect('retry',state.sound);$('choice-feedback').textContent='Consider what the other person needs. Try another response.';b.disabled=true;return;}
    $('choice-feedback').textContent=p.feedback;
    [...$('choice-options').children].forEach(el=>el.disabled=true);
    solve(p.id,p.x,p.y,p.feedback);
