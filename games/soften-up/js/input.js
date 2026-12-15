@@ -58,7 +58,7 @@ function handlePointerUp(e){
   // Destination taps must take precedence over nearby characters during guidance.
   const destination=state.invited.includes(0)&&!state.done[0]?[235,310]:state.invited.includes(2)&&state.invited.includes(3)&&!state.done[1]?[520,440]:null;
   if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
-    state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
+    state.extras.arrival=destination;state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
   }
   const target = nearestPerson(p);
   if (target) {
@@ -79,6 +79,7 @@ function handlePointerUp(e){
   if(p.x<0||p.x>W||p.y<0||p.y>H)return;
   if (level.tryInteractAt(p, state, solve)) return;
 
+  state.extras.arrival=null;
   state.player.tx = Math.max(20, Math.min(980, p.x));
   state.player.ty = Math.max(40, Math.min(650, p.y));
 }
