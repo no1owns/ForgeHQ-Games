@@ -40,6 +40,11 @@ export function passport(){
   const desc=document.createElement('small');desc.textContent=(earned[id]?'Collected: ':'To collect: ')+criterion;
   item.append(art,title,desc);gallery.append(item);
  }
+ const memories=$('chapter-memories');memories.replaceChildren();
+ const notes=[['park','A place at the picnic','Pip found a friend. Sam found some help. And somehow there was enough tea for everyone.'],['cafe','A cup of kindness','Jo found a better way to serve the morning crowd, and everyone had a chance to be heard.'],['garden','Room to grow','Tomatoes and flowers now share a patch. A little patience made room for both.']];
+ for(const [id,title,body] of notes){if(!earned[id])continue;
+  const article=document.createElement('article');const heading=document.createElement('strong');heading.textContent=title;const text=document.createElement('p');text.textContent=body;article.append(heading,text);memories.append(article);
+ }
  const list=$('passport-list'); list.replaceChildren();
  for(const l of levels) for(const skill of l.SKILLS){
   const item=document.createElement('li');item.textContent=(completed[skill]?'✓ ':'○ ')+skill;
@@ -131,6 +136,7 @@ function movePlayerByKeys() {
   const dx = (k.ArrowRight || k.d ? 1 : 0) - (k.ArrowLeft || k.a ? 1 : 0);
   const dy = (k.ArrowDown || k.s ? 1 : 0) - (k.ArrowUp || k.w ? 1 : 0);
   if (dx || dy) {
+    state.extras.arrival=null;
     state.player.tx = Math.max(20, Math.min(980, state.player.x + dx * 35));
     state.player.ty = Math.max(40, Math.min(650, state.player.y + dy * 35));
   }
