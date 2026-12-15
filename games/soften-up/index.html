@@ -1,42 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soften Up · The Gathering</title>
-<link rel="stylesheet" href="css/soften-up.css?v=4">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soften Up · Field Notes</title>
+<link rel="stylesheet" href="css/soften-up.css?v=5">
 </head>
-<body>
-<main>
-  <header>
-    <h1>Soften Up.</h1>
-    <small id="level-name">FIELD NOTES / 01 · THE GATHERING</small>
-  </header>
-  <nav id="chapters"><label for="level-select">Choose a scene</label><select id="level-select"><option value="0">01 · The Gathering</option><option value="1">02 · The Busy Café</option><option value="2">03 · The Community Garden</option></select><button id="passport">Skills Passport</button></nav><div id="hud">
-    <div id="marks" aria-label="Three puzzles"><span title="Empathy and inclusion">1</span><span title="Collaboration">2</span><span title="Problem solving">3</span></div>
-    <div id="hint" aria-live="polite">People are the puzzle.</div>
-    <button id="sound" aria-pressed="false">Sound off</button>
-  </div>
-  <div id="stage">
-    <canvas id="world" width="1000" height="680" aria-label="Park social puzzle. Tap ground to walk, tap people to invite, tap objects to interact."></canvas>
-    <div id="title"><button id="play">▶ Play</button></div>
-    <div id="end" hidden>
-      <h2>Better together.</h2>
-      <p id="end-copy">You practiced inclusion, collaboration and problem solving. Small actions can change how a group works together.</p>
-      <button id="again">Play again</button><button id="next">Next scene</button>
-    </div>
-  </div>
-  <section id="choice" hidden aria-label="Conversation"><h2 id="choice-name"></h2><p id="choice-cue"></p><div id="choice-options"></div><p id="choice-feedback" aria-live="polite"></p><button id="choice-close">Back to scene</button></section><dialog id="passport-dialog"><h2>Skills Passport</h2><p>Skills you have practiced in the game, not a formal assessment.</p><ul id="passport-list"></ul><button id="passport-close">Close</button></dialog><div id="tools">
-    <button id="move" hidden>Explore</button>
-    <button id="pan" hidden>Pan</button>
-    <button id="zin" aria-label="Zoom in">+</button>
-    <button id="zout" aria-label="Zoom out">−</button>
-    <button id="help">Hint</button>
-    <button id="reset">Restart</button>
-    <small>Tap people or objects · drag to explore · scroll to zoom</small>
-  </div>
-  <footer>Development V4 · Original procedural ink-style artwork · No account or network required</footer>
-</main>
-<script type="module" src="js/main.js?v=4"></script>
-</body>
-</html>
+<body><main>
+<div id="stage">
+<canvas id="world" width="1000" height="680" aria-label="Explore the illustrated world. Tap characters or objects to interact, drag to pan and pinch to zoom."></canvas>
+<div id="title"><button id="play">Play</button></div>
+<div id="end" hidden><h2>Better together.</h2><p id="end-copy"></p><div class="actions"><button id="again">Replay</button><button id="next">Next scene</button></div></div>
+</div>
+<header id="hud"><div class="chapter"><small>SOFTEN UP.</small><strong id="level-name">The Gathering</strong></div><div id="marks" aria-label="Three puzzles"><span>1</span><span>2</span><span>3</span></div><button id="menu-open" aria-label="Game menu">☰</button></header>
+<div id="hint" role="status" aria-live="polite">People are the puzzle.</div>
+<div id="tools"><button id="help" aria-label="Show hint">?</button><button id="overview" aria-label="Show entire scene">▧</button><div class="zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div></div>
+<section id="choice" hidden aria-label="Conversation"><div class="choice-head"><h2 id="choice-name"></h2><button id="choice-close" aria-label="Close conversation">×</button></div><p id="choice-cue"></p><div id="choice-options"></div><p id="choice-feedback" aria-live="polite"></p></section>
+<dialog id="menu"><h2>Field notes</h2><label for="level-select">Choose a scene</label><select id="level-select"><option value="0">01 · The Gathering</option><option value="1">02 · The Busy Café</option><option value="2">03 · The Community Garden</option></select><button id="passport">Skills Passport</button><button id="sound" aria-pressed="false">Sound off</button><button id="reset">Restart scene</button><button id="menu-close">Resume</button><small>Drag to explore. Pinch or scroll to zoom. Tap people or objects to interact.</small></dialog>
+<dialog id="passport-dialog"><h2>Skills Passport</h2><p>Skills practiced in the game, not a formal assessment.</p><ul id="passport-list"></ul><button id="passport-close">Close</button></dialog>
+</main><script type="module" src="js/main.js?v=5"></script></body></html>
