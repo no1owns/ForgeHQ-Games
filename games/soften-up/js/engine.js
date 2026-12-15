@@ -83,8 +83,8 @@ function movePlayerByKeys() {
 }
 
 export function update(dt) {
-  state.clock += dt;
   if (!state.started || $('menu').open || $('passport-dialog').open || !$('choice').hidden || !$('end').hidden) return;
+  state.clock += dt;
   movePlayerByKeys();
   go(state.player, state.player.tx, state.player.ty, dt, 190);
   updatePeople(state, dt, level);
