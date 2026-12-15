@@ -2,11 +2,11 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
-import {point,scale,bound,zoomAt,frameConversation} from './camera.js';
+import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js';
 import { canvas } from './canvas.js';
 import { W, H } from './constants.js';
 import { state } from './state.js';
-import { hud, solve, level } from './engine.js';
+import { hud, solve, level, guideUpdate } from './engine.js';
 import { beep, effect } from './audio.js';
 
 function worldPoint(e){return point(e.clientX,e.clientY);}
@@ -43,7 +43,7 @@ function handlePointerMove(e){
  }
  if(pointers.size!==1)return;
  if(Math.hypot(next.x-next.startX,next.y-next.startY)>6)moved=true;
- if(moved){state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
+ if(moved){if(state.guide===1){state.guidePan=true;guideUpdate();}state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
 }
 function handlePointerUp(e){
  if(!pointers.has(e.pointerId))return;
@@ -67,6 +67,7 @@ function handlePointerUp(e){
       beep(state.sound);
     }
     hud(action.text);
+    if(state.guide&&target.id===0&&action.type==='invite'){focus(235,310);guideUpdate();}
     return;
   }
 
