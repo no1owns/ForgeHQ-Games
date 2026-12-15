@@ -203,3 +203,43 @@ canvas { cursor: grab; }
 dialog{background:#f8f5e9;color:#292823;border:1px solid #292823;border-radius:12px;max-width:90vw}
 dialog::backdrop{background:#29282366} #passport-list{line-height:1.8}
 @media(min-width:900px) and (min-height:521px){canvas{width:min(100%,calc((100dvh - 230px) * 1000 / 680));}}
+
+/* V4: one compact top bar, world-first desktop layout, useful side rail. */
+@media (min-width: 900px) and (min-height: 521px) {
+ main {
+  max-width:none; min-height:100dvh; height:100dvh;
+  display:grid; grid-template-columns:minmax(0,1fr) 220px;
+  grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:"header chapters" "stage hud";
+  position:relative; overflow:hidden;
+ }
+ header{grid-area:header;padding:7px 14px;min-height:46px;}
+ #chapters{grid-area:chapters;padding:6px 10px;gap:5px;}
+ #chapters label{display:none}
+ #chapters select{width:100%;min-width:0;}
+ #chapters button{width:100%;padding:5px 8px;}
+ #stage{grid-area:stage;display:flex;align-items:center;justify-content:center;background:#e4e6d5;min-width:0;min-height:0;}
+ /* Keep the element bounds equal to the drawn image for accurate hit testing. */
+ #stage{container-type:size;}
+ canvas{width:min(100%,calc((100dvh - 100px) * 1000 / 680));width:min(100cqw,147.0588cqh);height:auto;aspect-ratio:1000 / 680;margin:0;max-width:none;}
+ #hud{grid-area:hud;align-content:start;align-items:start;flex-direction:column;gap:14px;padding:20px 12px;border-left:1px solid #c8c2b4;border-bottom:0;}
+ #hint{flex:none;min-width:0;width:100%;line-height:1.5;}
+ #tools{position:absolute;right:0;bottom:0;width:220px;justify-content:flex-start;padding:12px;gap:6px;}
+ #tools small{flex-basis:100%;line-height:1.4;}
+ #tools button{padding:8px 10px;}
+ footer{display:none;}
+ #title{background-size:contain;}
+}
+@media(min-width:900px) and (min-height:521px) and (max-height:650px){
+ #hud{gap:6px;padding:10px 12px;}
+ #tools small{display:none;}
+}
+@media(max-width:899px){
+ header{padding:7px 12px;}
+ #chapters{padding:5px 10px;gap:6px;}
+ #chapters label{display:none;}
+ #chapters select{flex:1;min-width:0;}
+ #chapters button{padding:8px 10px;}
+ #hud{padding:6px 10px;gap:8px;}
+ footer{display:none;}
+}

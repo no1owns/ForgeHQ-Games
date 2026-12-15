@@ -6,6 +6,7 @@
 import { line, poly, tree, bench, crate, stall, oval, duck, ripple, noticeboard, signpost, blanket } from '../render.js';
 import { W, H, ink, paper, sage, clay } from '../constants.js';
 import { ctx as g } from '../canvas.js';
+import {foliage,fence,planter,flowerPatch,bicycle,umbrella,shadow} from '../scenery.js';
 import { idleMotionScale } from '../motion.js';
 
 // The duck's position is purely a function of time — no stored state
@@ -87,6 +88,11 @@ export const depthProps = [
 export function scenery(state) {
   g.fillStyle = paper;
   g.fillRect(0, 0, W, H);
+  // Frame the park with connected planted borders rather than isolated props.
+  g.beginPath();g.moveTo(0,0);g.lineTo(1000,0);g.lineTo(1000,104);g.bezierCurveTo(760,80,690,137,505,105);g.bezierCurveTo(310,60,140,92,0,110);g.closePath();g.fillStyle='#e4e6d6';g.fill();
+  g.beginPath();g.moveTo(0,590);g.bezierCurveTo(230,660,330,590,480,650);g.bezierCurveTo(660,690,820,590,1000,605);g.lineTo(1000,680);g.lineTo(0,680);g.closePath();g.fillStyle='#e1e4d1';g.fill();
+  fence(42,57,11,35,0);fence(686,65,9,35,2);
+  for(const [x,y,k] of [[25,88,1],[345,82,.8],[500,30,.9],[730,100,.8],[950,70,1],[45,625,1],[260,665,1],[465,665,.9],[710,650,.8],[945,630,1]])foliage(x,y,k);
   for (const [x, y, a, b] of flecks) {
     if (x > 350 && x < 650 && y > 270 && y < 500) continue;
     line([[x, y], [x + a * 0.3, y - b * 0.5], [x + a, y - b * 0.1]], '#77736655', 0.8);
@@ -128,6 +134,14 @@ export function scenery(state) {
     const x = 307 + i * 37, y = 66 + Math.sin(i * 1.4) * 8;
     poly([[x, y], [x + 21, y - 2], [x + 10, y + 16]], i % 4 === 0 ? sage : paper);
   }
+  // Smaller paths and connected social clusters.
+  g.beginPath();g.moveTo(490,210);g.bezierCurveTo(525,290,470,345,520,390);g.strokeStyle='#d8d1c1';g.lineWidth=32;g.stroke();g.strokeStyle='#f0ebdf';g.lineWidth=28;g.stroke();
+  for(const [x,y,k] of [[60,285,.9],[330,345,.85],[605,230,1.1],[955,460,1],[450,560,1],[680,620,1]])flowerPatch(x,y,k);
+  for(const [x,y] of [[320,235],[650,190],[975,345],[600,580]])planter(x,y,.8);
+  bench(345,165);bench(870,505);bicycle(325,205,.8);bicycle(930,525,.9);
+  blanket(485,600);blanket(685,535);crate(650,150,false);
+  umbrella(680,275,.75);
+  stall(900,130,true,false);
   bench(235, 300);
   crate(520, 440, state.done[1]);
   stall(785, 265, false, state.done[2]);
@@ -159,6 +173,7 @@ export function scenery(state) {
   const trail = duckPose(state.clock - 0.6);
   ripple(trail.x, trail.y, 0.5);
   duck(pose.x, pose.y, pose.heading, Math.sin(state.clock * 6) * 0.6 * idleMotionScale);
+  const t=state.clock*.18;g.save();g.translate(145+Math.cos(t+2)*75,130+Math.sin(t+2)*37);g.scale(.62,.62);duck(0,0,Math.atan2(Math.cos(t+2)*37,-Math.sin(t+2)*75),0);g.restore();
 
   // The noticeboard + its quiet mediation moment.
   noticeboard(NOTICEBOARD.x, NOTICEBOARD.y, state.extras.mediation);
