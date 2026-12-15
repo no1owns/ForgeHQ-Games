@@ -217,7 +217,8 @@ export function person(p, state) {
     line([[-9, -6], [2, -2], [-7, 2]], clay, 2);
   }
   // Small individual details keep the ink characters recognizable at phone zoom.
-  const variant=p===state.player?0:(p.id||0)%5;
+  const persona={Pip:1,Sam:2,Jo:3,Mabel:4,Lee:0};
+  const variant=p===state.player?0:(persona[p.name]??(p.id||0)%5);
   const skin=['#f0ddc3','#d9bb98','#b89071','#e9cfad','#c8a184'][variant];
   oval(0,-22+b,8,9,skin);
   g.beginPath();
@@ -227,9 +228,9 @@ export function person(p, state) {
   if(variant===1)g.lineTo(4,-28+b);
   else if(variant===2)g.lineTo(-4,-26+b);
   else g.quadraticCurveTo(0,-27+b,-8,-23+b);
-  g.fillStyle=variant===3?'#9d8064':'#4e493d';g.fill();g.strokeStyle=ink;g.lineWidth=.8;g.stroke();
+  g.fillStyle=p.name==='Mabel'?'#a5a092':variant===3?'#9d8064':'#4e493d';g.fill();g.strokeStyle=ink;g.lineWidth=.8;g.stroke();
   oval(-3,-22+b,.8,.9,ink,null);oval(3,-22+b,.8,.9,ink,null);
-  const happy=p.role==='scenario'&&state.done[p.id];
+  const happy=(p.role==='scenario'&&state.done[p.id])||(p.role==='lonely'&&state.done[0]);
   line(happy?[[-3,-17+b],[0,-15+b],[3,-17+b]]:[[-2,-17+b],[2,-17+b]],ink,.8);
   if(variant===4){oval(-3,-22+b,3,2.3,null,ink,.7);oval(3,-22+b,3,2.3,null,ink,.7);}
 
