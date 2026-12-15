@@ -45,6 +45,7 @@ export function reset() {
   state.player = { x: 460, y: 340, tx: 460, ty: 340, walk: 0, role: 'player' };
   state.done = [false, false, false];
   state.invited = [];
+  state.keys = {};
   state.fx = [];
   state.zoom = 1;
   state.cam = { x: 500, y: 340 };
