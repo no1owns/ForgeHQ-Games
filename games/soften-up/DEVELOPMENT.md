@@ -39,3 +39,10 @@ Polish the three existing environments before adding more. First prototype a rev
 - Replaced all 13 generic stamp symbols with individually composed original SVG ink vignettes, irregular borders and paper hatching. No new dependencies. Stamp IDs and saved progress unchanged.
 - Larger default text/touch controls, optional persistent Larger text setting, two-column notebook gallery on phones. Simplified guide, hints and café task feedback.
 - Four changed JS modules passed syntax checks; required DOM IDs, 13 unique SVG outputs and storage round-trip verified. Browser visuals, accessibility and age-diverse player testing remain outstanding. Artwork is hand-authored vector art, not scanned physical drawings.
+
+## V5.4–V5.5 — neighborhood stories and staging
+- Recurring named characters Pip, Mabel, Sam and Jo, consistent appearances, new chapter introductions, character-led dialogue, scene-specific completion stories and Passport memories.
+- Purposeful spawn points, role-based ambient anchors, direction-aware following, distinct arrival positions and basic local separation. These are not a full collision/pathfinding system; static furniture occlusion and direct routes still need visual review.
+- Café now shows mixed orders and a wet table before dialogue. Completion screen has a clear next-chapter action. Mobile interaction panel tightened while retaining larger text preference.
+- New game-specific illustrated SVG favicon, raster 1200×630 social preview and 180×180 Apple icon, plus OG metadata. PNGs rendered from checked-in SVGs via branch-only GitHub Actions workflow (rsvg-convert).
+- Six changed JS modules passed syntax checks; DOM IDs resolved, no initial NPC pairs closer than 25 world units in three rosters, all park tasks passed simulated follower/arrival tests from four start positions. Artwork PNG headers verified. Existing stamp IDs and storage unchanged. Live browser, social preview cache, actual device input and art direction review outstanding.
