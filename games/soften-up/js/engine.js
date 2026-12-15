@@ -84,10 +84,12 @@ export function reset() {
   $('level-name').textContent=level.NAME;
   document.querySelectorAll('[data-level]').forEach(card=>card.setAttribute('aria-current',Number(card.dataset.level)===levelIndex?'true':'false'));
   $('next').hidden=levelIndex===levels.length-1;
-  $('end-copy').textContent='You made this place a little better. You practiced '+level.SKILLS.join(', ')+'. Try one of these skills in your day.';
+  $('end-copy').textContent=['Pip has a new friend, the picnic is ready, and there’s tea for everyone.','Jo’s café is running smoothly. Time for a well-earned cup of tea.','Tomatoes and flowers, growing side by side. What a lovely little neighborhood.'][levelIndex];
+  $('end-skills').textContent=level.SKILLS.join(' · ');
   [...$('marks').children].forEach((el,i)=>el.title=level.SKILLS[i]);
   state.people = level.createRoster();
-  state.player = { x: 460, y: 340, tx: 460, ty: 340, walk: 0, role: 'player' };
+  const [x,y]=level.spawn||[460,340];
+  state.player = {x,y,tx:x,ty:y,walk:0,role:'player'};
   state.done = [false, false, false];
   state.invited = [];
   state.keys = {};
