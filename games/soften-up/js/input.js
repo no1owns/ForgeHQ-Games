@@ -19,7 +19,7 @@ function nearestPerson(p) {
 
 const pointers=new Map();
 let moved=false,lastTap=0,lastPos=null;
-function blocked(){return !state.started||!document.getElementById('choice').hidden||document.getElementById('menu').open||!document.getElementById('end').hidden;}
+function blocked(){return !state.started||!document.getElementById('choice').hidden||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
 function handlePointerDown(e){
  if(blocked()||e.button>0)return;
  canvas.setPointerCapture(e.pointerId);
@@ -95,7 +95,7 @@ function openConversation(p){
   $('choice-options').append(b);
  });
  $('choice').hidden=false;
- $('choice-options').firstElementChild.focus();
+ $('choice-options').firstElementChild.focus({preventScroll:true});
 }
 export function bindPointerInput() {
   canvas.addEventListener('wheel',e=>{if(blocked())return;e.preventDefault();zoomAt(state.zoom*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});
