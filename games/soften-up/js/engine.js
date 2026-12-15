@@ -4,7 +4,7 @@
 // game's actual status display, not input.
 import { state } from './state.js';
 import { $ } from './dom.js';
-import { beep } from './audio.js';
+import { effect } from './audio.js';
 import { draw } from './render.js';
 import { go, updatePeople } from './characters.js';
 import * as gathering from './levels/gathering.js';
@@ -59,7 +59,7 @@ export function solve(i, x, y, text) {
   try {localStorage.setItem('soften-up-passport-v3',JSON.stringify(completed));}catch {}
   passport();
   state.fx.push({ x, y, life: 1 });
-  beep(state.sound);
+  effect(state.done.every(Boolean)?'complete':'solve',state.sound);
   hud(text);
   if (state.done.every(Boolean)) {
     const current=run;
