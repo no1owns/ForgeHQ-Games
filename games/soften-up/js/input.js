@@ -13,7 +13,7 @@ function worldPoint(e){return point(e.clientX,e.clientY);}
 
 function nearestPerson(p) {
   return state.people
-    .filter((n) => Math.hypot(n.x - p.x, n.y - 12 - p.y) < Math.max(30,22/scale()))
+    .filter((n) => Math.hypot(n.x - p.x, n.y - 12 - p.y) < Math.min(62,Math.max(30,24/scale())))
     .sort((a, b) => Math.hypot(a.x - p.x, a.y - 12 - p.y) - Math.hypot(b.x - p.x, b.y - 12 - p.y))[0];
 }
 
@@ -100,7 +100,7 @@ function openConversation(p){
  p.choices.forEach((choice,i)=>{
   const b=document.createElement('button');b.textContent=choice;
   b.onclick=()=>{
-   if(i!==p.correct){effect('retry',state.sound);$('choice-feedback').textContent='Consider what the other person needs. Try another response.';b.disabled=true;return;}
+   if(i!==p.correct){effect('retry',state.sound);$('choice-feedback').textContent='Think about how the other person feels. Try another choice.';b.disabled=true;return;}
    $('choice-feedback').textContent=p.feedback;
    [...$('choice-options').children].forEach(el=>el.disabled=true);
    solve(p.id,p.x,p.y,p.feedback);
@@ -116,7 +116,7 @@ function openOrders(p,$){
  const orders=state.extras.orders??=[{name:'Tea',ready:true,placed:false},{name:'Latte',ready:false,placed:false},{name:'Coffee',ready:true,placed:false},{name:'Cocoa',ready:true,placed:false},{name:'Espresso',ready:false,placed:false}];
  let selected=-1;
  const board=document.createElement('div');board.className='order-board';
- const instruction=document.createElement('p');instruction.className='order-instruction';instruction.textContent='Select a drink, then place it in the right area.';
+ const instruction=document.createElement('p');instruction.className='order-instruction';instruction.textContent='Tap a drink. Then tap where it belongs.';
  const source=document.createElement('div');source.className='order-source';
  const zones=document.createElement('div');zones.className='order-zones';
  wrap.append(instruction,board);board.append(source,zones);
@@ -134,7 +134,7 @@ function openOrders(p,$){
   });
   for(const ready of [true,false]){
    const b=document.createElement('button');b.className='order-zone';
-   b.textContent=(ready?'Pickup · ready':'Preparation · unfinished')+' ('+orders.filter(o=>o.placed&&o.ready===ready).length+')';
+   b.textContent=(ready?'Ready for pickup':'Still being made')+' ('+orders.filter(o=>o.placed&&o.ready===ready).length+')';
    b.onclick=()=>place(ready);
    b.ondragover=e=>e.preventDefault();
    b.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(raw!=='')selected=Number(raw);place(ready);};
@@ -143,14 +143,14 @@ function openOrders(p,$){
  }
  function place(ready){
   const o=orders[selected];
-  if(!o||o.placed){$('choice-feedback').textContent='Choose a drink first.';return;}
-  if(o.ready!==ready){$('choice-feedback').textContent=ready?'That drink is still being made. A customer would receive an unfinished order.':'That drink is ready. Keep it where customers can find it.';effect('retry',state.sound);return;}
+  if(!o||o.placed){$('choice-feedback').textContent='Tap a drink first.';return;}
+  if(o.ready!==ready){$('choice-feedback').textContent=ready?'That drink is not ready yet. Try the other area.':'That drink is ready. Put it where customers can find it.';effect('retry',state.sound);return;}
   o.placed=true;selected=-1;effect('open',state.sound);refresh();
   $('choice-feedback').textContent='Good. Now the team knows where that order belongs.';
   if(orders.every(o=>o.placed)){
    wrap.replaceChildren();const done=document.createElement('p');done.textContent='The pickup area is clear. Jo can find every ready drink.';wrap.append(done);
-   $('choice-feedback').textContent='Clear communication: shared visual systems reduce confusion.';
-   solve(p.id,p.x,p.y,'Clear communication: separate ready orders from work in progress.');
+   $('choice-feedback').textContent='Nice work. Now everyone can tell which drinks are ready.';
+   solve(p.id,p.x,p.y,'Nice work. Everyone can tell which drinks are ready.');
   }
  }
  refresh();

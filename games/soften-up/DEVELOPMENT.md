@@ -33,3 +33,9 @@ Polish the three existing environments before adding more. First prototype a rev
 - Passport gallery includes locked criteria and earned status; accessible from end-of-scene screen.
 - Five JS modules pass syntax checks; DOM references, unique stamp definitions, mocked persistence and migration pass. Actual device onboarding, touch interaction and full gameplay remain unverified.
 - Next: observe unassisted first-time players, refine cue visibility and add world-space cooperative tasks.
+
+## V5.3 — all-ages and handmade Passport
+- Audience: design for ages 8–80+, plain language, readable controls, forgiving actions, calm noncompetitive feedback. Preserve depth through optional discoveries.
+- Replaced all 13 generic stamp symbols with individually composed original SVG ink vignettes, irregular borders and paper hatching. No new dependencies. Stamp IDs and saved progress unchanged.
+- Larger default text/touch controls, optional persistent Larger text setting, two-column notebook gallery on phones. Simplified guide, hints and café task feedback.
+- Four changed JS modules passed syntax checks; required DOM IDs, 13 unique SVG outputs and storage round-trip verified. Browser visuals, accessibility and age-diverse player testing remain outstanding. Artwork is hand-authored vector art, not scanned physical drawings.
