@@ -2,7 +2,7 @@
 // the game loop. Loaded as a module from index.html.
 import { $ } from './dom.js';
 import { state } from './state.js';
-import { reset, hud, loop, level } from './engine.js';
+import { reset, hud, loop, level, levelIndex, selectLevel, passport } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
 import { beep } from './audio.js';
 
@@ -16,6 +16,11 @@ function start() {
   $('title').hidden = true;
 }
 
+$('level-select').onchange=()=>{selectLevel(Number($('level-select').value));start();};
+$('next').onclick=()=>{selectLevel(levelIndex+1);start();};
+$('passport').onclick=()=>{passport();$('passport-dialog').showModal();};
+$('passport-close').onclick=()=>$('passport-dialog').close();
+$('choice-close').onclick=()=>$('choice').hidden=true;
 $('play').onclick = start;
 $('again').onclick = start;
 $('reset').onclick = start;
@@ -40,6 +45,7 @@ $('zout').onclick = () => {
 };
 
 $('help').onclick = () => {
+  if(levelIndex!==0){hud(level.hintText(state));return;}
   const puzzle = state.done.findIndex(v => !v);
   if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }
   const clues = [
