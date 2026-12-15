@@ -193,3 +193,13 @@ footer {
 }
 button[hidden] { display: none; }
 canvas { cursor: grab; }
+
+#chapters {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid #c8c2b4;font:14px system-ui}
+#chapters select {font:inherit; padding:8px;background:#f8f5e9;border:1px solid #777;border-radius:6px}
+#choice {position:fixed;z-index:5;bottom:12px;left:50%;transform:translateX(-50%);width:min(580px,calc(100% - 24px));max-height:80dvh;overflow:auto;background:#f8f5e9;border:1px solid #292823;box-shadow:0 8px 30px #29282340;border-radius:12px;padding:18px}
+#choice[hidden]{display:none}
+#choice h2{margin:0} #choice-options{display:grid;gap:8px} #choice-options button{text-align:left}
+#choice-feedback{font:14px system-ui;line-height:1.5}
+dialog{background:#f8f5e9;color:#292823;border:1px solid #292823;border-radius:12px;max-width:90vw}
+dialog::backdrop{background:#29282366} #passport-list{line-height:1.8}
+@media(min-width:900px) and (min-height:521px){canvas{width:min(100%,calc((100dvh - 230px) * 1000 / 680));}}

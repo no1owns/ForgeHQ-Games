@@ -10,9 +10,9 @@
 <main>
   <header>
     <h1>Soften Up.</h1>
-    <small>FIELD NOTES / 01 · THE GATHERING</small>
+    <small id="level-name">FIELD NOTES / 01 · THE GATHERING</small>
   </header>
-  <div id="hud">
+  <nav id="chapters"><label for="level-select">Choose a scene</label><select id="level-select"><option value="0">01 · The Gathering</option><option value="1">02 · The Busy Café</option><option value="2">03 · The Community Garden</option></select><button id="passport">Skills Passport</button></nav><div id="hud">
     <div id="marks" aria-label="Three puzzles"><span title="Empathy and inclusion">1</span><span title="Collaboration">2</span><span title="Problem solving">3</span></div>
     <div id="hint" aria-live="polite">People are the puzzle.</div>
     <button id="sound" aria-pressed="false">Sound off</button>
@@ -22,11 +22,11 @@
     <div id="title"><button id="play">▶ Play</button></div>
     <div id="end" hidden>
       <h2>Better together.</h2>
-      <p>You practiced inclusion, collaboration and problem solving. Small actions can change how a group works together.</p>
-      <button id="again">Play again</button>
+      <p id="end-copy">You practiced inclusion, collaboration and problem solving. Small actions can change how a group works together.</p>
+      <button id="again">Play again</button><button id="next">Next scene</button>
     </div>
   </div>
-  <div id="tools">
+  <section id="choice" hidden aria-label="Conversation"><h2 id="choice-name"></h2><p id="choice-cue"></p><div id="choice-options"></div><p id="choice-feedback" aria-live="polite"></p><button id="choice-close">Back to scene</button></section><dialog id="passport-dialog"><h2>Skills Passport</h2><p>Skills you have practiced in the game, not a formal assessment.</p><ul id="passport-list"></ul><button id="passport-close">Close</button></dialog><div id="tools">
     <button id="move" hidden>Explore</button>
     <button id="pan" hidden>Pan</button>
     <button id="zin" aria-label="Zoom in">+</button>
@@ -35,7 +35,7 @@
     <button id="reset">Restart</button>
     <small>Click or tap people and objects. Drag to look around when zoomed in.</small>
   </div>
-  <footer>Development V2 · Original procedural ink-style artwork · No account or network required</footer>
+  <footer>Development V3 · Original procedural ink-style artwork · No account or network required</footer>
 </main>
 <script type="module" src="js/main.js"></script>
 </body>

@@ -6,7 +6,7 @@ import { canvas } from './canvas.js';
 import { W, H } from './constants.js';
 import { state } from './state.js';
 import { hud, solve, level } from './engine.js';
-import { beep } from './audio.js';
+import { beep, effect } from './audio.js';
 
 function worldPoint(e) {
   const r = canvas.getBoundingClientRect();
@@ -23,7 +23,7 @@ function nearestPerson(p) {
 }
 
 function handlePointerDown(e) {
-  if (!state.started) return;
+  if (!state.started || !document.getElementById('choice').hidden) return;
   canvas.setPointerCapture(e.pointerId);
   const p = worldPoint(e);
   state.drag = { x: e.clientX, y: e.clientY, cx: state.cam.x, cy: state.cam.y, p };
@@ -52,6 +52,8 @@ function handlePointerUp(e) {
 
   const target = nearestPerson(p);
   if (target) {
+    const conversation=level.interaction?.(target,state);
+    if(conversation){openConversation(conversation);return;}
     const action = level.inviteAction(target, state);
     if (action.type === 'uninvite') {
       state.invited = state.invited.filter((i) => i !== target.id);
@@ -69,6 +71,26 @@ function handlePointerUp(e) {
   state.player.ty = Math.max(40, Math.min(650, p.y));
 }
 
+function openConversation(p){
+ effect('open',state.sound);
+ const $=id=>document.getElementById(id);
+ $('choice-name').textContent=p.name;
+ $('choice-cue').textContent=p.cue;
+ $('choice-feedback').textContent='';
+ $('choice-options').replaceChildren();
+ p.choices.forEach((choice,i)=>{
+  const b=document.createElement('button');b.textContent=choice;
+  b.onclick=()=>{
+   if(i!==p.correct){effect('retry',state.sound);$('choice-feedback').textContent='Consider what the other person needs. Try another response.';b.disabled=true;return;}
+   $('choice-feedback').textContent=p.feedback;
+   [...$('choice-options').children].forEach(el=>el.disabled=true);
+   solve(p.id,p.x,p.y,p.feedback);
+  };
+  $('choice-options').append(b);
+ });
+ $('choice').hidden=false;
+ $('choice-options').firstElementChild.focus();
+}
 export function bindPointerInput() {
   canvas.addEventListener('wheel', (e) => {
     if (!state.started) return;
