@@ -52,6 +52,7 @@ function handlePointerUp(e){
  pointers.delete(e.pointerId);canvas.style.cursor='grab';
  if(moved||pointers.size||blocked())return;
  const p=worldPoint(e);
+ state.pendingArrival=null;
  const rule=activeDelivery(level,state);
  const room=roomAt(level,p);
  const targetStep=level.hintTarget?.(state);
@@ -62,7 +63,7 @@ function handlePointerUp(e){
   state.extras.followCamera=true;state.player.tx=Math.min(975,target.x+24);state.player.ty=Math.min(645,target.y+24);
   state.pendingArrival=()=>{if(!hasItems(state,rule.give))return;giveItems(state,rule.give);level.questInteract(target,state,solve,hud);(state.extras.handoffs??=[]).push({x:target.x,y:target.y,items:rule.give});renderBag(state,hud);hud(rule.recipient+' received '+rule.give.join(' and ')+'.');effect('solve',state.sound);};return;
  }
- if(room){
+ if(room&&(!nearStep||rule?.collect||!state.extras.quest&&!state.extras.earlyQuest)&&!(level.NAME==='The Gathering'&&!state.done[2]&&!rule)){
   state.extras.followCamera=true;state.player.tx=Math.min(975,room.x+24);state.player.ty=Math.min(645,room.y+35);
   state.pendingArrival=()=>{frameConversation(room.x,room.y);openRoom(room,level,state,hud,()=>{level.questInteract({x:room.x,y:room.y},state,solve,hud);});};return;
  }
