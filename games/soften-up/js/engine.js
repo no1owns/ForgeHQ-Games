@@ -11,7 +11,9 @@ import { draw } from './render.js';
 import { go, updatePeople } from './characters.js';
 import * as gathering from './levels/gathering.js';
 import {cafe,garden} from './levels/scenarios.js';
-export const levels=[{...gathering,SKILLS:['Empathy & inclusion','Collaboration','Problem solving']},cafe,garden];
+import {newLevels} from './levels/chapters.js';
+export const levels=[{...gathering,SKILLS:['Empathy & inclusion','Collaboration','Problem solving']},cafe,garden,...newLevels];
+const chapterIds=['park','cafe','garden',...newLevels.map(l=>l.id)];
 export let level=levels[0];
 export let levelIndex=0;
 let completed={};
@@ -42,7 +44,7 @@ export function passport(){
  }
  const memories=$('chapter-memories');memories.replaceChildren();
  const notes=[['park','A place at the picnic','Pip found a friend. Sam found some help. And somehow there was enough tea for everyone.'],['cafe','A cup of kindness','Jo found a better way to serve the morning crowd, and everyone had a chance to be heard.'],['garden','Room to grow','Tomatoes and flowers now share a patch. A little patience made room for both.']];
- for(const [id,title,body] of notes){if(!earned[id])continue;
+ for(const [id,title,body] of [...notes,...newLevels.map(l=>[l.id,l.NAME,l.END])]){if(!earned[id])continue;
   const article=document.createElement('article');const heading=document.createElement('strong');heading.textContent=title;const text=document.createElement('p');text.textContent=body;article.append(heading,text);memories.append(article);
  }
  const list=$('passport-list'); list.replaceChildren();
@@ -51,15 +53,13 @@ export function passport(){
   if(![...list.children].some(x=>x.textContent===item.textContent))list.append(item);
  }
 }
-export function selectLevel(index){levelIndex=index;level=levels[index];reset();}
+export function selectLevel(index){if(!levels[index])return;levelIndex=index;level=levels[index];reset();}
 let run=0;
 
 export function hud(text) {
   if (text) $('hint').textContent = text;
-  [...$('marks').children].forEach((el, i) => {
-    el.className = state.done[i] ? 'done' : '';
-    el.textContent = state.done[i] ? '✓' : String(i + 1);
-  });
+  $('marks').textContent=state.done.filter(Boolean).length+' / '+state.done.length;
+  $('marks').setAttribute('aria-label',state.done.filter(Boolean).length+' of '+state.done.length+' discoveries complete');
 }
 
 export function stopGuide(remember=true){
@@ -89,13 +89,13 @@ export function reset() {
   $('level-name').textContent=level.NAME;
   document.querySelectorAll('[data-level]').forEach(card=>card.setAttribute('aria-current',Number(card.dataset.level)===levelIndex?'true':'false'));
   $('next').hidden=levelIndex===levels.length-1;
-  $('end-copy').textContent=['Pip has a new friend, the picnic is ready, and there’s tea for everyone.','Jo’s café is running smoothly. Time for a well-earned cup of tea.','Tomatoes and flowers, growing side by side. What a lovely little neighborhood.'][levelIndex];
+  $('end-copy').textContent=level.END||['Pip has a new friend, the picnic is ready, and there’s tea for everyone.','Jo’s café is running smoothly. Time for a well-earned cup of tea.','Tomatoes and flowers, growing side by side. What a lovely little neighborhood.'][levelIndex];
   $('end-skills').textContent=level.SKILLS.join(' · ');
-  [...$('marks').children].forEach((el,i)=>el.title=level.SKILLS[i]);
+
   state.people = level.createRoster();
   const [x,y]=level.spawn||[460,340];
   state.player = {x,y,tx:x,ty:y,walk:0,role:'player'};
-  state.done = [false, false, false];
+  state.done = level.SKILLS.map(()=>false);
   state.invited = [];
   state.keys = {};
   state.fx = [];
@@ -108,14 +108,16 @@ export function reset() {
 }
 
 export function solve(i, x, y, text) {
-  if (state.done[i]) return;
+  if (!Number.isInteger(i)||i<0||i>=state.done.length||state.done[i]) return;
   state.done[i] = true;
   completed[level.SKILLS[i]]=true;
   try {localStorage.setItem('soften-up-passport-v3',JSON.stringify(completed));}catch {}
   for(const id of skillStamps(completed))award(id);
   if(i===1&&levelIndex===1)award('clear');
+  if(level.id==='beach'){if(i===0)award('beach-help');if(i===4)award('beach-castle');if(i===5)award('beach-clean');}
   if(state.done.every(Boolean)){
-   award(['park','cafe','garden'][levelIndex]);
+   award(chapterIds[levelIndex]);
+   if(chapterIds.every(id=>earned[id]))award('neighborhood');
    if(['park','cafe','garden'].every(id=>earned[id]))award('all');
   }
   guideUpdate();

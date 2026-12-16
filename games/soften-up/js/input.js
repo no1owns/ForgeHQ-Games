@@ -60,6 +60,7 @@ function handlePointerUp(e){
   if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
     state.extras.arrival=destination;state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
   }
+  if(level.questInteract?.(p,state,solve,hud))return;
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
@@ -92,6 +93,10 @@ function openConversation(p){
  $('choice-cue').textContent=p.cue;
  $('choice-feedback').textContent='';
  $('choice-options').replaceChildren();
+ if(p.task==='quest'){
+  const b=document.createElement('button');b.textContent='I can help';b.onclick=()=>{if(level.begin(p,state,hud)){ $('choice').hidden=true;const next=level.hintTarget(state);if(next)focus(next.x,next.y);}};
+  $('choice-options').append(b);$('choice').hidden=false;b.focus({preventScroll:true});return;
+ }
  if(p.task==='orders'){
   openOrders(p,$);
   $('choice').hidden=false;

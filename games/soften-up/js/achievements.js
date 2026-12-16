@@ -12,13 +12,33 @@ export const stamps=[
  ['cafe','Café Companion','Complete The Busy Café','cup'],
  ['garden','Garden Neighbor','Complete The Community Garden','leaf'],
  ['quiet','Quiet Moment','Find the quiet moment by the noticeboard','heart'],
- ['all','People Person','Complete all three scenes','sun']
+ ['all','People Person','Complete the original three scenes','sun'],
+ ['parcel','Special Delivery','Complete The Lost Parcel','parcel'],
+ ['rain','Rain or Shine','Complete The Rainy Afternoon','rain'],
+ ['beach','Seaside Friend','Complete Beach Day','beach'],
+ ['market','Market Neighbor','Complete The Neighborhood Market','market'],
+ ['workshop','Many Hands','Complete The Community Workshop','workshop'],
+ ['fair','Fair Together','Complete The Neighborhood Fair','fair'],
+ ['beach-help','Helping the Helper','Bring food and water to the lifeguard station','beach-help'],
+ ['beach-castle','Sandcastle Friends','Join the sandcastles','beach-castle'],
+ ['beach-clean','Kind to the Coast','Help clean the beach','beach-clean'],
+ ['neighborhood','A Little Better Together','Complete all nine chapters','neighborhood']
 ];
 const key='soften-up-stamps-v1';
 export function readStamps(){try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{return {};}}
 export function writeStamps(data){try{localStorage.setItem(key,JSON.stringify(data));}catch{}}
 // Original miniature ink vignettes, individually composed for each achievement.
 const sketches={
+ parcel:'<path d="M14 28l34-12 16 10-34 14zM14 28v26l16 9V40m0 23 34-12V26" fill="#dfc9a5"/><path d="M22 25l17 11v23m-8-37 19 11v22" stroke="#829371" stroke-width="4"/>',
+ rain:'<path d="M9 39q7-27 29-27t29 27q-15-5-29 1-15-6-29-1" fill="#b7c2a0"/><path d="M38 13v43q0 12 11 5M12 9l-4 8m49-8-4 8m12 29-4 8M9 65q25-6 56 0"/>',
+ beach:'<path d="M12 57q14-8 28 0t28-2M12 65q14-8 28 0t28-2" stroke="#82978c"/><path d="M19 42h40L52 18H26zM25 42v13m26-13v13" fill="#dfc9a5"/><path d="M17 19l22-9 23 9z" fill="#b7c2a0"/><circle cx="39" cy="31" r="8" fill="#f4e9d2" stroke="#b76648" stroke-width="3"/>',
+ market:'<path d="M12 30h52v29H12zM8 28l8-16h44l8 16z" fill="#dfc9a5"/><path d="M23 13l-5 15m20-15v15m15-15 5 15"/>'+cup(30,44)+cup(48,44),
+ workshop:'<path d="M11 45l43-12 13 10-43 14zM24 57v9m33-17v11" fill="#dfc9a5"/><path d="M22 24l10 5 19-13 4 6-20 15-9-2z" fill="#b7c2a0"/>',
+ fair:'<path d="M9 14q28 18 59 0M15 19l7 14 8-9m8 4 8 12 8-15" fill="#c99b83"/>'+figure(22,49,0)+figure(53,49,1),
+ 'beach-help':cup(22,45)+figure(54,47,1)+'<path d="M12 55h26M17 37l13-8 9 7"/>',
+ 'beach-castle':'<path d="M9 54V25h9v8h8V25h9v29m8 0V25h9v8h8V25h8v29M35 50q4-14 8 0" fill="#dfc9a5"/><path d="M9 60q28-5 59 0"/>',
+ 'beach-clean':'<path d="M18 31h30l-4 31H22zM14 30h38M25 25h17" fill="#b7c2a0"/><path d="M53 20l12-7m-9 14 14 3" stroke="#82978c"/>',
+ neighborhood:figure(16,48,0)+figure(38,39,1)+figure(60,48,0)+'<path d="M9 15q30 15 58 0M12 19l7 10 8-7m20 0 8 8 9-12" fill="#c99b83"/>',
  first:'<path d="M14 49q19-8 44 0m-35-5v12m28-12v12M17 40q19-4 39 0v7H17z" fill="#dfc9a5"/>'+figure(27,40,0)+figure(47,40,1)+'<path d="M32 25q5-7 9 0q4-7 8-2q3 5-8 11q-10-6-9-9" fill="#c99b83"/>',
  team:figure(18,49,0)+figure(57,49,1)+'<path d="M26 38l14-6 13 7-14 7zM26 38v14l13 8V46m0 14 14-7V39" fill="#dfc9a5"/><path d="M29 43l7 11m7-1 7-9M20 35l8 7m27-7-5 7"/>',
  resource:'<path d="M14 28l33-5 13 9-35 7zM16 36v20l13 5V38m0 23 31-7V32M17 27V16m40 15V12M10 16l36-8 17 10-35 9z" fill="#e5d5b5"/><path d="M21 15l12 10m0-13 12 10m1-13 10 10"/><path d="M33 47h12v7H33z" fill="#b7c2a0"/><path d="M63 38l5-4m-4 9 6 1"/>',

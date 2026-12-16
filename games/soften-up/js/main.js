@@ -3,7 +3,7 @@
 import {bindViewport,zoomBy,overview,focus} from './camera.js';
 import { $ } from './dom.js';
 import { state } from './state.js';
-import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide } from './engine.js';
+import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
 import { beep, setSound, setScene } from './audio.js';
 
@@ -19,6 +19,7 @@ function start() {
   startGuide();
 }
 
+for(let i=3;i<levels.length;i++){const l=levels[i],b=document.createElement('button');b.className='chapter-card';b.dataset.level=String(i);const art=document.createElement('span');art.className='chapter-number';art.textContent=String(i+1).padStart(2,'0');const label=document.createElement('span');const title=document.createElement('strong');title.textContent=l.NAME;const desc=document.createElement('small');desc.textContent=l.SKILLS.length+' discoveries';label.append(title,desc);b.append(art,label);$('chapter-cards').append(b);}
 document.querySelectorAll('[data-level]').forEach(card=>card.onclick=()=>{$('menu').close();selectLevel(Number(card.dataset.level));start();});
 $('next').onclick=()=>{selectLevel(levelIndex+1);start();};
 $('passport').onclick=()=>{$('menu').close();passport();$('passport-dialog').showModal();};
@@ -38,6 +39,7 @@ $('zin').onclick=()=>zoomBy(1.25);
 $('zout').onclick=()=>zoomBy(.8);
 
 $('help').onclick = () => {
+  if(level.hintTarget){const p=level.hintTarget(state);if(p)focus(p.x,p.y);hud(level.hintText(state));return;}
   if(levelIndex!==0){const i=state.done.findIndex(v=>!v);if(i>=0){const p=state.people.find(p=>p.id===i);if(p)focus(p.x,p.y);}hud(level.hintText(state));return;}
   const puzzle = state.done.findIndex(v => !v);
   if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }

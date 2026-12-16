@@ -16,7 +16,7 @@ function tone(hz,at,duration,volume,type='sine',bus=master){
 }
 const hz=n=>440*Math.pow(2,(n-69)/12);
 const chords=[[48,55,60,64],[45,52,57,60],[53,60,65,69],[55,62,67,71]];
-const patterns=[[0,2,1,3,2,1],[0,1,3,2,1,2],[0,2,3,1,2,3]];
+const patterns=[[0,2,1,3,2,1],[0,1,3,2,1,2],[0,2,3,1,2,3],[0,3,1,2,3,1],[2,1,0,2,1,0],[0,1,2,1,3,2],[0,2,3,2,1,3],[1,0,2,3,2,0],[0,2,1,3,1,2]];
 function phrase(){
  if(!enabled||!ctx||ctx.state!=='running'||document.hidden)return;
  const now=ctx.currentTime+.03,c=chords[step%4],pattern=patterns[scene]||patterns[0];
@@ -26,6 +26,7 @@ function phrase(){
  // Small bird-like chirps in outdoor scenes; occasional cup-like tick in café.
  if(scene!==1){tone(1550,now+2.1,.10,.008,'sine',music);tone(1940,now+2.23,.12,.006,'sine',music);}
  else tone(1150,now+2.7,.07,.005,'triangle',music);
+ if(scene===5){const n=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),data=n.getChannelData(0);let v=0;for(let i=0;i<data.length;i++){v=(v+Math.random()*.04-.02)*.98;data[i]=v;}const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=n;src.connect(gain);gain.connect(music);gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.18,now+1.2);gain.gain.linearRampToValueAtTime(.001,now+3);src.start(now);}
  step++;
 }
 export function setScene(index){scene=index;step=0;}
