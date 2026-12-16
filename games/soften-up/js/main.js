@@ -1,15 +1,22 @@
 // Entry point: wires DOM controls to the engine/input modules and starts
 // the game loop. Loaded as a module from index.html.
-import {bindViewport,zoomBy,overview,focus} from './camera.js?v=6.5.1';
-import {chapterArt} from './chapter-art.js?v=6.5.1';
-import { $ } from './dom.js?v=6.5.1';
-import { state } from './state.js?v=6.5.1';
-import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js?v=6.5.1';
-import { bindPointerInput, bindKeyboardInput } from './input.js?v=6.5.1';
-import { beep, setSound, setScene, stopConversation } from './audio.js?v=6.5.1';
+import {bindViewport,zoomBy,overview,focus} from './camera.js?v=6.6';
+import {chapterArt} from './chapter-art.js?v=6.6';
+import { $ } from './dom.js?v=6.6';
+import { state } from './state.js?v=6.6';
+import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js?v=6.6';
+import { bindPointerInput, bindKeyboardInput } from './input.js?v=6.6';
+import { beep, setSound, setScene, stopConversation } from './audio.js?v=6.6';
 
 try{state.sound=localStorage.getItem('soften-up-sound')!=='off';}catch{state.sound=true;}
 $('sound').textContent=state.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(state.sound));
+try{const profile=JSON.parse(localStorage.getItem('soften-up-player')||'{}');state.avatar=avatarOptions.includes(profile.avatar)?profile.avatar:'Lee';state.playerName=typeof profile.name==='string'?profile.name.slice(0,18):'';}catch{state.avatar='Lee';state.playerName='';}
+let draftAvatar='Lee';
+function chooseAvatar(){draftAvatar=state.avatar||'Lee';$('player-name').value=state.playerName||'';const grid=$('avatar-grid');grid.replaceChildren();avatarOptions.forEach((key,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Character '+(i+1));b.setAttribute('aria-pressed',String(key===draftAvatar));const c=document.createElement('canvas');c.width=80;c.height=92;avatarPreview(c,key);b.append(c);b.onclick=()=>{draftAvatar=key;for(const el of grid.children)el.setAttribute('aria-pressed',String(el===b));};grid.append(b);});$('avatar-dialog').showModal();}
+$('avatar-start').onclick=chooseAvatar;
+$('avatar-menu').onclick=()=>{$('menu').close();chooseAvatar();};
+$('avatar-save').onclick=()=>{state.avatar=draftAvatar;state.playerName=$('player-name').value.trim().slice(0,18);try{localStorage.setItem('soften-up-player',JSON.stringify({avatar:state.avatar,name:state.playerName}));}catch{}$('avatar-dialog').close();};
+$('deliver-now').onclick=deliverCurrent;
 let hintStep = 0;
 let hintPuzzle = -1;
 function start() {
