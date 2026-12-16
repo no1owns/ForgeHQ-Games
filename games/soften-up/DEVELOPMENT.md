@@ -46,3 +46,8 @@ Polish the three existing environments before adding more. First prototype a rev
 - Café now shows mixed orders and a wet table before dialogue. Completion screen has a clear next-chapter action. Mobile interaction panel tightened while retaining larger text preference.
 - New game-specific illustrated SVG favicon, raster 1200×630 social preview and 180×180 Apple icon, plus OG metadata. PNGs rendered from checked-in SVGs via branch-only GitHub Actions workflow (rsvg-convert).
 - Six changed JS modules passed syntax checks; DOM IDs resolved, no initial NPC pairs closer than 25 world units in three rosters, all park tasks passed simulated follower/arrival tests from four start positions. Artwork PNG headers verified. Existing stamp IDs and storage unchanged. Live browser, social preview cache, actual device input and art direction review outstanding.
+
+## V6 — nine chapters
+- Six new chapters with 44 multi-step quests and 105 world interactions in total; nine chapters including the original three. Added ten stamps, dynamic progress counter, chapter navigation, beach surf audio and refined duck anatomy.
+- Eight JS modules passed syntax checks. All six new chapter quest dependency graphs and target interactions passed simulated completion tests. Existing skill/stamp storage retained.
+- Limitations: original three chapters remain their previous length; new quest actions are primarily guided world taps, not fully simulated physical puzzles. Browser/device gameplay, art refinement beyond duck, obstacle navigation and live deployment not independently verified.
