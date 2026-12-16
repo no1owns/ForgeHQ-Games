@@ -240,7 +240,34 @@ export function person(p,state){
 
 // `level.scenery(state)` draws everything in world space behind the
 // characters (ground, path, props) using the primitives above.
+// Opening illustration uses the exact same primitives and cast as gameplay.
+export function drawCover(state){
+ g.setTransform(1,0,0,1,0,0);g.fillStyle=paper;g.fillRect(0,0,view.width*view.dpr,view.height*view.dpr);
+ const portrait=view.height>view.width, w=portrait?400:900,h=portrait?700:550;
+ const k=Math.min(view.width/w,view.height/h)*view.dpr;
+ g.setTransform(k,0,0,k,(view.width*view.dpr-w*k)/2,(view.height*view.dpr-h*k)/2);
+ g.fillStyle=paper;g.fillRect(0,0,w,h);
+ const titleState={...state,player:null,invited:[],done:[true,true,true],extras:{},clock:0};
+ // Water and paths belong to the ground plane. Trees have separate dry banks.
+ const pond=portrait?{x:112,y:555,rx:78,ry:39}:{x:155,y:416,rx:108,ry:55};
+ g.beginPath();g.moveTo(0,portrait?180:155);g.bezierCurveTo(w*.3,portrait?122:85,w*.7,portrait?195:190,w,portrait?145:130);g.strokeStyle='#e0d8c5';g.lineWidth=38;g.stroke();
+ g.beginPath();g.moveTo(0,h-100);g.quadraticCurveTo(w*.52,h-145,w,h-90);g.strokeStyle='#e8e0d0';g.lineWidth=35;g.stroke();
+ oval(pond.x,pond.y,pond.rx+5,pond.ry+5,'#e2e6d4','#a6ac90',1);
+ oval(pond.x,pond.y,pond.rx,pond.ry,'#d6e2dc','#8d9d89',1.3);
+ for(let i=0;i<5;i++)line([[pond.x-pond.rx*.6+i*pond.rx*.25,pond.y+12*Math.sin(i)],[pond.x-pond.rx*.6+i*pond.rx*.25+12,pond.y+12*Math.sin(i)-1]],'#8d9d89',.8);
+ duck(pond.x-17,pond.y-7,0,0);g.save();g.translate(pond.x+35,pond.y+12);g.scale(.68,.68);duck(0,0,Math.PI,0);g.restore();
+ const trees=portrait?[[34,125,.8],[359,140,.95],[352,680,.8]]:[[65,152,1.1],[830,164,1.15],[820,520,1.05]];
+ for(const [x,y,z] of trees)tree(x,y,z);
+ const bx=portrait?280:680,by=portrait?547:396;
+ bench(portrait?90:235,portrait?221:214);
+ stall(bx,by,false,true);
+ const people=portrait?[['Pip',68,260],['Mabel',123,244],['Sam',307,225],['Lee',350,260],['Jo',280,602],['Kai',190,635]]:[['Pip',115,233],['Mabel',190,245],['Sam',738,223],['Lee',789,250],['Jo',660,459],['Kai',740,479]];
+ for(const [name,x,y] of people)person({name,x,y,walk:0,phase:0},titleState);
+ for(let i=0;i<36;i++){const x=12+(i*97)%(w-24),y=25+(i*71)%(h-50);if(Math.abs(x-w/2)<w*.24&&Math.abs(y-h/2)<120)continue;if(((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<1.3)continue;line([[x-3,y],[x,y-4],[x+3,y]],'#a3a68d',.7);}
+ g.setTransform(1,0,0,1,0,0);
+}
 export function draw(state, level) {
+  if(!state.started){drawCover(state);return;}
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = paper;
   g.fillRect(0, 0, view.width*view.dpr, view.height*view.dpr);
