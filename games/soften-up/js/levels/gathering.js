@@ -10,7 +10,7 @@ import {foliage,fence,planter,flowerPatch,bicycle,umbrella,shadow} from '../scen
 import { idleMotionScale } from '../motion.js';
 
 // The duck's position is purely a function of time — no stored state
-// needed. An ellipse inscribed in the pond (center 145,130; pond radii
+// needed. An ellipse inscribed in the pond (center 155,165; pond radii
 // 115,65 — see scenery()'s pond drawing below).
 function duckPose(clock) {
   const t = clock * 0.3;
@@ -82,7 +82,7 @@ export function postSolveTarget(p, done, extras) {
 }
 
 export const depthProps = [
- {x:43,y:220,s:1.2},{x:275,y:110,s:.9},{x:410,y:105,s:1.05},
+ {x:40,y:82,s:.72},{x:310,y:108,s:.8},{x:410,y:105,s:1.05},
  {x:660,y:110,s:1.2},{x:950,y:170,s:1.2},{x:960,y:560,s:1},
  {x:115,y:610,s:1},{x:330,y:620,s:.8},{x:985,y:670,s:1.35},{x:15,y:665,s:1.25}
 ];
