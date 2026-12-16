@@ -2,14 +2,14 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
-import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.6';
-import { canvas } from './canvas.js?v=6.6';
-import { W, H } from './constants.js?v=6.6';
-import { state } from './state.js?v=6.6';
-import { hud, solve, level, guideUpdate } from './engine.js?v=6.6';
-import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.6';
-import {boardFor,openBoard} from './activity-boards.js?v=6.6';
-import { beep, effect, conversation, stopConversation } from './audio.js?v=6.6';
+import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.7';
+import { canvas } from './canvas.js?v=6.7';
+import { W, H } from './constants.js?v=6.7';
+import { state } from './state.js?v=6.7';
+import { hud, solve, level, guideUpdate } from './engine.js?v=6.7';
+import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.7';
+import {boardFor,openBoard} from './activity-boards.js?v=6.7';
+import { beep, effect, conversation, stopConversation } from './audio.js?v=6.7';
 
 import {hit,nearest,hitDistance} from './hit-targets.js?v=6.7';
 function worldPoint(e){return point(e.clientX,e.clientY);}
