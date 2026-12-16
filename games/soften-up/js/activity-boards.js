@@ -25,19 +25,39 @@ export const boards={
  'The Neighborhood Fair:6':{title:'Share the stage',mode:'match',items:[['Children’s choir · early','First slot'],['Band · later','Second slot'],['Sound check','Before both']],zones:['Second slot','Before both','First slot']}
 };
 export function boardFor(level,p){return boards[level.NAME+':'+p.id];}
-export function openBoard(board,wrap,feedback,done){
- const placed=new Set();let selected=-1;const order=board.items.map((_,i)=>i).sort((a,b)=>((a*7+3)%11)-((b*7+3)%11));if(order.length>1&&order.every((v,i)=>v===i))order.reverse();
- const instructions=document.createElement('p');instructions.className='order-instruction';instructions.textContent=board.mode==='sequence'?'Choose the actions in the order you would do them.':'Select or drag each item to where it belongs.';
- const source=document.createElement('div');source.className='order-source activity-source';const zones=document.createElement('div');zones.className='order-zones activity-zones';wrap.replaceChildren(instructions,source,zones);
+// Keep physical objects visible in their destination. Pointer dragging works
+// with touch and mouse; select/place remains available for keyboard users.
+export function openBoard(board,wrap,feedback,done,options={}){
+ const placed=new Set(options.placed||[]);let selected=-1,drag=null,finished=false;
+ const order=board.items.map((_,i)=>i).sort((a,b)=>((a*7+3)%11)-((b*7+3)%11));if(order.length>1&&order.every((v,i)=>v===i))order.reverse();
+ const instructions=document.createElement('p');instructions.className='order-instruction';instructions.textContent=board.mode==='sequence'?'Build the plan in order.':'Drag each object to its destination, or select it and tap a destination.';
+ const meter=document.createElement('div');meter.className='board-meter';const progress=document.createElement('progress');progress.max=board.items.length;progress.setAttribute('aria-label','Activity progress');const count=document.createElement('span');meter.append(progress,count);
+ const source=document.createElement('div');source.className='physical-source';const zones=document.createElement('div');zones.className='physical-zones';wrap.replaceChildren(instructions,meter,source,zones);
  const say=s=>feedback.textContent=s;
- function choose(i,z){if(placed.has(i)||!Number.isInteger(i)||i<0||i>=board.items.length)return;
-  if(board.mode==='sequence'?i!==placed.size:board.items[i][1]!==z){say(board.mode==='sequence'?'Think about what needs to happen first.':'That item belongs somewhere else. Try again.');return;}
-  placed.add(i);selected=-1;say('Good. '+placed.size+' of '+board.items.length+' done.');render();if(placed.size===board.items.length)done();
+ const name=i=>board.mode==='sequence'?board.items[i]:board.items[i][0];
+ const art=i=>{const label=name(i).toLowerCase();let body;
+  if(/tea|coffee|cocoa|latte|espresso|cup|glass/.test(label))body='<path d="M8 17Q8 35 15 39H31Q38 35 38 17M38 19Q49 17 46 28Q44 33 36 31" fill="#f5e8cd" stroke="#514d3e" stroke-width="1.7"/><ellipse cx="23" cy="17" rx="15" ry="5" fill="#bd9975" stroke="#514d3e"/><ellipse cx="23" cy="40" rx="20" ry="4" fill="none" stroke="#a19479"/>';
+  else if(/bottle|jug/.test(label))body='<path d="M19 5h13v9l7 9v21H12V23l7-9z" fill="#c4d6ca" stroke="#514d3e" stroke-width="1.6"/><path d="M18 28h16M18 33h16M19 6h13" stroke="#718a7f" stroke-width="1.8"/>';
+  else if(/tomato|seedling|seed/.test(label))body='<path d="M25 17Q5 9 8 31Q12 47 25 43Q39 47 43 31Q45 13 25 17Z" fill="'+(/green|seed/.test(label)?'#a7b28e':'#c98265')+'" stroke="#514d3e" stroke-width="1.6"/><path d="M25 19l-9-7 9 3 8-8-3 10 10-1" fill="#788965" stroke="#514d3e"/>';
+  else if(/sandwich|plate|napkin|cloth|wrapper|tissue/.test(label))body='<path d="M7 35L23 10 44 35 26 43Z" fill="#e4c69a" stroke="#514d3e" stroke-width="1.6"/><path d="M9 32l17 5 16-6" stroke="#788965" stroke-width="3"/>';
+  else body='<path d="M9 14L37 10 44 36 17 42Z" fill="#e2d2b5" stroke="#514d3e" stroke-width="1.6"/><path d="M16 20l18-3m-16 9 17-3m-15 9 11-2" stroke="#9a8a70" stroke-width="1.1"/>';
+  return '<svg viewBox="0 0 52 48" aria-hidden="true">'+body+'</svg>';
+ };
+ function token(i,interactive){const b=document.createElement(interactive?'button':'span');b.className='physical-token'+(interactive?'':' placed');b.innerHTML=art(i);const t=document.createElement('span');t.textContent=name(i);b.append(t);if(options.status?.[i]){const s=document.createElement('small');s.textContent=options.status[i];b.append(s);}if(interactive){b.type='button';b.dataset.item=String(i);b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(board.mode==='sequence')choose(i);else{selected=i;render();source.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});}};if(board.mode!=='sequence')b.onpointerdown=e=>{if(e.button!==0)return;drag={i,x:e.clientX,y:e.clientY,el:b,ghost:null};b.setPointerCapture(e.pointerId);};}return b;}
+ function choose(i,z,from){if(finished||placed.has(i)||!Number.isInteger(i)||i<0||i>=board.items.length)return;
+  if(board.mode==='sequence'?i!==placed.size:board.items[i][1]!==z){say(board.mode==='sequence'?'Think about what needs to happen first.':'That object belongs somewhere else. Try again.');return;}
+  const start=from||source.querySelector('[data-item="'+i+'"]')?.getBoundingClientRect();placed.add(i);selected=-1;options.onPlace?.(i,[...placed]);say('Nice work. '+placed.size+' of '+board.items.length+' done.');render();
+  const end=zones.querySelector('[data-placed="'+i+'"]');if(start&&end&&end.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const r=end.getBoundingClientRect();end.animate([{transform:'translate('+(start.left-r.left)+'px,'+(start.top-r.top)+'px)',opacity:.6},{transform:'translate(0,0)',opacity:1}],{duration:320,easing:'ease-out'});}
+  if(placed.size===board.items.length){finished=true;say(options.completeText||'All in place.');const b=document.createElement('button');b.className='board-finish';b.textContent='Continue';b.onclick=done;wrap.append(b);b.focus({preventScroll:true});}
  }
- function render(){source.replaceChildren();zones.replaceChildren();
-  for(const i of order){if(placed.has(i))continue;const b=document.createElement('button');b.type='button';b.className='order-token';b.textContent=board.mode==='sequence'?board.items[i]:board.items[i][0];b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(board.mode==='sequence')choose(i);else{selected=i;render();source.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});}};if(board.mode!=='sequence'){b.draggable=true;b.ondragstart=e=>{selected=i;e.dataTransfer.setData('text/plain',String(i));};}source.append(b);}
-  if(board.mode==='sequence'){const p=document.createElement('p');p.textContent=Array.from(placed).map(i=>board.items[i]).join(' → ')||'Your plan will appear here.';zones.append(p);return;}
-  for(const z of board.zones){const b=document.createElement('button');b.type='button';b.className='order-zone';const n=[...placed].filter(i=>board.items[i][1]===z).length;b.textContent=z+' ('+n+')';b.onclick=()=>{if(selected<0)say('Choose an item first.');else choose(selected,z);};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(raw!=='')choose(Number(raw),z);};zones.append(b);}
+ function render(){source.replaceChildren();zones.replaceChildren();progress.value=placed.size;count.textContent=placed.size+' / '+board.items.length;
+  for(const i of order)if(!placed.has(i))source.append(token(i,true));
+  if(!source.children.length){const p=document.createElement('p');p.textContent='Everything is in place.';source.append(p);}
+  const labels=board.mode==='sequence'?['Your plan']:board.zones;
+  for(const z of labels){const zone=document.createElement('div');zone.className='physical-zone';zone.dataset.zone=z;const heading=document.createElement('button');heading.type='button';heading.className='zone-label';heading.textContent=z;heading.onclick=()=>{if(board.mode==='sequence')return;if(selected<0)say('Choose an object first.');else choose(selected,z);};if(board.mode==='sequence')heading.disabled=true;zone.append(heading);const tray=document.createElement('div');tray.className='physical-tray';for(const i of placed)if(board.mode==='sequence'||board.items[i][1]===z){const b=token(i,false);b.dataset.placed=String(i);tray.append(b);}zone.append(tray);zones.append(zone);}
  }
- render();
+ source.onpointermove=e=>{if(!drag)return;const d=drag;if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7){d.ghost=d.el.cloneNode(true);d.ghost.classList.add('drag-ghost');document.body.append(d.ghost);d.el.style.opacity='.35';}if(d.ghost){d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';}};
+ source.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;if(!d.ghost)return;const from=d.ghost.getBoundingClientRect();d.ghost.remove();d.el.style.opacity='';const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-zone]');if(z&&zones.contains(z)){choose(d.i,z.dataset.zone,from);}else say('Move the object onto a tray.');};
+ source.onpointercancel=()=>{if(drag){drag.ghost?.remove();drag.el.style.opacity='';drag=null;}};
+ render();if(placed.size===board.items.length){finished=true;const b=document.createElement('button');b.textContent='Continue';b.onclick=done;wrap.append(b);}
 }
