@@ -51,3 +51,8 @@ Polish the three existing environments before adding more. First prototype a rev
 - Six new chapters with 44 multi-step quests and 105 world interactions in total; nine chapters including the original three. Added ten stamps, dynamic progress counter, chapter navigation, beach surf audio and refined duck anatomy.
 - Eight JS modules passed syntax checks. All six new chapter quest dependency graphs and target interactions passed simulated completion tests. Existing skill/stamp storage retained.
 - Limitations: original three chapters remain their previous length; new quest actions are primarily guided world taps, not fully simulated physical puzzles. Browser/device gameplay, art refinement beyond duck, obstacle navigation and live deployment not independently verified.
+
+## V6.1 — extended original chapters
+- Gathering and Café now have five discoveries each; Garden has six. Seven added quests require 20 world interactions, with prerequisite chains and new conversation partners. Original activities remain intact.
+- Refined Pickle’s illustration and prevented accidental double-tap zoom during quests.
+- Six modules passed syntax checks; all seven additional quests passed simulated completion after the original tasks were marked complete. Browser/device playtesting and full obstacle-aware navigation remain outstanding.
