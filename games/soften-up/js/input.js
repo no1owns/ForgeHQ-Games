@@ -7,6 +7,7 @@ import { canvas } from './canvas.js';
 import { W, H } from './constants.js';
 import { state } from './state.js';
 import { hud, solve, level, guideUpdate } from './engine.js';
+import {boardFor,openBoard} from './activity-boards.js';
 import { beep, effect } from './audio.js';
 
 function worldPoint(e){return point(e.clientX,e.clientY);}
@@ -94,8 +95,13 @@ function openConversation(p){
  $('choice-feedback').textContent='';
  $('choice-options').replaceChildren();
  if(p.task==='quest'){
-  const b=document.createElement('button');b.textContent='I can help';b.onclick=()=>{if(level.begin(p,state,hud)){ $('choice').hidden=true;const next=level.hintTarget(state);if(next)focus(next.x,next.y);}};
-  $('choice-options').append(b);$('choice').hidden=false;b.focus({preventScroll:true});return;
+  const board=boardFor(level,p);
+  const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('choice-options').append(b);return b;};
+  const startTask=()=>{if(level.begin(p,state,hud)){$('choice').hidden=true;}};
+  add('What needs to happen first?',()=>{$('choice-feedback').textContent=p.steps[0][1]+'. Then we can work out the rest.';});
+  add('Who or what else is involved?',()=>{$('choice-feedback').textContent='Let’s check '+[...new Set(p.steps.map(s=>s[0]))].join(', ')+'.';});
+  add(board?board.title:p.steps[0][1],()=>{if(board){$('choice-cue').textContent=board.title;$('choice-feedback').textContent='';openBoard(board,$('choice-options'),$('choice-feedback'),()=>{effect('solve',state.sound);startTask();});}else startTask();});
+  $('choice').hidden=false;$('choice-options').firstElementChild.focus({preventScroll:true});return;
  }
  if(p.task==='orders'){
   openOrders(p,$);
