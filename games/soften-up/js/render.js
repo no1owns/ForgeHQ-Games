@@ -2,6 +2,7 @@
 // shapes here (tree/bench/crate/stall) are reusable building blocks; WHERE
 // they're placed, and the rest of a specific scene's layout, is level
 // knowledge (see levels/gathering.js's scenery function).
+import {drawCarried} from './interiors.js';
 import { ctx as g } from './canvas.js';
 import { W, H, ink, paper, sage, clay } from './constants.js';
 import {view,scale} from './camera.js';
@@ -269,6 +270,8 @@ export function draw(state, level) {
   const actors = [...state.people, state.player].map(p=>({y:p.y, draw:()=>person(p,state)}));
   for (const prop of (level.depthProps || [])) actors.push({y:prop.y,draw:()=>tree(prop.x,prop.y,prop.s)});
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
+  drawCarried(g,state);
+  for(const h of state.extras.handoffs||[]){oval(h.x+20,h.y+6,12,5,'#d4b891',ink,.8);for(let i=0;i<h.items.length;i++)oval(h.x+14+i*8,h.y+2,4,5,'#f1e3c4',ink,.7);}
   // Gentle discovery signals, drawn above scenery so they remain legible.
   if(state.started && level.NAME==='The Gathering'){
     const marker=(x,y,text)=>{
