@@ -44,6 +44,8 @@ export function makeChapter(d){
  function advance(name,state,solve,hud){
   const a=state.extras.quest;if(!a)return false;
   const t=d.tasks[a.id],step=t.steps[a.step];if(!step||step[0]!==name)return false;
+  (state.extras.changes??={})[name]=(state.extras.changes?.[name]||0)+1;
+  state.extras.guideTarget=false;
   a.step++;
   if(a.step===t.steps.length){state.extras.quest=null;solve(a.id,state.player.x,state.player.y,t.reply);}
   else hud('Next: '+t.steps[a.step][1]+' · '+t.steps[a.step][0]);
@@ -51,10 +53,10 @@ export function makeChapter(d){
  }
  return {id:d.id,NAME:d.name,INTRO_HINT:d.intro,END:d.end,SKILLS:d.tasks.map(t=>t.skill),spawn:[450,560],chapter:d,
  createRoster:()=>[...people,...extras].map(p=>({...p})),
- postSolveTarget:()=>null,checkPuzzles(){},checkExtras(){},
+ postSolveTarget(p,done){if(d.id==='beach'&&done[1]&&p.role==='friend'){return {x:130+(p.id-d.tasks.length)*43,y:335,speed:65};}return null;},checkPuzzles(){},checkExtras(){},
  getTarget(name,state){return getTarget(name,state);},
  available(state,i){return !state.done[i]&&d.tasks[i].requires.every(k=>state.done[k]);},
- begin(p,state,hud){if(!this.available(state,p.id))return false;state.extras.quest={id:p.id,step:0};hud('Next: '+p.steps[0][1]+' · '+p.steps[0][0]);return true;},
+ begin(p,state,hud){if(!this.available(state,p.id))return false;state.extras.guideTarget=false;state.extras.quest={id:p.id,step:0};hud('Next: '+p.steps[0][1]+' · '+p.steps[0][0]);return true;},
  interaction(p,state){if(p.role!=='quest'||state.done[p.id])return null;if(state.extras.quest)return null;if(!this.available(state,p.id))return null;return {...p,task:'quest'};},
  questInteract(point,state,solve,hud){
   const step=activeStep(state,d);if(!step)return false;
@@ -77,8 +79,15 @@ export function makeChapter(d){
  if(d.theme==='fair'){line([[50,80],[250,104],[500,80],[750,104],[950,80]],ink,1);for(let i=0;i<22;i++){const x=55+i*41,y=86+Math.sin(i)*10;poly([[x,y],[x+17,y],[x+8,y+16]],i%2?sage:'#d7b59b');}}
  for(let i=0;i<100;i++){const x=(i*137)%1000,y=110+(i*83)%540;line([[x,y],[x+3,y-2]],'#918a7555',.8);}
  const step=activeStep(state,d);
- for(const p of props)drawProp(p,d.theme,step?.[0]===p.name,state.done.every(Boolean));
- for(const p of state.people){if(p.role!=='quest')continue;const active=step?.[0]===p.name;const available=this.available(state,p.id);if(active||available||state.done[p.id]){oval(p.x,p.y-49,13,10,paper,'#788965',1.3);label(active?'↓':state.done[p.id]?'✓':'?',p.x,p.y-45,14);}}
+ for(const p of props)drawProp(p,d.theme,state.extras.guideTarget&&step?.[0]===p.name,Boolean(state.extras.changes?.[p.name]));
+ if(d.id==='beach'){
+  const snack=props.find(p=>p.name==='Snack stand'),sand=props.find(p=>p.name==='Towel patch'),station=props.find(p=>p.name==='Lifeguard station');
+  if(!state.done[5])for(let i=0;i<6;i++){const x=sand.x-60+i*23,y=sand.y+54+(i%2)*13;poly([[x,y],[x+8,y-4],[x+11,y+4],[x+2,y+7]],i%2?'#d5bda0':'#f8f5e9');}
+  if(state.done[0]){oval(station.x+44,station.y+8,14,7,'#c6ad79',ink,1);poly([[station.x+36,station.y-6],[station.x+46,station.y-6],[station.x+46,station.y+6],[station.x+36,station.y+6]],paper);}
+  if(state.done[1])label('Order here · Pickup →',snack.x,snack.y+49,11);
+ }
+ for(const p of props){if(state.extras.changes?.[p.name]){for(let i=0;i<Math.min(3,state.extras.changes[p.name]);i++)oval(p.x-16+i*12,p.y+5,4,3,sage,ink,.6);}}
+ for(const p of state.people){if(p.role!=='quest')continue;const active=state.extras.guideTarget&&step?.[0]===p.name;const available=this.available(state,p.id);if(active||available||state.done[p.id]){oval(p.x,p.y-49,13,10,paper,'#788965',1.3);label(active?'↓':state.done[p.id]?'✓':'?',p.x,p.y-45,14);}}
  }
  };
 }
