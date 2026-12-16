@@ -61,7 +61,7 @@ function handlePointerUp(e){
   state.extras.followCamera=true;state.player.tx=Math.min(975,room.x+24);state.player.ty=Math.min(645,room.y+35);
   state.pendingArrival=()=>{frameConversation(room.x,room.y);openRoom(room,level,state,hud,()=>{level.questInteract({x:room.x,y:room.y},state,solve,hud);});};return;
  }
- if(rule?.collect&&nearStep){hud('Enter '+rule.room+' and collect the items from its shelves.');return;}
+ if(rule?.collect&&nearStep){const entry=roomAt(level,{x:targetStep.x,y:targetStep.y},scale());if(entry?.name===rule.room){state.extras.followCamera=true;state.player.tx=Math.min(975,entry.x+24);state.player.ty=Math.min(645,entry.y+35);state.pendingArrival=()=>{frameConversation(entry.x,entry.y);openRoom(entry,level,state,hud,()=>level.questInteract({x:entry.x,y:entry.y},state,solve,hud));};return;}hud('Enter '+rule.room+' and collect the items from its shelves.');return;}
  state.pendingArrival=null;
  const now=performance.now();
  if(!state.extras.quest&&!state.extras.earlyQuest&&now-lastTap<320&&lastPos&&Math.hypot(e.clientX-lastPos.x,e.clientY-lastPos.y)<25&&!nearestPerson(p)){
@@ -73,7 +73,7 @@ function handlePointerUp(e){
   if(level.NAME==='The Gathering'&&destination&&hit(p,{x:destination[0],y:destination[1],name:destination[0]===235?'bench':'crate'},scale())){
     state.extras.followCamera=true;state.extras.arrival=destination;state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
   }
-  if(nearStep&&level.questInteract?.({x:targetStep.x,y:targetStep.y},state,solve,hud)){state.extras.followCamera=true;state.player.tx=Math.max(25,Math.min(975,p.x+24));state.player.ty=Math.max(120,Math.min(645,p.y+24));effect('open',state.sound);return;}
+  if(nearStep&&!rule?.collect&&!rule?.give&&level.questInteract?.({x:targetStep.x,y:targetStep.y},state,solve,hud)){state.extras.followCamera=true;state.player.tx=Math.max(25,Math.min(975,p.x+24));state.player.ty=Math.max(120,Math.min(645,p.y+24));effect('open',state.sound);return;}
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
