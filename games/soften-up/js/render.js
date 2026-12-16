@@ -190,9 +190,10 @@ const cast={
  Kim:{gender:'woman',skin:'#ead0b4',hair:'#51483d',style:'side',top:'#d4bfc0',height:1,width:7},
  Kai:{gender:'man',skin:'#bb9271',hair:'#574632',style:'cap',top:'#c7a284',height:1.1,width:8}
 };
+export const avatarOptions=Object.keys(cast);
 const visitors=[cast.Kim,cast.Ren,cast.Ari,cast.Mabel,cast.Sam,cast.Lee,cast.Jo,cast.Pip,cast.Kai];
 export function person(p,state){
- const player=p===state.player, c=player?{...cast.Lee,top:sage}:cast[p.name]||visitors[(p.id||0)%visitors.length];
+ const player=p===state.player, c=player?{...(cast[state.avatar]||cast.Lee),top:state.avatar? (cast[state.avatar]||cast.Lee).top:sage}:cast[p.name]||visitors[(p.id||0)%visitors.length];
  const phase=p.phase||0,walk=p.walk||0,a=Math.sin(state.clock*10+phase)*walk*3,b=Math.sin(state.clock*9+phase)*walk*.9;
  const w=c.width,headY=-24,chin=-17,shoulder=-13,hem=2,feet=17;
  g.save();g.translate(p.x,p.y);
@@ -237,10 +238,26 @@ export function person(p,state){
  g.beginPath();g.moveTo(-1.6,headY+2.7);g.quadraticCurveTo(0,headY+4,1.6,headY+2.7);g.strokeStyle='#7b5141';g.lineWidth=.65;g.stroke();
  if(c.glasses){oval(-2.6,headY-.5,2.2,1.8,null,ink,.55);oval(2.6,headY-.5,2.2,1.8,null,ink,.55);line([[-.4,headY-.5],[.4,headY-.5]],ink,.55);}
  g.restore();
- if(player){g.fillStyle=ink;g.font='10px system-ui';g.textAlign='center';g.fillText('YOU',p.x,p.y+21);}
+ if(player){g.fillStyle=ink;g.font='10px system-ui';g.textAlign='center';g.fillText(state.playerName||'YOU',p.x,p.y+21);}
 }
 
-// `level.scenery(state)` draws everything in world space behind the
+export function avatarPreview(canvas,key){
+ const c=cast[key]||cast.Lee,ctx=canvas.getContext('2d');
+ ctx.clearRect(0,0,80,92);ctx.save();ctx.translate(40,65);ctx.scale(1.5,1.5);
+ ctx.strokeStyle='#514d3e';ctx.lineWidth=.9;ctx.lineJoin='round';ctx.lineCap='round';
+ const shape=(pts,color)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.stroke();};
+ const ellipse=(x,y,rx,ry,color)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();};
+ ctx.scale(c.height,c.height);shape([[-5,-15],[-5,0],[-1,0],[0,-13],[2,0],[6,0],[5,-15]],'#8e897a');
+ shape([[-3,-35],[-c.width,-29],[-c.width,-13],[c.width,-13],[c.width,-29],[3,-35]],c.top);
+ if(c.style==='long'||c.style==='bob')ellipse(0,-41,8,c.style==='long'?12:9,c.hair);
+ ellipse(0,-42,6.5,7.4,c.skin);ellipse(0,-47,6.8,4,c.hair);
+ if(c.style==='puffs'){ellipse(-7,-47,3.5,3.5,c.hair);ellipse(7,-47,3.5,3.5,c.hair);}
+ if(c.style==='bun')ellipse(3,-51,3.5,3.5,c.hair);
+ if(c.style==='cap')ellipse(0,-48,8,3,'#b8c6ac');
+ ellipse(-2.4,-42,.65,.8,'#514d3e');ellipse(2.4,-42,.65,.8,'#514d3e');
+ ctx.beginPath();ctx.moveTo(-1.7,-39);ctx.quadraticCurveTo(0,-37.8,1.7,-39);ctx.stroke();ctx.restore();
+}
+// `level.scenery`(state)` draws everything in world space behind the
 // characters (ground, path, props) using the primitives above.
 // Opening illustration uses the exact same primitives and cast as gameplay.
 export function drawCover(state){
