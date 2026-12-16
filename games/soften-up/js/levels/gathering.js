@@ -15,8 +15,8 @@ import { idleMotionScale } from '../motion.js';
 function duckPose(clock) {
   const t = clock * 0.3;
   const rx = 55, ry = 28;
-  const x = 145 + Math.cos(t) * rx;
-  const y = 130 + Math.sin(t) * ry;
+  const x = 155 + Math.cos(t) * rx;
+  const y = 165 + Math.sin(t) * ry;
   // Heading follows the velocity vector (tangent to the ellipse).
   const vx = -Math.sin(t) * rx, vy = Math.cos(t) * ry;
   const heading = Math.atan2(vy, vx);
@@ -92,8 +92,8 @@ export function scenery(state) {
   // Frame the park with connected planted borders rather than isolated props.
   g.beginPath();g.moveTo(0,0);g.lineTo(1000,0);g.lineTo(1000,104);g.bezierCurveTo(760,80,690,137,505,105);g.bezierCurveTo(310,60,140,92,0,110);g.closePath();g.fillStyle='#e4e6d6';g.fill();
   g.beginPath();g.moveTo(0,590);g.bezierCurveTo(230,660,330,590,480,650);g.bezierCurveTo(660,690,820,590,1000,605);g.lineTo(1000,680);g.lineTo(0,680);g.closePath();g.fillStyle='#e1e4d1';g.fill();
-  fence(42,57,11,35,0);fence(686,65,9,35,2);
-  for(const [x,y,k] of [[25,88,1],[345,82,.8],[500,30,.9],[730,100,.8],[950,70,1],[45,625,1],[260,665,1],[465,665,.9],[710,650,.8],[945,630,1]])foliage(x,y,k);
+  fence(42,44,11,35,0);fence(686,65,9,35,2);
+  for(const [x,y,k] of [[15,62,.7],[345,82,.8],[500,30,.9],[730,100,.8],[950,70,1],[45,625,1],[260,665,1],[465,665,.9],[710,650,.8],[945,630,1]])foliage(x,y,k);
   for (const [x, y, a, b] of flecks) {
     if (x > 350 && x < 650 && y > 270 && y < 500) continue;
     line([[x, y], [x + a * 0.3, y - b * 0.5], [x + a, y - b * 0.1]], '#77736655', 0.8);
@@ -109,13 +109,14 @@ export function scenery(state) {
   g.lineWidth = 58;
   g.stroke();
   g.beginPath();
-  g.ellipse(145, 130, 115, 65, -0.12, 0, Math.PI * 2);
-  g.fillStyle = '#eeebdf';
+  g.ellipse(155, 165, 115, 65, 0, 0, Math.PI * 2);
+  g.fillStyle = '#d6e2dc';
   g.fill();
-  g.strokeStyle = ink;
+  g.strokeStyle = '#8d9d89';
   g.lineWidth = 1.5;
   g.stroke();
-  for (let i = 0; i < 9; i++) line([[75 + i * 15, 110 + (i % 3) * 14], [88 + i * 15, 108 + (i % 3) * 14]], ink, 0.8);
+  oval(155,165,121,71,null,'#a6ac90',1);
+  for (let i = 0; i < 9; i++) line([[85 + i * 15, 145 + (i % 3) * 14], [98 + i * 15, 143 + (i % 3) * 14]], ink, 0.8);
   // Low-contrast background terraces and planting beds separate visual planes.
   for (const [x,y,rx,ry] of [[330,155,62,17],[575,125,84,21],[940,205,47,14],[410,600,58,17],[885,620,58,20]]) {
     oval(x,y,rx,ry,'#e6e8d8','#acae98',.8);
@@ -126,7 +127,7 @@ export function scenery(state) {
   }
   // Pond edge: reeds and broken contour lines suggest a bank rather than a flat oval.
   for(let i=0;i<12;i++){
-    const a=.15+i*.23, x=145+115*Math.cos(a), y=130+65*Math.sin(a);
+    const a=.15+i*.23, x=155+115*Math.cos(a), y=165+65*Math.sin(a);
     line([[x-3,y+2],[x,y-8],[x+3,y+1]],'#858871',.9);
   }
   for(const [x,y] of [[235,300],[520,440],[785,265],[905,300]]) oval(x+10,y+8,43,13,'#302f2911',null);
@@ -174,7 +175,7 @@ export function scenery(state) {
   const trail = duckPose(state.clock - 0.6);
   ripple(trail.x, trail.y, 0.5);
   duck(pose.x, pose.y, pose.heading, Math.sin(state.clock * 6) * 0.6 * idleMotionScale);
-  const t=state.clock*.18;g.save();g.translate(145+Math.cos(t+2)*75,130+Math.sin(t+2)*37);g.scale(.62,.62);duck(0,0,Math.atan2(Math.cos(t+2)*37,-Math.sin(t+2)*75),0);g.restore();
+  const t=state.clock*.18;g.save();g.translate(155+Math.cos(t+2)*75,165+Math.sin(t+2)*37);g.scale(.62,.62);duck(0,0,Math.atan2(Math.cos(t+2)*37,-Math.sin(t+2)*75),0);g.restore();
 
   // The noticeboard + its quiet mediation moment.
   noticeboard(NOTICEBOARD.x, NOTICEBOARD.y, state.extras.mediation);
