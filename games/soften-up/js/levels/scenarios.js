@@ -22,11 +22,11 @@ function dog(x,y){
  line([[-13,-2],[-12,7],[-16,13],[-10,13]],'#8d806a',1.5);
  line([[13,-3],[17,8],[15,13],[21,13]],'#8d806a',1.5);
  g.beginPath();g.moveTo(-22,-7);g.quadraticCurveTo(-31,-17,-37,-11);g.quadraticCurveTo(-31,-8,-24,-1);
- g.bezierCurveTo(-22,5,-14,8,-8,4);g.lineTo(-8,13);g.lineTo(-3,13);g.lineTo(-1,3);
- g.quadraticCurveTo(7,4,13,0);g.lineTo(13,12);g.lineTo(18,12);g.lineTo(22,-1);
+ g.bezierCurveTo(-24,4,-19,10,-14,8);g.quadraticCurveTo(-11,8,-10,12);g.lineTo(-4,12);g.quadraticCurveTo(-5,8,-4,4);
+ g.bezierCurveTo(1,8,9,9,13,5);g.quadraticCurveTo(14,8,14,13);g.lineTo(20,13);g.quadraticCurveTo(19,8,22,0);
  g.quadraticCurveTo(25,-4,29,-5);g.lineTo(39,-6);g.lineTo(39,-11);g.lineTo(31,-13);
  g.quadraticCurveTo(26,-21,19,-18);g.quadraticCurveTo(14,-17,10,-8);
- g.bezierCurveTo(0,-12,-13,-11,-22,-7);g.closePath();g.fillStyle='#e9dfc7';g.fill();g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();
+ g.bezierCurveTo(0,-15,-16,-14,-22,-7);g.closePath();g.fillStyle='#e9dfc7';g.fill();g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();
  g.beginPath();g.moveTo(19,-16);g.quadraticCurveTo(10,-15,16,-3);g.quadraticCurveTo(25,-4,23,-14);g.fillStyle='#bba78b';g.fill();g.stroke();
  oval(29,-13,1.3,1.3,ink,null);oval(38,-10,1.8,1.4,ink,null);
  line([[32,-6],[36,-7]],ink,.6);line([[-17,-5],[-13,-7],[-10,-5]],'#9b8a72',.8);g.restore();
