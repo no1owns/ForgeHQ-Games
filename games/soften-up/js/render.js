@@ -177,84 +177,65 @@ export function stall(x, y, second, solved) {
   g.restore();
 }
 
-export function person(p, state) {
-  const { x, y } = p;
-  const phase = p.phase || state.clock * 9;
-  const walking = Math.sin(state.clock * 9 + phase) * p.walk * 2;
-  // A slow idle breathing/shifting motion, always present (even standing
-  // still, nobody is a frozen cutout) — small enough not to fight the
-  // walk-cycle bob when p.walk is active.
-  const idle = Math.sin(state.clock * 1.6 + phase) * (1 - p.walk) * 0.8 * idleMotionScale;
-  const b = walking + idle;
-  g.save();
-  g.translate(x, y);
-  oval(0, 11, 12, 4, '#302f2912', null);
-  const active = p === state.player || state.invited.includes(p.id);
-  if (active) oval(0, 10, 19, 9, null, sage, 2.8);
-  if (p.role === 'lonely' && !state.done[0]) {
-    line([[-10, -36], [-14, -42]], clay, 2);
-    line([[0, -39], [0, -45]], clay, 2);
-  }
-  if (p.role === 'queue' && !state.done[2]) {
-    line([[-6, -37], [0, -44], [5, -38], [10, -45]], clay, 2);
-  }
-  if (p.role === 'helper' && !state.done[1]) {
-    // A small raised-hand "ready to help" wave, gently animated.
-    const wave = Math.sin(state.clock * 4 + phase) * 3 * idleMotionScale;
-    line([[9, -5], [16, -16 + wave], [20, -14 + wave]], sage, 2);
-  }
-  if (p.role === 'tense' && !state.extras.mediation) {
-    // Arms folded, a small closed-off posture rather than a face — this
-    // game never draws an angry/sad face, only body language.
-    line([[-9, -6], [2, -2], [-7, 2]], clay, 2);
-  }
-  // Small individual details keep the ink characters recognizable at phone zoom.
-  const persona={Pip:1,Sam:2,Jo:3,Mabel:4,Lee:0};
-  const variant=p===state.player?0:(persona[p.name]??(p.id||0)%5);
-  const skin=['#f0ddc3','#d9bb98','#b89071','#e9cfad','#c8a184'][variant];
-  oval(0,-22+b,6.1,7.3,skin);
-  g.beginPath();
-  g.moveTo(-6.2,-23+b);
-  g.quadraticCurveTo(-7,-31+b,0,-30+b);
-  g.quadraticCurveTo(7,-30+b,6.2,-24+b);
-  if(variant===1)g.lineTo(4,-28+b);
-  else if(variant===2)g.lineTo(-4,-26+b);
-  else g.quadraticCurveTo(0,-26+b,-6.2,-23+b);
-  g.fillStyle=p.name==='Mabel'?'#a5a092':variant===3?'#9d8064':'#4e493d';g.fill();g.strokeStyle=ink;g.lineWidth=.8;g.stroke();
-  oval(-3,-22+b,.8,.9,ink,null);oval(3,-22+b,.8,.9,ink,null);
-  const happy=(p.role==='scenario'&&state.done[p.id])||(p.role==='lonely'&&state.done[0]);
-  line(happy?[[-3,-17+b],[0,-15+b],[3,-17+b]]:[[-2,-17+b],[2,-17+b]],ink,.8);
-  if(variant===4){oval(-3,-22+b,3,2.3,null,ink,.7);oval(3,-22+b,3,2.3,null,ink,.7);}
-
-  // A neck, sloping shoulders, distinct waist and hip, long articulated limbs.
-  // Body shapes vary naturally by individual instead of one circular silhouette.
-  const w=[8,6.8,8.8,7.4,9][variant],a=Math.sin(state.clock*10+phase)*p.walk*4;
-  const cloth=p===state.player?sage:['#f8f5e9','#dce1cf','#e8d9c0','#e0c9bb','#e7e2d0'][variant];
-  poly([[-2.5,-16+b],[2.5,-16+b],[3,-11+b],[-3,-11+b]],skin,ink,.9);
-  for(const side of [-1,1]){
-   const foot=side*4+side*a;
-   poly([[side*1,1],[side*5,1],[side*5+side*a*.4,9],[foot,18],[foot+side*3,18],[side*3,8]],'#b6af9c',ink,.9);
-   oval(foot+side*1.4,18,3.3,1.7,'#514d3e',ink,.7);
-  }
-  g.beginPath();g.moveTo(-3,-12+b);g.quadraticCurveTo(-w,-11+b,-w,-7+b);g.lineTo(-w+1.5,-1+b);
-  g.quadraticCurveTo(-w+1,2+b,-6,5+b);g.lineTo(6,5+b);g.quadraticCurveTo(w-1,2+b,w-1.5,-1+b);g.lineTo(w,-7+b);g.quadraticCurveTo(w,-11+b,3,-12+b);g.closePath();g.fillStyle=cloth;g.fill();g.strokeStyle=ink;g.lineWidth=1.1;g.stroke();
-  for(const side of [-1,1]){
-   const elbow=side*(w+2.2),hand=side*(w+1.4)+side*a*.55;
-   if(side===1&&p.role==='helper'&&!state.done[1])continue;
-   line([[side*(w-1),-9+b],[elbow,-2+b],[hand,4+b]],ink,2.7);
-   line([[side*(w-1),-9+b],[elbow,-2+b]],cloth,2);
-   oval(hand,4+b,1.8,2.3,skin,ink,.7);
-  }
-  if(variant===1||variant===3)line([[-w+2,-4],[w-2,-4]],'#827b6966',.8);
-  else if(variant===2){line([[0,-10],[0,4]],'#827b69',.8);oval(2,-2,1,1,ink,null);}
-  if(p.name==='Jo'){poly([[-5,-5],[5,-5],[6,5],[-6,5]],'#c3b18e',ink,.7);}
-  if (p === state.player) {
-    g.fillStyle = ink;
-    g.font = '10px system-ui';
-    g.textAlign = 'center';
-    g.fillText('YOU', 0, 32);
-  }
-  g.restore();
+// Character identity is independent of clothing or hairstyle. Named neighbors
+// retain their appearance across chapters; anonymous visitors use a varied cast.
+const cast={
+ Pip:{gender:'girl',skin:'#bd9474',hair:'#463d34',style:'puffs',top:'#d8b99b',height:.78,width:6.5},
+ Sam:{gender:'man',skin:'#a97c60',hair:'#423b33',style:'crop',top:'#c5cbb1',height:1.08,width:8},
+ Jo:{gender:'woman',skin:'#e8c7a7',hair:'#866344',style:'bun',top:'#d0b294',height:1,width:7.4,apron:true},
+ Mabel:{gender:'woman',skin:'#d5ad90',hair:'#aaa59b',style:'bob',top:'#c8c9b0',height:.94,width:8.2,glasses:true,skirt:true},
+ Lee:{gender:'nonbinary',skin:'#e7c9a6',hair:'#514b40',style:'side',top:'#b8c5c1',height:1.04,width:7},
+ Ren:{gender:'man',skin:'#cba384',hair:'#674e3a',style:'curl',top:'#c6aa91',height:1,width:7.6},
+ Ari:{gender:'nonbinary',skin:'#967056',hair:'#42392e',style:'long',top:'#b8c1a1',height:1.06,width:7.5},
+ Kim:{gender:'woman',skin:'#ead0b4',hair:'#51483d',style:'side',top:'#d4bfc0',height:1,width:7},
+ Kai:{gender:'man',skin:'#bb9271',hair:'#574632',style:'cap',top:'#c7a284',height:1.1,width:8}
+};
+const visitors=[cast.Kim,cast.Ren,cast.Ari,cast.Mabel,cast.Sam,cast.Lee,cast.Jo,cast.Pip,cast.Kai];
+export function person(p,state){
+ const player=p===state.player, c=player?{...cast.Lee,top:sage}:cast[p.name]||visitors[(p.id||0)%visitors.length];
+ const phase=p.phase||0,walk=p.walk||0,a=Math.sin(state.clock*10+phase)*walk*3,b=Math.sin(state.clock*9+phase)*walk*.9;
+ const w=c.width,headY=-28,chin=-21,shoulder=-16,hem=2,feet=17;
+ g.save();g.translate(p.x,p.y);
+ oval(0,1,12,4,'#302f2912',null);
+ if(player||state.invited.includes(p.id))oval(0,2,17,8,null,sage,1.8);
+ g.scale(1,c.height);g.translate(0,-feet+b);
+ // Legs first, then a clean garment silhouette. No heavy neck/jaw contour.
+ for(const side of [-1,1]){
+  const x=side*3.6,foot=x+side*a;
+  line([[x,hem-2],[x+side*a*.35,9],[foot,feet]],'#8e897a',3.2);
+  line([[foot,feet],[foot+side*2.8,feet]],ink,2.2);
+ }
+ const bottom=c.skirt?w+2:w-1;
+ poly([[-2.5,chin-1],[-w,shoulder],[-bottom,hem],[bottom,hem],[w,shoulder],[2.5,chin-1]],c.top,ink,1);
+ if(c.apron)poly([[-4,-13],[4,-13],[5,hem],[-5,hem]],'#efe4cc',ink,.7);
+ for(const side of [-1,1]){
+  const waving=side===1&&p.role==='helper'&&!state.done[1];
+  const elbow=side*(w+2),hand=side*(w+2)+side*a*.45;
+  const ey=waving?-20:-8,hy=waving?-26:-2;
+  line([[side*(w-.6),shoulder],[elbow,ey]],ink,3);
+  line([[side*(w-.6),shoulder],[elbow,ey]],c.top,1.8);
+  line([[elbow,ey],[hand,hy]],c.skin,2.6);
+  oval(hand,hy,1.4,1.8,c.skin,null);
+ }
+ // Hair behind the face, then a small unoutlined neck and light face contour.
+ if(['long','bob'].includes(c.style))oval(0,headY+3,7.7,c.style==='long'?12:8.8,c.hair,ink,.7);
+ oval(0,chin+2,2.5,3,c.skin,null);
+ oval(0,headY,6.2,7.2,c.skin,ink,.65);
+ g.beginPath();g.moveTo(-6.1,headY-1);
+ g.quadraticCurveTo(-7.2,headY-9,0,headY-8);
+ g.quadraticCurveTo(7.4,headY-9,6.2,headY-1);
+ g.quadraticCurveTo(c.style==='side'?1:-2,headY-6,-6.1,headY-1);
+ g.fillStyle=c.hair;g.fill();
+ if(c.style==='bun')oval(3,headY-9,3.5,3.3,c.hair,ink,.65);
+ if(c.style==='puffs'){oval(-6,headY-6,3.6,3.5,c.hair,ink,.6);oval(6,headY-6,3.6,3.5,c.hair,ink,.6);}
+ if(c.style==='curl')for(const x of [-4,0,4])oval(x,headY-7,2.6,2.7,c.hair,null);
+ if(c.style==='cap'){oval(0,headY-6,7.5,3.8,'#b8c6ac',ink,.7);line([[-7,headY-5],[8,headY-5]],ink,1.3);}
+ oval(-2.3,headY-.5,.65,.8,ink,null);oval(2.3,headY-.5,.65,.8,ink,null);
+ // The mouth sits well above the chin, never touching the face outline.
+ g.beginPath();g.moveTo(-1.6,headY+2.7);g.quadraticCurveTo(0,headY+4,1.6,headY+2.7);g.strokeStyle='#7b5141';g.lineWidth=.65;g.stroke();
+ if(c.glasses){oval(-2.6,headY-.5,2.2,1.8,null,ink,.55);oval(2.6,headY-.5,2.2,1.8,null,ink,.55);line([[-.4,headY-.5],[.4,headY-.5]],ink,.55);}
+ g.restore();
+ if(player){g.fillStyle=ink;g.font='10px system-ui';g.textAlign='center';g.fillText('YOU',p.x,p.y+21);}
 }
 
 // `level.scenery(state)` draws everything in world space behind the
