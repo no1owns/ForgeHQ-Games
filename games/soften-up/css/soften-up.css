@@ -149,3 +149,5 @@ button,select{font-size:15px;min-height:48px}
 #chapter-memories article{border-top:1px solid #b5a383;padding:14px 4px 8px}
 #chapter-memories strong{font:italic 700 19px Georgia}
 #chapter-memories p{margin:6px 0 12px}
+
+.chapter-number{display:grid;place-items:center;width:64px;min-height:48px;border:1px dashed #99886b;background:#e5dcc4;font:italic 700 22px Georgia;border-radius:5px;flex-shrink:0}#marks{font:700 15px system-ui;white-space:nowrap;align-items:center;padding:9px 12px}
