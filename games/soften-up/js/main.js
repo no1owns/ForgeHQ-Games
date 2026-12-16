@@ -39,7 +39,7 @@ $('zin').onclick=()=>zoomBy(1.25);
 $('zout').onclick=()=>zoomBy(.8);
 
 $('help').onclick = () => {
-  if(level.hintTarget){const p=level.hintTarget(state);if(p)focus(p.x,p.y);hud(level.hintText(state));return;}
+  if(level.hintTarget && (levelIndex!==0 || state.done.slice(0,3).every(Boolean) || state.extras.earlyQuest)){const p=level.hintTarget(state);if(p)focus(p.x,p.y);hud(level.hintText(state));return;}
   if(levelIndex!==0){const i=state.done.findIndex(v=>!v);if(i>=0){const p=state.people.find(p=>p.id===i);if(p)focus(p.x,p.y);}hud(level.hintText(state));return;}
   const puzzle = state.done.findIndex(v => !v);
   if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }
