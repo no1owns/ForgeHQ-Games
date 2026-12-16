@@ -7,6 +7,8 @@ import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide,
 import { bindPointerInput, bindKeyboardInput } from './input.js';
 import { beep, setSound, setScene, stopConversation } from './audio.js';
 
+try{state.sound=localStorage.getItem('soften-up-sound')!=='off';}catch{state.sound=true;}
+$('sound').textContent=state.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(state.sound));
 let hintStep = 0;
 let hintPuzzle = -1;
 function start() {
@@ -15,6 +17,7 @@ function start() {
   reset();
   state.started = true;
   setScene(levelIndex);
+  setSound(state.sound);
   $('title').hidden = true;
   startGuide();
 }
@@ -58,6 +61,7 @@ $('sound').onclick = () => {
   $('sound').textContent = state.sound ? 'Sound on' : 'Sound off';
   $('sound').setAttribute('aria-pressed', state.sound);
   setSound(state.sound);
+  try{localStorage.setItem('soften-up-sound',state.sound?'on':'off');}catch{}
   beep(state.sound);
 };
 
