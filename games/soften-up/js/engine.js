@@ -115,12 +115,12 @@ export function reset() {
   bound();
   state.extras = { mediation: false,followCamera:false };
   const saved=readSaves()[chapterIds[levelIndex]];
-  if(saved&&Array.isArray(saved.done)&&saved.done.length===state.done.length&&!saved.done.every(Boolean)){
+  if(saved&&Array.isArray(saved.done)&&saved.done.length===state.done.length){
    state.done=saved.done.map(Boolean);Object.assign(state.extras,saved.extras||{});
    if(Number.isFinite(saved.player?.x)&&Number.isFinite(saved.player?.y)){state.player.x=state.player.tx=saved.player.x;state.player.y=state.player.ty=saved.player.y;state.cam={x:state.player.x,y:state.player.y};bound();}
    for(const p of state.people){const t=level.postSolveTarget?.(p,state.done,state.extras);if(t){p.x=t.x;p.y=t.y;}}
   }
-  $('end').hidden = true;
+  $('end').hidden = !state.done.every(Boolean);
   hud(state.extras.quest||state.extras.earlyQuest?level.hintText(state):level.INTRO_HINT);
 }
 
