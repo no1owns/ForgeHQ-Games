@@ -11,13 +11,10 @@ import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './int
 import {boardFor,openBoard} from './activity-boards.js?v=6.6';
 import { beep, effect, conversation, stopConversation } from './audio.js?v=6.6';
 
+import {hit,nearest,hitDistance} from './hit-targets.js?v=6.7';
 function worldPoint(e){return point(e.clientX,e.clientY);}
 
-function nearestPerson(p) {
-  return state.people
-    .filter((n) => Math.hypot(n.x - p.x, n.y - 12 - p.y) < Math.min(62,Math.max(30,24/scale())))
-    .sort((a, b) => Math.hypot(a.x - p.x, a.y - 12 - p.y) - Math.hypot(b.x - p.x, b.y - 12 - p.y))[0];
-}
+function nearestPerson(p){return nearest(p,state.people,scale(),'person');}
 
 const pointers=new Map();
 let moved=false,lastTap=0,lastPos=null;
@@ -31,7 +28,7 @@ function handlePointerDown(e){
 }
 function handlePointerMove(e){
  const old=pointers.get(e.pointerId);
- if(!old){if(e.pointerType==='mouse'&&state.started)canvas.style.cursor=nearestPerson(worldPoint(e))?'pointer':'grab';return;}
+ if(!old){if(e.pointerType==='mouse'&&state.started)canvas.style.cursor=(nearestPerson(worldPoint(e))||roomAt(level,worldPoint(e),scale()))?'pointer':'grab';return;}
  const before=[...pointers.values()];
  const next={...old,x:e.clientX,y:e.clientY};
  pointers.set(e.pointerId,next);
@@ -44,7 +41,7 @@ function handlePointerMove(e){
   moved=true;return;
  }
  if(pointers.size!==1)return;
- if(Math.hypot(next.x-next.startX,next.y-next.startY)>6)moved=true;
+ if(Math.hypot(next.x-next.startX,next.y-next.startY)>(e.pointerType==='touch'?12:6))moved=true;
  if(moved){state.extras.followCamera=false;if(state.guide===1){state.guidePan=true;guideUpdate();}state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
 }
 function handlePointerUp(e){
@@ -54,11 +51,13 @@ function handlePointerUp(e){
  const p=worldPoint(e);
  state.pendingArrival=null;
  const rule=activeDelivery(level,state);
- const room=roomAt(level,p);
+ const room=roomAt(level,p,scale());
+ const personHit=nearestPerson(p);
  const targetStep=level.hintTarget?.(state);
- const nearStep=targetStep&&Math.hypot(p.x-targetStep.x,p.y-targetStep.y+12)<65;
+ const active=state.extras.quest||state.extras.earlyQuest;
+ const nearStep=active&&hit(p,targetStep,scale());
  if(rule?.give&&nearStep){deliverCurrent();return;}
- if(room&&(!nearStep||rule?.collect&&rule.room===room.name||!state.extras.quest&&!state.extras.earlyQuest)&&!(level.NAME==='The Gathering'&&!state.done[2]&&!rule)){
+ if(room&&(!personHit||rule?.collect&&room.name===rule.room||hitDistance(p,room,scale())<hitDistance(p,personHit,scale(),'person'))&&(!nearStep||rule?.collect&&rule.room===room.name||!state.extras.quest&&!state.extras.earlyQuest)&&!(level.NAME==='The Gathering'&&!state.done[2]&&!rule)){
   state.extras.followCamera=true;state.player.tx=Math.min(975,room.x+24);state.player.ty=Math.min(645,room.y+35);
   state.pendingArrival=()=>{frameConversation(room.x,room.y);openRoom(room,level,state,hud,()=>{level.questInteract({x:room.x,y:room.y},state,solve,hud);});};return;
  }
@@ -71,10 +70,10 @@ function handlePointerUp(e){
  lastTap=now;lastPos={x:e.clientX,y:e.clientY};
   // Destination taps must take precedence over nearby characters during guidance.
   const destination=state.invited.includes(0)&&!state.done[0]?[235,310]:state.invited.includes(2)&&state.invited.includes(3)&&!state.done[1]?[520,440]:null;
-  if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
+  if(level.NAME==='The Gathering'&&destination&&hit(p,{x:destination[0],y:destination[1],name:destination[0]===235?'bench':'crate'},scale())){
     state.extras.followCamera=true;state.extras.arrival=destination;state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
   }
-  if(level.questInteract?.(p,state,solve,hud)){state.extras.followCamera=true;state.player.tx=Math.max(25,Math.min(975,p.x+24));state.player.ty=Math.max(120,Math.min(645,p.y+24));effect('open',state.sound);return;}
+  if(nearStep&&level.questInteract?.({x:targetStep.x,y:targetStep.y},state,solve,hud)){state.extras.followCamera=true;state.player.tx=Math.max(25,Math.min(975,p.x+24));state.player.ty=Math.max(120,Math.min(645,p.y+24));effect('open',state.sound);return;}
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
