@@ -9,23 +9,23 @@ const additions=[
  q('Lee',700,420,'Inclusion','Some neighbors still don’t know where the picnic is.',[['Noticeboard','Find the picnic announcement'],['Mabel','Ask where guests can sit'],['Ren','Share the welcome plan']],'Lee: No one has to feel left out.',[0,3])
  ]},
  {props:[['Pickup counter',690,225],['Dry table',875,265],['Water station',190,405],['Menu board',340,225]],tasks:[
- q('Mabel',155,290,'Empathy','A visitor wants water but doesn’t know where to ask.',[['Water station','Collect a glass of water'],['Dry table','Bring it to the visitor']],'Mabel: A small kindness, a big smile.',[2]),
- q('Pip',365,310,'Organization','Now Jo has sorted the drinks, can we help people find their orders?', [['Menu board','Check the order list'],['Pickup counter','Set out the pickup sign'],['Jo','Tell Jo the counter is ready']],'Pip: Nobody needs to guess anymore!',[1,3])
+ q('Mabel',190,350,'Empathy','A visitor wants water but doesn’t know where to ask.',[['Water station','Collect a glass of water'],['Dry table','Bring it to the visitor']],'Mabel: A small kindness, a big smile.',[2]),
+ q('Pip',405,370,'Organization','Now Jo has sorted the drinks, can we help people find their orders?', [['Menu board','Check the order list'],['Pickup counter','Set out the pickup sign'],['Jo','Tell Jo the counter is ready']],'Pip: Nobody needs to guess anymore!',[1,3])
  ]},
  {props:[['Seed tray',140,560],['Watering station',870,600],['Garden bed',620,520],['Tool shed',790,128]],tasks:[
- q('Jo',175,320,'Planning','We need seeds and tools for the next garden bed.',[['Seed tray','Choose the seeds'],['Tool shed','Collect a trowel'],['Garden bed','Prepare the bed']],'Jo: Ready for planting!',[0]),
- q('Ren',670,330,'Responsibility','The new seedlings need care after everyone leaves.',[['Watering station','Check the watering supplies'],['Pip','Agree on a watering routine'],['Garden bed','Leave a care note']],'Ren: A little care every day.',[1,3]),
- q('Lee',850,395,'Negotiation','Two neighbors want to harvest the first tomatoes. Can we agree on a plan?', [['Mabel','Ask what she needs'],['Ren','Ask what the other neighbor needs'],['Garden bed','Agree to share the harvest']],'Lee: Enough to share, and more to grow.',[2,4])
+ q('Jo',220,410,'Planning','We need seeds and tools for the next garden bed.',[['Seed tray','Choose the seeds'],['Tool shed','Collect a trowel'],['Garden bed','Prepare the bed']],'Jo: Ready for planting!',[0]),
+ q('Ren',710,405,'Responsibility','The new seedlings need care after everyone leaves.',[['Watering station','Check the watering supplies'],['Pip','Agree on a watering routine'],['Garden bed','Leave a care note']],'Ren: A little care every day.',[1,3]),
+ q('Lee',850,450,'Negotiation','Two neighbors want to harvest the first tomatoes. Can we agree on a plan?', [['Mabel','Ask what she needs'],['Ren','Ask what the other neighbor needs'],['Garden bed','Agree to share the harvest']],'Lee: Enough to share, and more to grow.',[2,4])
  ]}
 ];
 const text=(s,x,y)=>{g.font='12px Georgia';g.fillStyle=ink;g.textAlign='center';g.fillText(s,x,y);};
 export function extendLevel(base,index){
  const d=additions[index],offset=base.SKILLS.length;
  const available=(state,i)=>!state.done[i+offset]&&d.tasks[i].requires.every(n=>state.done[n]);
- const target=(name,state)=>{const p=d.props.find(p=>p[0]===name);return p?{name:p[0],x:p[1],y:p[2]}:state.people.find(p=>p.name===name);};
+ const target=(name,state)=>{const p=d.props.find(p=>p[0]===name);return p?{name:p[0],x:p[1],y:p[2]}:state.people.find(p=>p.name===name&&p.questIndex!==undefined)||state.people.find(p=>p.name===name);};
  const step=state=>{const a=state.extras?.earlyQuest;return a?d.tasks[a.i].steps[a.step]:null;};
  return {...base,SKILLS:[...base.SKILLS,...d.tasks.map(t=>t.skill)],
- createRoster(){const people=base.createRoster();return [...people,...d.tasks.map((t,i)=>({...t,id:100+i,questIndex:i,role:'quest',home:[t.x,t.y],walk:0,phase:i*2}))];},
+ createRoster(){const people=base.createRoster().filter(p=>!d.tasks.some(t=>t.name===p.name&&p.role==='friend'));return [...people,...d.tasks.map((t,i)=>({...t,id:100+i,questIndex:i,role:'quest',home:[t.x,t.y],walk:0,phase:i*2}))];},
  interaction(p,state){if(p.questIndex===undefined)return state.extras.earlyQuest?null:base.interaction?.(p,state);return !state.extras.earlyQuest&&available(state,p.questIndex)?{...p,task:'quest'}:null;},
  begin(p,state,hud){if(!available(state,p.questIndex))return false;state.extras.earlyQuest={i:p.questIndex,step:0};hud('Next: '+p.steps[0][1]+' · '+p.steps[0][0]);return true;},
  questInteract(point,state,solve,hud){const s=step(state);if(!s)return false;const t=target(s[0],state);if(!t||Math.hypot(point.x-t.x,point.y-t.y+12)>65)return false;const a=state.extras.earlyQuest,q=d.tasks[a.i];a.step++;if(a.step===q.steps.length){delete state.extras.earlyQuest;solve(offset+a.i,t.x,t.y,q.reply);}else{const n=q.steps[a.step];hud('Next: '+n[1]+' · '+n[0]);}return true;},
