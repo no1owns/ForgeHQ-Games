@@ -1,8 +1,8 @@
 // Shared scenic vocabulary: architectural and botanical vignettes.
 // Each prop uses the same oblique projection as the original park furniture.
-import {line,poly,oval} from './render.js?v=6.5.1';
-import {ctx as g} from './canvas.js?v=6.5.1';
-import {ink,paper,sage} from './constants.js?v=6.5.1';
+import {line,poly,oval} from './render.js?v=6.6';
+import {ctx as g} from './canvas.js?v=6.6';
+import {ink,paper,sage} from './constants.js?v=6.6';
 export function shadow(x,y,rx,ry){oval(x+8,y+5,rx,ry,'#302f2915',null);}
 export function foliage(x,y,s=1){
  g.save();g.translate(x,y);g.scale(s,s);shadow(0,0,30,9);
