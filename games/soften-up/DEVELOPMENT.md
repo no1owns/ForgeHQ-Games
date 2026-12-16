@@ -56,3 +56,9 @@ Polish the three existing environments before adding more. First prototype a rev
 - Gathering and Café now have five discoveries each; Garden has six. Seven added quests require 20 world interactions, with prerequisite chains and new conversation partners. Original activities remain intact.
 - Refined Pickle’s illustration and prevented accidental double-tap zoom during quests.
 - Six modules passed syntax checks; all seven additional quests passed simulated completion after the original tasks were marked complete. Browser/device playtesting and full obstacle-aware navigation remain outstanding.
+
+## V6.2 — tangible activities and character refinement
+- 22 authored matching/sorting/sequencing boards with 78 items, plus the revised five-drink café activity. Objects remain visible in trays; pointer drag and tap/select alternatives, progress meters, reduced-motion support. Beach snack stand serves three customer orders.
+- Conversation questions replace the generic acceptance button for extended quests. Optional destination highlighting, camera follow during movement, closer conversation framing, chapter/task progress and local chapter saves.
+- Beach scene reacts with litter removal, lunch at the station, queue repositioning and sandcastle bridge; other scenes have incremental visual feedback. Human proportions and dog silhouette revised.
+- Syntax and DOM ID checks passed, 22 board definitions validated, all six newer chapter chains passed simulated world interactions. Actual browser dragging, camera feel, saved-state behavior, visual anatomy and mobile layouts require device review. Boards remain close-up panels, not freeform world physics; multiple solution paths and complete obstacle navigation are not implemented.
