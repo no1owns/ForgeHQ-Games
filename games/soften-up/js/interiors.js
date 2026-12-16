@@ -1,3 +1,4 @@
+import {nearest} from './hit-targets.js?v=6.7';
 // Enterable illustrated close-up rooms, shared inventory and physical handoffs.
 const rooms={
  'The Gathering':[{name:'Tea stand',x:905,y:300,items:['Cup','Tea','Napkin']}],
@@ -32,7 +33,7 @@ const deliveries={
  'The Neighborhood Fair:5:1':{give:['Ribbon'],recipient:'the music stage'}
 };
 export const roomList=level=>rooms[level.NAME]||[];
-export function roomAt(level,p){return roomList(level).find(r=>Math.abs(p.x-r.x)<57&&p.y>r.y-90&&p.y<r.y+16);}
+export function roomAt(level,p,scale=1){return nearest(p,roomList(level),scale);}
 export function activeDelivery(level,state){const a=state.extras.quest||state.extras.earlyQuest;if(!a)return null;const id=state.extras.quest?a.id:100+a.i;return deliveries[level.NAME+':'+id+':'+a.step]||null;}
 export const inventory=state=>state.extras.inventory??=[];
 export function hasItems(state,items){return items.every(i=>inventory(state).includes(i));}
