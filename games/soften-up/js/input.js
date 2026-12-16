@@ -44,7 +44,7 @@ function handlePointerMove(e){
  }
  if(pointers.size!==1)return;
  if(Math.hypot(next.x-next.startX,next.y-next.startY)>6)moved=true;
- if(moved){if(state.guide===1){state.guidePan=true;guideUpdate();}state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
+ if(moved){state.extras.followCamera=false;if(state.guide===1){state.guidePan=true;guideUpdate();}state.cam.x-=(next.x-old.x)/scale();state.cam.y-=(next.y-old.y)/scale();bound();canvas.style.cursor='grabbing';}
 }
 function handlePointerUp(e){
  if(!pointers.has(e.pointerId))return;
@@ -59,9 +59,9 @@ function handlePointerUp(e){
   // Destination taps must take precedence over nearby characters during guidance.
   const destination=state.invited.includes(0)&&!state.done[0]?[235,310]:state.invited.includes(2)&&state.invited.includes(3)&&!state.done[1]?[520,440]:null;
   if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
-    state.extras.arrival=destination;state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
+    state.extras.followCamera=true;state.extras.arrival=destination;state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
   }
-  if(level.questInteract?.(p,state,solve,hud)){effect('open',state.sound);return;}
+  if(level.questInteract?.(p,state,solve,hud)){state.extras.followCamera=true;state.player.tx=Math.max(25,Math.min(975,p.x+24));state.player.ty=Math.max(120,Math.min(645,p.y+24));effect('open',state.sound);return;}
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
@@ -81,12 +81,13 @@ function handlePointerUp(e){
   if(p.x<0||p.x>W||p.y<0||p.y>H)return;
   if (level.tryInteractAt(p, state, solve)) return;
 
-  state.extras.arrival=null;
+  state.extras.followCamera=true;state.extras.arrival=null;
   state.player.tx = Math.max(20, Math.min(980, p.x));
   state.player.ty = Math.max(40, Math.min(650, p.y));
 }
 
 function openConversation(p){
+ document.getElementById('choice').classList.remove('physical-activity');
  frameConversation(p.x,p.y);
  effect('open',state.sound);
  const $=id=>document.getElementById(id);
@@ -97,10 +98,10 @@ function openConversation(p){
  if(p.task==='quest'){
   const board=boardFor(level,p);
   const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('choice-options').append(b);return b;};
-  const startTask=()=>{if(level.begin(p,state,hud)){$('choice').hidden=true;}};
+  const startTask=()=>{if(level.begin(p,state,hud)){$('choice').hidden=true;$('choice').classList.remove('physical-activity');}};
   add('What needs to happen first?',()=>{$('choice-feedback').textContent=p.steps[0][1]+'. Then we can work out the rest.';});
   add('Who or what else is involved?',()=>{$('choice-feedback').textContent='Let’s check '+[...new Set(p.steps.map(s=>s[0]))].join(', ')+'.';});
-  add(board?board.title:p.steps[0][1],()=>{if(board){$('choice-cue').textContent=board.title;$('choice-feedback').textContent='';openBoard(board,$('choice-options'),$('choice-feedback'),()=>{effect('solve',state.sound);startTask();});}else startTask();});
+  add(board?board.title:p.steps[0][1],()=>{if(board){$('choice').classList.add('physical-activity');$('choice-cue').textContent=board.title;$('choice-feedback').textContent='';openBoard(board,$('choice-options'),$('choice-feedback'),()=>{effect('solve',state.sound);startTask();},{placed:state.extras.boards?.[p.id]||[],onPlace:(i,placed)=>{(state.extras.boards??={})[p.id]=placed;hud();}});}else startTask();});
   $('choice').hidden=false;$('choice-options').firstElementChild.focus({preventScroll:true});return;
  }
  if(p.task==='orders'){
@@ -124,48 +125,12 @@ function openConversation(p){
 }
 // Tap-to-select and tap-to-place is the accessible alternative to dragging.
 function openOrders(p,$){
- const wrap=$('choice-options');
  const orders=state.extras.orders??=[{name:'Tea',ready:true,placed:false},{name:'Latte',ready:false,placed:false},{name:'Coffee',ready:true,placed:false},{name:'Cocoa',ready:true,placed:false},{name:'Espresso',ready:false,placed:false}];
- let selected=-1;
- const board=document.createElement('div');board.className='order-board';
- const instruction=document.createElement('p');instruction.className='order-instruction';instruction.textContent='Tap a drink. Then tap where it belongs.';
- const source=document.createElement('div');source.className='order-source';
- const zones=document.createElement('div');zones.className='order-zones';
- wrap.append(instruction,board);board.append(source,zones);
- function refresh(){
-  source.replaceChildren();zones.replaceChildren();
-  orders.forEach((o,i)=>{
-   if(o.placed)return;
-   const b=document.createElement('button');b.className='order-token';b.draggable=true;b.setAttribute('aria-pressed',String(selected===i));
-   b.innerHTML='<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M5 6h17l-2 16H8zM22 9q11-1 5 8l-6 1" fill="#eee5d1" stroke="#302f29" stroke-width="1.5"/><ellipse cx="13.5" cy="6" rx="8.5" ry="3" fill="#c5ac88" stroke="#302f29"/></svg>';
-   const t=document.createElement('span');t.textContent=o.name;b.append(t);
-   const status=document.createElement('small');status.textContent=o.ready?'Ready':'Still making';b.append(status);
-   b.onclick=()=>{selected=i;refresh();source.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});};
-   b.ondragstart=e=>{selected=i;e.dataTransfer.setData('text/plain',String(i));};
-   source.append(b);
-  });
-  for(const ready of [true,false]){
-   const b=document.createElement('button');b.className='order-zone';
-   b.textContent=(ready?'Ready for pickup':'Still being made')+' ('+orders.filter(o=>o.placed&&o.ready===ready).length+')';
-   b.onclick=()=>place(ready);
-   b.ondragover=e=>e.preventDefault();
-   b.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(raw!=='')selected=Number(raw);place(ready);};
-   zones.append(b);
-  }
- }
- function place(ready){
-  const o=orders[selected];
-  if(!o||o.placed){$('choice-feedback').textContent='Tap a drink first.';return;}
-  if(o.ready!==ready){$('choice-feedback').textContent=ready?'That drink is not ready yet. Try the other area.':'That drink is ready. Put it where customers can find it.';effect('retry',state.sound);return;}
-  o.placed=true;selected=-1;effect('open',state.sound);refresh();
-  $('choice-feedback').textContent='Good. Now the team knows where that order belongs.';
-  if(orders.every(o=>o.placed)){
-   wrap.replaceChildren();const done=document.createElement('p');done.textContent='The pickup area is clear. Jo can find every ready drink.';wrap.append(done);
-   $('choice-feedback').textContent='Jo: Brilliant! The pickup counter makes sense again.';
-   solve(p.id,p.x,p.y,'Jo: People are getting the drinks they actually ordered. Revolutionary!');
-  }
- }
- refresh();
+ const board={title:'Sort the drinks',mode:'match',items:orders.map(o=>[o.name,o.ready?'Pickup tray':'Preparation counter']),zones:['Pickup tray','Preparation counter']};
+ $('choice').classList.add('physical-activity');
+ openBoard(board,$('choice-options'),$('choice-feedback'),()=>{ $('choice').hidden=true;$('choice').classList.remove('physical-activity');solve(p.id,p.x,p.y,'Jo: People are getting the drinks they actually ordered. Revolutionary!');},{
+ placed:orders.flatMap((o,i)=>o.placed?[i]:[]),status:orders.map(o=>o.ready?'Ready':'Still making'),onPlace:i=>{orders[i].placed=true;effect('open',state.sound);hud();},completeText:'All five drinks are on their correct counters.'
+ });
 }
 export function bindPointerInput() {
   canvas.addEventListener('wheel',e=>{if(blocked())return;e.preventDefault();zoomAt(state.zoom*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});
