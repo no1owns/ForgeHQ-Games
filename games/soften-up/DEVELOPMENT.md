@@ -66,3 +66,8 @@ Polish the three existing environments before adding more. First prototype a rev
 ## V6.3 — enter and deliver
 - 17 enterable location definitions across nine chapters, separate illustrated shelf/tray views, four-item inventory, arrival-triggered entry and handoff, visible carried tray and delivered objects. 19 collection/handoff rules linked to existing quests. Free exploration supported outside active conflicting quest steps.
 - Syntax, room/item mapping and beach inventory handoff simulation passed. Interiors are shared close-up shelf layouts, not independently walkable room maps. Real-device entry hit areas, task transitions and art quality not verified.
+
+## V6.4 — visual consistency
+- Simplified cast artwork, lighter open cheek contours, nine named character designs with varied ages, gender identities, hairstyles, clothing and proportions. No default facial hair.
+- Title cover uses actual gameplay drawing primitives and cast with portrait/landscape composition. Pond and trees occupy separate areas. Gathering pond and duck paths repositioned consistently, depth-sorted trees relocated onto dry ground.
+- Mock canvas calls passed for four viewport sizes and nine named characters; park tree ground-point check passed. Actual browser screenshots and device visual review not performed. Gender identity metadata is not an inference from appearance and is not currently displayed in dialogue.
