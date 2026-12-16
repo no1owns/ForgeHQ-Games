@@ -2,14 +2,14 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
-import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.5.1';
-import { canvas } from './canvas.js?v=6.5.1';
-import { W, H } from './constants.js?v=6.5.1';
-import { state } from './state.js?v=6.5.1';
-import { hud, solve, level, guideUpdate } from './engine.js?v=6.5.1';
-import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.5.1';
-import {boardFor,openBoard} from './activity-boards.js?v=6.5.1';
-import { beep, effect, conversation, stopConversation } from './audio.js?v=6.5.1';
+import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.6';
+import { canvas } from './canvas.js?v=6.6';
+import { W, H } from './constants.js?v=6.6';
+import { state } from './state.js?v=6.6';
+import { hud, solve, level, guideUpdate } from './engine.js?v=6.6';
+import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.6';
+import {boardFor,openBoard} from './activity-boards.js?v=6.6';
+import { beep, effect, conversation, stopConversation } from './audio.js?v=6.6';
 
 function worldPoint(e){return point(e.clientX,e.clientY);}
 
@@ -21,7 +21,7 @@ function nearestPerson(p) {
 
 const pointers=new Map();
 let moved=false,lastTap=0,lastPos=null;
-function blocked(){return !state.started||!document.getElementById('interior').hidden||!document.getElementById('choice').hidden||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
+function blocked(){return !state.started||!document.getElementById('interior').hidden||!document.getElementById('choice').hidden||document.getElementById('avatar-dialog').open||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
 function handlePointerDown(e){
  if(blocked()||e.button>0)return;
  canvas.setPointerCapture(e.pointerId);
