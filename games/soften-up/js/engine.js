@@ -54,13 +54,23 @@ export function passport(){
   if(![...list.children].some(x=>x.textContent===item.textContent))list.append(item);
  }
 }
-export function selectLevel(index){if(!levels[index])return;levelIndex=index;level=levels[index];reset();}
+export function selectLevel(index){if(!levels[index])return;saveChapter();levelIndex=index;level=levels[index];reset();}
 let run=0;
+const SAVE='soften-up-chapters-v62';
+function readSaves(){try{return JSON.parse(localStorage.getItem(SAVE)||'{}')||{};}catch{return {};}}
+function saveChapter(){if(!state.started||!state.done?.length)return;try{const all=readSaves();const {guideTarget,followCamera,arrival,...extras}=state.extras||{};all[chapterIds[levelIndex]]={done:state.done.slice(),extras,player:{x:state.player.x,y:state.player.y}};localStorage.setItem(SAVE,JSON.stringify(all));}catch{}}
+export function clearChapter(){try{const all=readSaves();delete all[chapterIds[levelIndex]];localStorage.setItem(SAVE,JSON.stringify(all));}catch{}}
 
 export function hud(text) {
-  if (text) $('hint').textContent = text;
-  $('marks').textContent=state.done.filter(Boolean).length+' / '+state.done.length;
-  $('marks').setAttribute('aria-label',state.done.filter(Boolean).length+' of '+state.done.length+' discoveries complete');
+  if (text) $('hint-copy').textContent = text;
+  const n=state.done.filter(Boolean).length,total=state.done.length;
+  $('chapter-count').textContent=n+' / '+total+' discoveries';
+  $('chapter-progress').max=total||1;$('chapter-progress').value=n;
+  const active=state.extras?.quest||state.extras?.earlyQuest;
+  const p=active?state.people.find(p=>state.extras.quest?p.id===active.id:p.questIndex===active.i):null;
+  $('task-meter').hidden=!p;
+  if(p){$('task-count').textContent=p.name+' · '+active.step+' / '+p.steps.length+' steps';$('task-progress').max=p.steps.length;$('task-progress').value=active.step;}
+  saveChapter();
 }
 
 export function stopGuide(remember=true){
@@ -68,7 +78,7 @@ export function stopGuide(remember=true){
  if(remember)try{localStorage.setItem('soften-up-guide-v1','1');}catch{}
 }
 export function startGuide(force=false){
- if(levelIndex!==0)return;
+ if(levelIndex!==0||state.done[0])return;
  let seen=false;try{seen=localStorage.getItem('soften-up-guide-v1')==='1';}catch{}
  if(seen&&!force)return;
  state.guide=1;state.guidePan=false;focus(125,395);guideUpdate();
@@ -103,9 +113,15 @@ export function reset() {
   state.zoom = 1;
   state.cam = { x: 500, y: 340 };
   bound();
-  state.extras = { mediation: false };
+  state.extras = { mediation: false,followCamera:false };
+  const saved=readSaves()[chapterIds[levelIndex]];
+  if(saved&&Array.isArray(saved.done)&&saved.done.length===state.done.length&&!saved.done.every(Boolean)){
+   state.done=saved.done.map(Boolean);Object.assign(state.extras,saved.extras||{});
+   if(Number.isFinite(saved.player?.x)&&Number.isFinite(saved.player?.y)){state.player.x=state.player.tx=saved.player.x;state.player.y=state.player.ty=saved.player.y;state.cam={x:state.player.x,y:state.player.y};bound();}
+   for(const p of state.people){const t=level.postSolveTarget?.(p,state.done,state.extras);if(t){p.x=t.x;p.y=t.y;}}
+  }
   $('end').hidden = true;
-  hud(level.INTRO_HINT);
+  hud(state.extras.quest||state.extras.earlyQuest?level.hintText(state):level.INTRO_HINT);
 }
 
 export function solve(i, x, y, text) {
@@ -139,7 +155,7 @@ function movePlayerByKeys() {
   const dx = (k.ArrowRight || k.d ? 1 : 0) - (k.ArrowLeft || k.a ? 1 : 0);
   const dy = (k.ArrowDown || k.s ? 1 : 0) - (k.ArrowUp || k.w ? 1 : 0);
   if (dx || dy) {
-    state.extras.arrival=null;
+    state.extras.followCamera=true;state.extras.arrival=null;
     state.player.tx = Math.max(20, Math.min(980, state.player.x + dx * 35));
     state.player.ty = Math.max(40, Math.min(650, state.player.y + dy * 35));
   }
@@ -150,6 +166,7 @@ export function update(dt) {
   state.clock += dt;
   movePlayerByKeys();
   go(state.player, state.player.tx, state.player.ty, dt, 190);
+  if(state.extras.followCamera){const k=1-Math.exp(-dt*6);state.cam.x+=(state.player.x-state.cam.x)*k;state.cam.y+=(state.player.y-state.cam.y)*k;bound();}
   updatePeople(state, dt, level);
   state.fx = state.fx.filter((f) => (f.life -= dt * 0.75) > 0);
   level.checkPuzzles(state, solve);
