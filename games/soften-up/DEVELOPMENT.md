@@ -62,3 +62,7 @@ Polish the three existing environments before adding more. First prototype a rev
 - Conversation questions replace the generic acceptance button for extended quests. Optional destination highlighting, camera follow during movement, closer conversation framing, chapter/task progress and local chapter saves.
 - Beach scene reacts with litter removal, lunch at the station, queue repositioning and sandcastle bridge; other scenes have incremental visual feedback. Human proportions and dog silhouette revised.
 - Syntax and DOM ID checks passed, 22 board definitions validated, all six newer chapter chains passed simulated world interactions. Actual browser dragging, camera feel, saved-state behavior, visual anatomy and mobile layouts require device review. Boards remain close-up panels, not freeform world physics; multiple solution paths and complete obstacle navigation are not implemented.
+
+## V6.3 — enter and deliver
+- 17 enterable location definitions across nine chapters, separate illustrated shelf/tray views, four-item inventory, arrival-triggered entry and handoff, visible carried tray and delivered objects. 19 collection/handoff rules linked to existing quests. Free exploration supported outside active conflicting quest steps.
+- Syntax, room/item mapping and beach inventory handoff simulation passed. Interiors are shared close-up shelf layouts, not independently walkable room maps. Real-device entry hit areas, task transitions and art quality not verified.
