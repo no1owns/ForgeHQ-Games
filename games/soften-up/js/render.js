@@ -32,15 +32,15 @@ export function oval(x, y, rx, ry, fill = paper, stroke = ink, width = 1.6) {
   }
 }
 
-export function poly(points, fill = paper) {
+export function poly(points, fill = paper, stroke = ink, width = 1.8) {
   g.beginPath();
   points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.closePath();
   g.fillStyle = fill;
   g.fill();
-  g.strokeStyle = ink;
-  g.lineWidth = 1.8;
-  g.stroke();
+  if(stroke){g.strokeStyle = stroke;
+  g.lineWidth = width;
+  g.stroke();}
 }
 
 export function tree(x, y, s) {
@@ -194,11 +194,11 @@ const visitors=[cast.Kim,cast.Ren,cast.Ari,cast.Mabel,cast.Sam,cast.Lee,cast.Jo,
 export function person(p,state){
  const player=p===state.player, c=player?{...cast.Lee,top:sage}:cast[p.name]||visitors[(p.id||0)%visitors.length];
  const phase=p.phase||0,walk=p.walk||0,a=Math.sin(state.clock*10+phase)*walk*3,b=Math.sin(state.clock*9+phase)*walk*.9;
- const w=c.width,headY=-28,chin=-21,shoulder=-16,hem=2,feet=17;
+ const w=c.width,headY=-24,chin=-17,shoulder=-13,hem=2,feet=17;
  g.save();g.translate(p.x,p.y);
  oval(0,1,12,4,'#302f2912',null);
  if(player||state.invited.includes(p.id))oval(0,2,17,8,null,sage,1.8);
- g.scale(1,c.height);g.translate(0,-feet+b);
+ g.scale(c.height,c.height);g.translate(0,-feet+b);
  // Legs first, then a clean garment silhouette. No heavy neck/jaw contour.
  for(const side of [-1,1]){
   const x=side*3.6,foot=x+side*a;
@@ -207,11 +207,11 @@ export function person(p,state){
  }
  const bottom=c.skirt?w+2:w-1;
  poly([[-2.5,chin-1],[-w,shoulder],[-bottom,hem],[bottom,hem],[w,shoulder],[2.5,chin-1]],c.top,ink,1);
- if(c.apron)poly([[-4,-13],[4,-13],[5,hem],[-5,hem]],'#efe4cc',ink,.7);
+ if(c.apron)poly([[-4,-10],[4,-10],[5,hem],[-5,hem]],'#efe4cc',ink,.7);
  for(const side of [-1,1]){
   const waving=side===1&&p.role==='helper'&&!state.done[1];
   const elbow=side*(w+2),hand=side*(w+2)+side*a*.45;
-  const ey=waving?-20:-8,hy=waving?-26:-2;
+  const ey=waving?-17:-7,hy=waving?-22:0;
   line([[side*(w-.6),shoulder],[elbow,ey]],ink,3);
   line([[side*(w-.6),shoulder],[elbow,ey]],c.top,1.8);
   line([[elbow,ey],[hand,hy]],c.skin,2.6);
