@@ -61,9 +61,9 @@ function handlePointerUp(e){
   if(!hasItems(state,rule.give)){hud('You need '+rule.give.join(' and ')+' before making this delivery.');return;}
   const target={x:targetStep.x,y:targetStep.y};
   state.extras.followCamera=true;state.player.tx=Math.min(975,target.x+24);state.player.ty=Math.min(645,target.y+24);
-  state.pendingArrival=()=>{if(!hasItems(state,rule.give))return;giveItems(state,rule.give);level.questInteract(target,state,solve,hud);(state.extras.handoffs??=[]).push({x:target.x,y:target.y,items:rule.give});renderBag(state,hud);hud(rule.recipient+' received '+rule.give.join(' and ')+'.');effect('solve',state.sound);};return;
+  state.pendingArrival=()=>{if(!hasItems(state,rule.give))return;if(!level.questInteract(target,state,solve,hud))return;giveItems(state,rule.give);(state.extras.handoffs??=[]).push({x:target.x,y:target.y,items:rule.give});renderBag(state,hud);hud(rule.recipient+' received '+rule.give.join(' and ')+'.');effect('solve',state.sound);};return;
  }
- if(room&&(!nearStep||rule?.collect||!state.extras.quest&&!state.extras.earlyQuest)&&!(level.NAME==='The Gathering'&&!state.done[2]&&!rule)){
+ if(room&&(!nearStep||rule?.collect&&rule.room===room.name||!state.extras.quest&&!state.extras.earlyQuest)&&!(level.NAME==='The Gathering'&&!state.done[2]&&!rule)){
   state.extras.followCamera=true;state.player.tx=Math.min(975,room.x+24);state.player.ty=Math.min(645,room.y+35);
   state.pendingArrival=()=>{frameConversation(room.x,room.y);openRoom(room,level,state,hud,()=>{level.questInteract({x:room.x,y:room.y},state,solve,hud);});};return;
  }
