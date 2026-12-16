@@ -99,24 +99,15 @@ export function crate(x, y, solved) {
 // A small swimming duck — purely decorative, autonomous (the level drives
 // its position each frame; this just draws it at whatever point it's
 // reached). `heading` in radians points the bill the way it's travelling.
-export function duck(x, y, heading, bob) {
-  g.save();
-  g.translate(x, y);
-  g.scale(Math.cos(heading) < 0 ? -1 : 1, 1);
-  g.translate(0,bob);
-  g.beginPath();
-  g.moveTo(-17,-5); g.quadraticCurveTo(-12,1,-8,-1);
-  g.bezierCurveTo(-5,-4,3,-5,7,-7);
-  g.quadraticCurveTo(7,-17,14,-17);
-  g.quadraticCurveTo(21,-16,19,-10);
-  g.quadraticCurveTo(13,-8,12,-3);
-  g.bezierCurveTo(12,6,-8,9,-14,3); g.closePath();
-  g.fillStyle=paper; g.fill(); g.strokeStyle=ink; g.lineWidth=1.3; g.stroke();
-  poly([[19,-12],[26,-10],[19,-8]],'#c6ad79');
-  oval(15,-13,1,1,ink,null);
-  g.beginPath(); g.moveTo(-10,0); g.quadraticCurveTo(-1,-5,6,0); g.quadraticCurveTo(-1,6,-10,0); g.stroke();
-  line([[-6,1],[-1,3],[3,1]],ink,.8);
-  g.restore();
+export function duck(x,y,heading,bob){
+ g.save();g.translate(x,y+bob);g.scale(Math.cos(heading)<0?-1:1,1);
+ // A floating duck: tapered tail, broad breast, connected neck and folded wing.
+ g.beginPath();g.moveTo(-22,-5);g.quadraticCurveTo(-15,-1,-12,-5);g.bezierCurveTo(-6,-9,3,-8,8,-5);g.quadraticCurveTo(11,-9,10,-15);g.bezierCurveTo(8,-23,17,-27,23,-21);g.quadraticCurveTo(29,-16,23,-11);g.quadraticCurveTo(20,-7,22,-2);g.bezierCurveTo(18,8,-7,12,-18,2);g.closePath();g.fillStyle=paper;g.fill();g.strokeStyle=ink;g.lineWidth=1.25;g.stroke();
+ poly([[24,-18],[32,-16],[31,-13],[23,-13]],'#c6ad79',ink,.8);
+ oval(20,-19,1.15,1.15,ink,null);
+ g.beginPath();g.moveTo(9,-3);g.bezierCurveTo(0,-7,-11,-3,-16,1);g.quadraticCurveTo(-3,7,7,2);g.strokeStyle=ink;g.lineWidth=1;g.stroke();
+ for(let i=0;i<4;i++)line([[-11+i*3,1],[-6+i*3,3]],'#857b66',.65);
+ line([[26,-15],[30,-15]],ink,.55);g.restore();
 }
 
 // A gentle expanding ripple behind a swimming duck.
