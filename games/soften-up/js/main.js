@@ -3,7 +3,7 @@
 import {bindViewport,zoomBy,overview,focus} from './camera.js';
 import { $ } from './dom.js';
 import { state } from './state.js';
-import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels } from './engine.js';
+import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
 import { beep, setSound, setScene } from './audio.js';
 
@@ -29,17 +29,17 @@ $('end-passport').onclick=()=>{passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
 $('choice-close').onclick=()=>$('choice').hidden=true;
 $('play').onclick = start;
-$('again').onclick = start;
-$('reset').onclick = ()=>{$('menu').close();start();};
+$('again').onclick = ()=>{clearChapter();start();};
+$('reset').onclick = ()=>{$('menu').close();clearChapter();start();};
 $('menu-open').onclick=()=>{document.querySelectorAll('[data-level]').forEach(card=>card.setAttribute('aria-current',Number(card.dataset.level)===levelIndex?'true':'false'));$('menu').showModal();};
 $('menu-close').onclick=()=>$('menu').close();
-$('overview').onclick=overview;
+$('overview').onclick=()=>{state.extras.followCamera=false;overview();};
 
 $('zin').onclick=()=>zoomBy(1.25);
 $('zout').onclick=()=>zoomBy(.8);
 
 $('help').onclick = () => {
-  if(level.hintTarget && (levelIndex!==0 || state.done.slice(0,3).every(Boolean) || state.extras.earlyQuest)){const p=level.hintTarget(state);if(p)focus(p.x,p.y);hud(level.hintText(state));return;}
+  if(level.hintTarget && (levelIndex!==0 || state.done.slice(0,3).every(Boolean) || state.extras.earlyQuest)){const p=level.hintTarget(state);if(p){state.extras.followCamera=false;state.extras.guideTarget=true;focus(p.x,p.y);}hud(level.hintText(state));return;}
   if(levelIndex!==0){const i=state.done.findIndex(v=>!v);if(i>=0){const p=state.people.find(p=>p.id===i);if(p)focus(p.x,p.y);}hud(level.hintText(state));return;}
   const puzzle = state.done.findIndex(v => !v);
   if (puzzle !== hintPuzzle) { hintStep = 0; hintPuzzle = puzzle; }

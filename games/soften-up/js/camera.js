@@ -31,5 +31,5 @@ export function zoomAt(z,x,y){
 export function zoomBy(f){const r=canvas.getBoundingClientRect();zoomAt(state.zoom*f,r.left+r.width/2,r.top+r.height/2);}
 export function overview(){state.zoom=Math.min(view.width/W,view.height/H)/view.base;state.cam={x:W/2,y:H/2};bound();}
 export function focus(x,y){state.zoom=Math.max(state.zoom,1);state.cam={x,y};bound();}
-export function frameConversation(x,y){state.zoom=Math.max(state.zoom,1);state.cam={x,y:y+view.height*.19/scale()};bound();}
+export function frameConversation(x,y){state.extras.followCamera=false;state.zoom=Math.max(state.zoom,1.35);state.cam={x,y:y+view.height*.19/scale()};bound();}
 export function bindViewport(){new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();}

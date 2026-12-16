@@ -211,39 +211,42 @@ export function person(p, state) {
   const persona={Pip:1,Sam:2,Jo:3,Mabel:4,Lee:0};
   const variant=p===state.player?0:(persona[p.name]??(p.id||0)%5);
   const skin=['#f0ddc3','#d9bb98','#b89071','#e9cfad','#c8a184'][variant];
-  oval(0,-22+b,8,9,skin);
+  oval(0,-22+b,6.1,7.3,skin);
   g.beginPath();
-  g.moveTo(-8,-23+b);
-  g.quadraticCurveTo(-9,-34+b,0,-32+b);
-  g.quadraticCurveTo(9,-32+b,8,-24+b);
+  g.moveTo(-6.2,-23+b);
+  g.quadraticCurveTo(-7,-31+b,0,-30+b);
+  g.quadraticCurveTo(7,-30+b,6.2,-24+b);
   if(variant===1)g.lineTo(4,-28+b);
   else if(variant===2)g.lineTo(-4,-26+b);
-  else g.quadraticCurveTo(0,-27+b,-8,-23+b);
+  else g.quadraticCurveTo(0,-26+b,-6.2,-23+b);
   g.fillStyle=p.name==='Mabel'?'#a5a092':variant===3?'#9d8064':'#4e493d';g.fill();g.strokeStyle=ink;g.lineWidth=.8;g.stroke();
   oval(-3,-22+b,.8,.9,ink,null);oval(3,-22+b,.8,.9,ink,null);
   const happy=(p.role==='scenario'&&state.done[p.id])||(p.role==='lonely'&&state.done[0]);
   line(happy?[[-3,-17+b],[0,-15+b],[3,-17+b]]:[[-2,-17+b],[2,-17+b]],ink,.8);
   if(variant===4){oval(-3,-22+b,3,2.3,null,ink,.7);oval(3,-22+b,3,2.3,null,ink,.7);}
 
-  g.beginPath();
-  g.moveTo(-3, -13 + b);
-  g.bezierCurveTo(-15, -9, -14, 9, -5, 9);
-  g.quadraticCurveTo(0, 11, 5, 9);
-  g.bezierCurveTo(15, 9, 14, -9, 3, -13 + b);
-  g.fillStyle = p === state.player ? sage : ['#f8f5e9','#dce1cf','#e8d9c0','#e0c9bb','#e7e2d0'][variant];
-  g.fill();
-  g.strokeStyle = ink;
-  g.lineWidth = 2;
-  g.stroke();
-  if(variant===1||variant===3){line([[-8,-4],[8,-4]],'#827b6966',.9);line([[-8,1],[8,1]],'#827b6966',.9);}
-  else if(variant===2){line([[0,-10],[0,8]],'#827b69',.8);oval(2,-2,1,1,ink,null);}
-  const a = Math.sin(state.clock * 11 + (p.phase || state.clock * 11)) * p.walk * 6;
-  line([[-7, 8], [-8 + a, 17], [-12 + a, 18]], ink, 2);
-  line([[7, 8], [8 - a, 17], [12 - a, 18]], ink, 2);
-  line([[-10, -4], [-15, -1 + a * 0.4]], ink, 2);
-  if (!(p.role === 'helper' && !state.done[1])) {
-    line([[10, -4], [15, -1 - a * 0.4]], ink, 2);
+  // A neck, sloping shoulders, distinct waist and hip, long articulated limbs.
+  // Body shapes vary naturally by individual instead of one circular silhouette.
+  const w=[8,6.8,8.8,7.4,9][variant],a=Math.sin(state.clock*10+phase)*p.walk*4;
+  const cloth=p===state.player?sage:['#f8f5e9','#dce1cf','#e8d9c0','#e0c9bb','#e7e2d0'][variant];
+  poly([[-2.5,-16+b],[2.5,-16+b],[3,-11+b],[-3,-11+b]],skin,ink,.9);
+  for(const side of [-1,1]){
+   const foot=side*4+side*a;
+   poly([[side*1,1],[side*5,1],[side*5+side*a*.4,9],[foot,18],[foot+side*3,18],[side*3,8]],'#b6af9c',ink,.9);
+   oval(foot+side*1.4,18,3.3,1.7,'#514d3e',ink,.7);
   }
+  g.beginPath();g.moveTo(-3,-12+b);g.quadraticCurveTo(-w,-11+b,-w,-7+b);g.lineTo(-w+1.5,-1+b);
+  g.quadraticCurveTo(-w+1,2+b,-6,5+b);g.lineTo(6,5+b);g.quadraticCurveTo(w-1,2+b,w-1.5,-1+b);g.lineTo(w,-7+b);g.quadraticCurveTo(w,-11+b,3,-12+b);g.closePath();g.fillStyle=cloth;g.fill();g.strokeStyle=ink;g.lineWidth=1.1;g.stroke();
+  for(const side of [-1,1]){
+   const elbow=side*(w+2.2),hand=side*(w+1.4)+side*a*.55;
+   if(side===1&&p.role==='helper'&&!state.done[1])continue;
+   line([[side*(w-1),-9+b],[elbow,-2+b],[hand,4+b]],ink,2.7);
+   line([[side*(w-1),-9+b],[elbow,-2+b]],cloth,2);
+   oval(hand,4+b,1.8,2.3,skin,ink,.7);
+  }
+  if(variant===1||variant===3)line([[-w+2,-4],[w-2,-4]],'#827b6966',.8);
+  else if(variant===2){line([[0,-10],[0,4]],'#827b69',.8);oval(2,-2,1,1,ink,null);}
+  if(p.name==='Jo'){poly([[-5,-5],[5,-5],[6,5],[-6,5]],'#c3b18e',ink,.7);}
   if (p === state.player) {
     g.fillStyle = ink;
     g.font = '10px system-ui';
