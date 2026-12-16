@@ -1,6 +1,7 @@
 // Entry point: wires DOM controls to the engine/input modules and starts
 // the game loop. Loaded as a module from index.html.
 import {bindViewport,zoomBy,overview,focus} from './camera.js';
+import {chapterArt} from './chapter-art.js';
 import { $ } from './dom.js';
 import { state } from './state.js';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js';
@@ -22,7 +23,7 @@ function start() {
   startGuide();
 }
 
-for(let i=3;i<levels.length;i++){const l=levels[i],b=document.createElement('button');b.className='chapter-card';b.dataset.level=String(i);const art=document.createElement('span');art.className='chapter-number';art.textContent=String(i+1).padStart(2,'0');const label=document.createElement('span');const title=document.createElement('strong');title.textContent=l.NAME;const desc=document.createElement('small');desc.textContent=l.SKILLS.length+' discoveries';label.append(title,desc);b.append(art,label);$('chapter-cards').append(b);}
+for(let i=3;i<levels.length;i++){const l=levels[i],b=document.createElement('button');b.className='chapter-card';b.dataset.level=String(i);const art=document.createElement('span');art.className='chapter-art';art.innerHTML=chapterArt(i);const label=document.createElement('span');const title=document.createElement('strong');title.textContent=l.NAME;const desc=document.createElement('small');desc.textContent=l.SKILLS.length+' discoveries';const number=document.createElement('small');number.textContent=String(i+1).padStart(2,'0');label.append(number,title,desc);const arrow=document.createElement('span');arrow.className='card-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(art,label,arrow);$('chapter-cards').append(b);}
 document.querySelectorAll('[data-level]').forEach(card=>card.onclick=()=>{$('menu').close();selectLevel(Number(card.dataset.level));start();});
 $('next').onclick=()=>{selectLevel(levelIndex+1);start();};
 $('passport').onclick=()=>{$('menu').close();passport();$('passport-dialog').showModal();};
