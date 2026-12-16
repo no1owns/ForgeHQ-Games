@@ -190,3 +190,8 @@ progress::-webkit-progress-bar{background:#ded7c4}progress::-webkit-progress-val
 #inventory{position:absolute;z-index:3;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 57px);right:10px;display:flex;gap:4px;padding:5px;border:1px solid #a18d71;border-radius:8px;background:#f4ead7f5;max-width:calc(100% - 20px)}
 .bag-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:46px;max-width:80px;min-height:50px;font:10px/1.2 system-ui;padding:3px}.bag-item svg{width:26px;height:24px}
 @media(min-width:760px){#interior{padding-top:24px}.room-window{max-height:140px}.room-window svg{max-height:140px}}
+
+/* The cover is now painted by the shared game renderer, not separate artwork. */
+#title{background:transparent;pointer-events:none}
+#title .title-lockup{pointer-events:auto;background:radial-gradient(ellipse,#f8f5e9 55%,#f8f5e900 78%);padding:25px 16px 30px}
+body:has(#title:not([hidden])) #hud,body:has(#title:not([hidden])) #hint,body:has(#title:not([hidden])) #tools,body:has(#title:not([hidden])) #inventory{visibility:hidden}
