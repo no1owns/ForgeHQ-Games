@@ -7,6 +7,7 @@ import { canvas } from './canvas.js';
 import { W, H } from './constants.js';
 import { state } from './state.js';
 import { hud, solve, level, guideUpdate } from './engine.js';
+import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js';
 import {boardFor,openBoard} from './activity-boards.js';
 import { beep, effect } from './audio.js';
 
@@ -20,7 +21,7 @@ function nearestPerson(p) {
 
 const pointers=new Map();
 let moved=false,lastTap=0,lastPos=null;
-function blocked(){return !state.started||!document.getElementById('choice').hidden||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
+function blocked(){return !state.started||!document.getElementById('interior').hidden||!document.getElementById('choice').hidden||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
 function handlePointerDown(e){
  if(blocked()||e.button>0)return;
  canvas.setPointerCapture(e.pointerId);
@@ -51,6 +52,23 @@ function handlePointerUp(e){
  pointers.delete(e.pointerId);canvas.style.cursor='grab';
  if(moved||pointers.size||blocked())return;
  const p=worldPoint(e);
+ state.pendingArrival=null;
+ const rule=activeDelivery(level,state);
+ const room=roomAt(level,p);
+ const targetStep=level.hintTarget?.(state);
+ const nearStep=targetStep&&Math.hypot(p.x-targetStep.x,p.y-targetStep.y+12)<65;
+ if(rule?.give&&nearStep){
+  if(!hasItems(state,rule.give)){hud('You need '+rule.give.join(' and ')+' before making this delivery.');return;}
+  const target={x:targetStep.x,y:targetStep.y};
+  state.extras.followCamera=true;state.player.tx=Math.min(975,target.x+24);state.player.ty=Math.min(645,target.y+24);
+  state.pendingArrival=()=>{if(!hasItems(state,rule.give))return;if(!level.questInteract(target,state,solve,hud))return;giveItems(state,rule.give);(state.extras.handoffs??=[]).push({x:target.x,y:target.y,items:rule.give});renderBag(state,hud);hud(rule.recipient+' received '+rule.give.join(' and ')+'.');effect('solve',state.sound);};return;
+ }
+ if(room&&(!nearStep||rule?.collect&&rule.room===room.name||!state.extras.quest&&!state.extras.earlyQuest)&&!(level.NAME==='The Gathering'&&!state.done[2]&&!rule)){
+  state.extras.followCamera=true;state.player.tx=Math.min(975,room.x+24);state.player.ty=Math.min(645,room.y+35);
+  state.pendingArrival=()=>{frameConversation(room.x,room.y);openRoom(room,level,state,hud,()=>{level.questInteract({x:room.x,y:room.y},state,solve,hud);});};return;
+ }
+ if(rule?.collect&&nearStep){hud('Enter '+rule.room+' and collect the items from its shelves.');return;}
+ state.pendingArrival=null;
  const now=performance.now();
  if(!state.extras.quest&&!state.extras.earlyQuest&&now-lastTap<320&&lastPos&&Math.hypot(e.clientX-lastPos.x,e.clientY-lastPos.y)<25&&!nearestPerson(p)){
    zoomAt(state.zoom*1.35,e.clientX,e.clientY);lastTap=0;return;
