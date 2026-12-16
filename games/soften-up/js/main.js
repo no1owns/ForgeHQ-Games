@@ -5,7 +5,8 @@ import {chapterArt} from './chapter-art.js?v=6.6';
 import { $ } from './dom.js?v=6.6';
 import { state } from './state.js?v=6.6';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js?v=6.6';
-import { bindPointerInput, bindKeyboardInput } from './input.js?v=6.6';
+import {avatarOptions,avatarPreview} from './render.js?v=6.6';
+import { bindPointerInput, bindKeyboardInput, deliverCurrent } from './input.js?v=6.6';
 import { beep, setSound, setScene, stopConversation } from './audio.js?v=6.6';
 
 try{state.sound=localStorage.getItem('soften-up-sound')!=='off';}catch{state.sound=true;}
