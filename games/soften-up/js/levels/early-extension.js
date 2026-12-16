@@ -1,7 +1,7 @@
 // Extra tasks layered onto the original scenes without replacing their mechanics.
-import {line,poly,oval,crate} from '../render.js?v=6.5.1';
-import {ctx as g} from '../canvas.js?v=6.5.1';
-import {paper,ink,sage} from '../constants.js?v=6.5.1';
+import {line,poly,oval,crate} from '../render.js?v=6.6';
+import {ctx as g} from '../canvas.js?v=6.6';
+import {paper,ink,sage} from '../constants.js?v=6.6';
 const q=(name,x,y,skill,cue,steps,reply,requires)=>({name,x,y,skill,cue,steps,reply,requires});
 const additions=[
  {props:[['Picnic blanket',485,600],['Noticeboard',195,470],['Tea stand',905,300]],tasks:[
