@@ -195,3 +195,5 @@ progress::-webkit-progress-bar{background:#ded7c4}progress::-webkit-progress-val
 #title{background:transparent;pointer-events:none}
 #title .title-lockup{pointer-events:auto;background:radial-gradient(ellipse,#f8f5e9 55%,#f8f5e900 78%);padding:25px 16px 30px}
 body:has(#title:not([hidden])) #hud,body:has(#title:not([hidden])) #hint,body:has(#title:not([hidden])) #tools,body:has(#title:not([hidden])) #inventory{visibility:hidden}
+
+.chapter-card .chapter-art{flex:0 0 64px;display:grid;place-items:center}.chapter-card .card-arrow{flex:0 0 auto}.chapter-card .chapter-art svg{display:block;width:64px;height:56px}
