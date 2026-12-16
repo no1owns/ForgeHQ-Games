@@ -16,7 +16,21 @@ const scenarios = [
 function label(t,x,y,size=13){g.font=size+'px Georgia';g.fillStyle=ink;g.textAlign='center';g.fillText(t,x,y);}
 function bed(x,y){oval(x+10,y+12,92,23,'#302f2912',null);poly([[x-85,y],[x+50,y-42],[x+85,y-12],[x-50,y+30]],'#d9dac5');poly([[x-85,y],[x-50,y+30],[x-50,y+42],[x-85,y+12]],'#c8c0a9');poly([[x-50,y+30],[x+85,y-12],[x+85,y],[x-50,y+42]],'#e7ddc6');for(let i=0;i<5;i++){let a=x-50+i*26,b=y-i*7;line([[a-7,b-10],[a,b],[a+7,b-12]],'#617257',2);oval(a-5,b-8,5,3,sage,ink,.7);oval(a+5,b-10,5,3,sage,ink,.7);}}
 function table(x,y){oval(x+8,y+16,42,12,'#302f2915',null);line([[x-23,y],[x-23,y+30]],ink,2);line([[x+23,y],[x+23,y+30]],ink,2);oval(x,y,39,20,'#e7dcc5',ink);oval(x-8,y-4,7,5,paper,ink,1);oval(x+12,y+4,6,4,paper,ink,1);}
-function dog(x,y){oval(x,y+9,26,7,'#302f2912',null);g.save();g.translate(x,y);g.beginPath();g.moveTo(-20,-5);g.quadraticCurveTo(-28,-15,-33,-11);g.quadraticCurveTo(-26,-3,-20,1);g.bezierCurveTo(-16,9,7,8,14,0);g.lineTo(18,-9);g.quadraticCurveTo(25,-17,32,-9);g.lineTo(38,-5);g.lineTo(33,0);g.lineTo(23,0);g.lineTo(18,13);g.lineTo(13,13);g.lineTo(12,4);g.lineTo(-12,4);g.lineTo(-15,13);g.lineTo(-20,13);g.closePath();g.fillStyle='#e9dfc7';g.fill();g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();oval(28,-8,1,1,ink,null);oval(20,-9,4,7,'#bba78b',ink,1);g.restore();}
+function dog(x,y){
+ oval(x,y+9,29,7,'#302f2912',null);g.save();g.translate(x,y);
+ // Near and far legs, shoulder and hip, tapered muzzle, folded ear.
+ line([[-13,-2],[-12,7],[-16,13],[-10,13]],'#8d806a',1.5);
+ line([[13,-3],[17,8],[15,13],[21,13]],'#8d806a',1.5);
+ g.beginPath();g.moveTo(-22,-7);g.quadraticCurveTo(-31,-17,-37,-11);g.quadraticCurveTo(-31,-8,-24,-1);
+ g.bezierCurveTo(-22,5,-14,8,-8,4);g.lineTo(-8,13);g.lineTo(-3,13);g.lineTo(-1,3);
+ g.quadraticCurveTo(7,4,13,0);g.lineTo(13,12);g.lineTo(18,12);g.lineTo(22,-1);
+ g.quadraticCurveTo(25,-4,29,-5);g.lineTo(39,-6);g.lineTo(39,-11);g.lineTo(31,-13);
+ g.quadraticCurveTo(26,-21,19,-18);g.quadraticCurveTo(14,-17,10,-8);
+ g.bezierCurveTo(0,-12,-13,-11,-22,-7);g.closePath();g.fillStyle='#e9dfc7';g.fill();g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();
+ g.beginPath();g.moveTo(19,-16);g.quadraticCurveTo(10,-15,16,-3);g.quadraticCurveTo(25,-4,23,-14);g.fillStyle='#bba78b';g.fill();g.stroke();
+ oval(29,-13,1.3,1.3,ink,null);oval(38,-10,1.8,1.4,ink,null);
+ line([[32,-6],[36,-7]],ink,.6);line([[-17,-5],[-13,-7],[-10,-5]],'#9b8a72',.8);g.restore();
+}
 export function makeLevel(index){
  const d=scenarios[index];
  return {NAME:d.name,INTRO_HINT:d.intro,SKILLS:d.skills,SPOTS:[],spawn:index===0?[455,375]:[465,350],depthProps:[{x:12,y:195,s:1.1},{x:988,y:165,s:1.2},{x:8,y:680,s:1.55},{x:990,y:680,s:1.55}],
