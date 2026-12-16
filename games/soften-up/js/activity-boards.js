@@ -1,0 +1,43 @@
+// Hands-on activity boards: authored scenario-specific sorting, matching,
+ // and sequencing puzzles. Touch select/place and mouse drag/drop share validation.
+export const boards={
+ 'The Gathering:100':{title:'Set the picnic',mode:'match',items:[['Cup','Drinks'],['Plate','Food'],['Spoon','Drinks'],['Napkin','Food']],zones:['Food','Drinks']},
+ 'The Gathering:101':{title:'Welcome everyone',mode:'sequence',items:['Find a free seat','Meet the visitor','Introduce a neighbor']},
+ 'The Busy Café:100':{title:'Prepare a water tray',mode:'match',items:[['Clean glass','Tray'],['Water jug','Tray'],['Used cup','Wash up'],['Dirty spoon','Wash up']],zones:['Tray','Wash up']},
+ 'The Busy Café:101':{title:'Match the order tickets',mode:'match',items:[['Tea · Sam','Sam'],['Cocoa · Pip','Pip'],['Coffee · Lee','Lee']],zones:['Lee','Sam','Pip']},
+ 'The Community Garden:100':{title:'Prepare the garden bed',mode:'sequence',items:['Loosen the soil','Plant the seeds','Water gently']},
+ 'The Community Garden:101':{title:'Share the watering jobs',mode:'match',items:[['Dry seedlings','Water gently'],['Damp seedlings','Leave for now'],['Dry tomatoes','Water gently']],zones:['Water gently','Leave for now']},
+ 'The Community Garden:102':{title:'Share the harvest',mode:'match',items:[['Two ripe tomatoes','Share basket'],['Green tomato','Keep growing'],['Ripe tomato','Share basket'],['Small green tomato','Keep growing']],zones:['Share basket','Keep growing']},
+ 'The Lost Parcel:2':{title:'Match the clues',mode:'match',items:[['Leaf symbol','Garden'],['Blue ribbon','Courier'],['Seed order','Garden']],zones:['Courier','Garden','Café']},
+ 'The Lost Parcel:3':{title:'Deliver the parcel',mode:'sequence',items:['Confirm the recipient','Check the label','Hand over the parcel']},
+ 'The Rainy Afternoon:1':{title:'Pack the tea table',mode:'match',items:[['Cups','Shelter'],['Teapot','Shelter'],['Wet cloth','Drying rack'],['Soggy napkins','Drying rack']],zones:['Shelter','Drying rack']},
+ 'The Rainy Afternoon:4':{title:'Prepare a rainy-day gathering',mode:'match',items:[['Tea','Refreshments'],['Cocoa','Refreshments'],['Cards','Games'],['Dominoes','Games']],zones:['Games','Refreshments']},
+ 'Beach Day:0':{title:'Pack Kai’s lunch',mode:'match',items:[['Sandwich','Lunch bag'],['Water bottle','Lunch bag'],['Ice cream wrapper','Bin'],['Empty cup','Bin']],zones:['Lunch bag','Bin']},
+ 'Beach Day:1':{title:'Organize the snack stand',mode:'match',items:[['Waiting to order','Order queue'],['Ready ticket','Pickup'],['New customer','Order queue'],['Paid, order ready','Pickup']],zones:['Pickup','Order queue']},
+ 'Beach Day:3':{title:'Make room on the sand',mode:'match',items:[['Family with a stroller','Wide space'],['Two friends with towels','Small space'],['Clear walkway','Keep open']],zones:['Small space','Keep open','Wide space']},
+ 'Beach Day:4':{title:'Build a sandcastle bridge',mode:'sequence',items:['Make two firm supports','Connect the supports','Smooth the bridge']},
+ 'Beach Day:5':{title:'Clean the beach',mode:'match',items:[['Plastic bottle','Recycling'],['Aluminum can','Recycling'],['Used tissue','Trash'],['Shell','Leave in nature'],['Food wrapper','Trash']],zones:['Trash','Leave in nature','Recycling']},
+ 'The Neighborhood Market:1':{title:'Share market space',mode:'match',items:[['Large produce baskets','Wide table'],['Small jewelry display','Small table'],['Visitor walkway','Keep open']],zones:['Small table','Wide table','Keep open']},
+ 'The Neighborhood Market:3':{title:'Share seedlings fairly',mode:'match',items:[['Seedling for first visitor','Visitor A'],['Seedling for second visitor','Visitor B'],['Extra seedling','Reserve']],zones:['Reserve','Visitor B','Visitor A']},
+ 'The Community Workshop:2':{title:'Match volunteers to jobs',mode:'match',items:[['Enjoys painting','Paint'],['Reads plans carefully','Check plan'],['Experienced assembler','Assembly']],zones:['Assembly','Paint','Check plan']},
+ 'The Community Workshop:5':{title:'Check the bench',mode:'sequence',items:['Check the assembly','Ask Sam for final approval','Arrange delivery']},
+ 'The Neighborhood Fair:4':{title:'Coordinate volunteers',mode:'match',items:[['Friendly greeter','Welcome'],['Musician','Stage'],['Experienced server','Tea stall'],['Patient listener','Quiet corner']],zones:['Stage','Quiet corner','Welcome','Tea stall']},
+ 'The Neighborhood Fair:6':{title:'Share the stage',mode:'match',items:[['Children’s choir · early','First slot'],['Band · later','Second slot'],['Sound check','Before both']],zones:['Second slot','Before both','First slot']}
+};
+export function boardFor(level,p){return boards[level.NAME+':'+p.id];}
+export function openBoard(board,wrap,feedback,done){
+ const placed=new Set();let selected=-1;const order=board.items.map((_,i)=>i).sort((a,b)=>((a*7+3)%11)-((b*7+3)%11));if(order.length>1&&order.every((v,i)=>v===i))order.reverse();
+ const instructions=document.createElement('p');instructions.className='order-instruction';instructions.textContent=board.mode==='sequence'?'Choose the actions in the order you would do them.':'Select or drag each item to where it belongs.';
+ const source=document.createElement('div');source.className='order-source activity-source';const zones=document.createElement('div');zones.className='order-zones activity-zones';wrap.replaceChildren(instructions,source,zones);
+ const say=s=>feedback.textContent=s;
+ function choose(i,z){if(placed.has(i)||!Number.isInteger(i)||i<0||i>=board.items.length)return;
+  if(board.mode==='sequence'?i!==placed.size:board.items[i][1]!==z){say(board.mode==='sequence'?'Think about what needs to happen first.':'That item belongs somewhere else. Try again.');return;}
+  placed.add(i);selected=-1;say('Good. '+placed.size+' of '+board.items.length+' done.');render();if(placed.size===board.items.length)done();
+ }
+ function render(){source.replaceChildren();zones.replaceChildren();
+  for(const i of order){if(placed.has(i))continue;const b=document.createElement('button');b.type='button';b.className='order-token';b.textContent=board.mode==='sequence'?board.items[i]:board.items[i][0];b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(board.mode==='sequence')choose(i);else{selected=i;render();source.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});}};if(board.mode!=='sequence'){b.draggable=true;b.ondragstart=e=>{selected=i;e.dataTransfer.setData('text/plain',String(i));};}source.append(b);}
+  if(board.mode==='sequence'){const p=document.createElement('p');p.textContent=Array.from(placed).map(i=>board.items[i]).join(' → ')||'Your plan will appear here.';zones.append(p);return;}
+  for(const z of board.zones){const b=document.createElement('button');b.type='button';b.className='order-zone';const n=[...placed].filter(i=>board.items[i][1]===z).length;b.textContent=z+' ('+n+')';b.onclick=()=>{if(selected<0)say('Choose an item first.');else choose(selected,z);};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(raw!=='')choose(Number(raw),z);};zones.append(b);}
+ }
+ render();
+}
