@@ -1,8 +1,8 @@
-import {chapters} from './chapter-data.js';
-import {line,poly,oval,stall,bench,crate,tree} from '../render.js';
-import {building,umbrella,planter,flowerPatch,fence,paving,bicycle,wheelbarrow,wateringCan} from '../scenery.js';
-import {ctx as g} from '../canvas.js';
-import {paper,ink,sage} from '../constants.js';
+import {chapters} from './chapter-data.js?v=6.5.1';
+import {line,poly,oval,stall,bench,crate,tree} from '../render.js?v=6.5.1';
+import {building,umbrella,planter,flowerPatch,fence,paving,bicycle,wheelbarrow,wateringCan} from '../scenery.js?v=6.5.1';
+import {ctx as g} from '../canvas.js?v=6.5.1';
+import {paper,ink,sage} from '../constants.js?v=6.5.1';
 const slots=[[105,270],[300,270],[500,270],[700,270],[895,270],[105,490],[300,490],[500,490],[700,490],[895,490],[105,610],[300,610],[500,610],[700,610],[895,610],[205,380],[400,380],[600,380],[800,380]];
 const label=(t,x,y,size=13)=>{g.font=size+'px Georgia';g.fillStyle=ink;g.textAlign='center';g.fillText(t,x,y);};
 const names={parcel:['Noticeboard','Seed shelf','Parcel desk','Note table'],rain:['Shelter','Tea table','Umbrella rack','Path sign','Game shelf','Noticeboard'],beach:['Snack stand','Lifeguard station','Queue sign','Towel patch','Sandcastles','Family A','Family B','Umbrella area','Bins','Safety board'],market:['Supply table','Tea stall','Produce stall','Craft stall','Noticeboard','Open pitch'],workshop:['Plan table','Wood rack','Paint table','Tool bench','Supply shelf','Delivery area'],fair:['Delivery area','Quiet corner','Tea stall','Queue sign','Welcome desk','Flower stall','Noticeboard','Music stage','Supply table','Bins']};
