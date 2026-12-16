@@ -2,11 +2,11 @@
 // shapes here (tree/bench/crate/stall) are reusable building blocks; WHERE
 // they're placed, and the rest of a specific scene's layout, is level
 // knowledge (see levels/gathering.js's scenery function).
-import {drawCarried} from './interiors.js';
-import { ctx as g } from './canvas.js';
-import { W, H, ink, paper, sage, clay } from './constants.js';
-import {view,scale} from './camera.js';
-import { idleMotionScale } from './motion.js';
+import {drawCarried} from './interiors.js?v=6.5.1';
+import { ctx as g } from './canvas.js?v=6.5.1';
+import { W, H, ink, paper, sage, clay } from './constants.js?v=6.5.1';
+import {view,scale} from './camera.js?v=6.5.1';
+import { idleMotionScale } from './motion.js?v=6.5.1';
 
 export function line(points, color = ink, width = 1.7) {
   g.beginPath();

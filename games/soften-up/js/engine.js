@@ -2,18 +2,18 @@
 // wires DOM events to the functions exported here; nothing in here touches
 // the DOM except the HUD text/marks and the end screen, which are the
 // game's actual status display, not input.
-import {stamps,readStamps,writeStamps,stampArt,skillStamps} from './achievements.js';
-import {bound,focus} from './camera.js';
-import { state } from './state.js';
-import { $ } from './dom.js';
-import { effect } from './audio.js';
-import {closeRoom,renderBag} from './interiors.js';
-import { draw } from './render.js';
-import { go, updatePeople } from './characters.js';
-import * as gathering from './levels/gathering.js';
-import {cafe,garden} from './levels/scenarios.js';
-import {newLevels} from './levels/chapters.js';
-import {extendLevel} from './levels/early-extension.js';
+import {stamps,readStamps,writeStamps,stampArt,skillStamps} from './achievements.js?v=6.5.1';
+import {bound,focus} from './camera.js?v=6.5.1';
+import { state } from './state.js?v=6.5.1';
+import { $ } from './dom.js?v=6.5.1';
+import { effect } from './audio.js?v=6.5.1';
+import {closeRoom,renderBag} from './interiors.js?v=6.5.1';
+import { draw } from './render.js?v=6.5.1';
+import { go, updatePeople } from './characters.js?v=6.5.1';
+import * as gathering from './levels/gathering.js?v=6.5.1';
+import {cafe,garden} from './levels/scenarios.js?v=6.5.1';
+import {newLevels} from './levels/chapters.js?v=6.5.1';
+import {extendLevel} from './levels/early-extension.js?v=6.5.1';
 export const levels=[...[{...gathering,SKILLS:['Empathy & inclusion','Collaboration','Problem solving']},cafe,garden].map(extendLevel),...newLevels];
 const chapterIds=['park','cafe','garden',...newLevels.map(l=>l.id)];
 export let level=levels[0];

@@ -1,12 +1,12 @@
 // Entry point: wires DOM controls to the engine/input modules and starts
 // the game loop. Loaded as a module from index.html.
-import {bindViewport,zoomBy,overview,focus} from './camera.js';
-import {chapterArt} from './chapter-art.js';
-import { $ } from './dom.js';
-import { state } from './state.js';
-import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js';
-import { bindPointerInput, bindKeyboardInput } from './input.js';
-import { beep, setSound, setScene, stopConversation } from './audio.js';
+import {bindViewport,zoomBy,overview,focus} from './camera.js?v=6.5.1';
+import {chapterArt} from './chapter-art.js?v=6.5.1';
+import { $ } from './dom.js?v=6.5.1';
+import { state } from './state.js?v=6.5.1';
+import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js?v=6.5.1';
+import { bindPointerInput, bindKeyboardInput } from './input.js?v=6.5.1';
+import { beep, setSound, setScene, stopConversation } from './audio.js?v=6.5.1';
 
 try{state.sound=localStorage.getItem('soften-up-sound')!=='off';}catch{state.sound=true;}
 $('sound').textContent=state.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(state.sound));
