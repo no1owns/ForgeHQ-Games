@@ -5,7 +5,7 @@ import { $ } from './dom.js';
 import { state } from './state.js';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
-import { beep, setSound, setScene } from './audio.js';
+import { beep, setSound, setScene, stopConversation } from './audio.js';
 
 let hintStep = 0;
 let hintPuzzle = -1;
@@ -27,7 +27,7 @@ $('guide-skip').onclick=()=>stopGuide();
 $('tutorial').onclick=()=>{$('menu').close();selectLevel(0);start();startGuide(true);};
 $('end-passport').onclick=()=>{passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
-$('choice-close').onclick=()=>$('choice').hidden=true;
+$('choice-close').onclick=()=>{$('choice').hidden=true;stopConversation();};
 $('play').onclick = start;
 $('again').onclick = ()=>{clearChapter();start();};
 $('reset').onclick = ()=>{$('menu').close();clearChapter();start();};
