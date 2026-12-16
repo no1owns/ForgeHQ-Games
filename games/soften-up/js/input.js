@@ -2,14 +2,14 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
-import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.5.1';
-import { canvas } from './canvas.js?v=6.5.1';
-import { W, H } from './constants.js?v=6.5.1';
-import { state } from './state.js?v=6.5.1';
-import { hud, solve, level, guideUpdate } from './engine.js?v=6.5.1';
-import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.5.1';
-import {boardFor,openBoard} from './activity-boards.js?v=6.5.1';
-import { beep, effect, conversation, stopConversation } from './audio.js?v=6.5.1';
+import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.6';
+import { canvas } from './canvas.js?v=6.6';
+import { W, H } from './constants.js?v=6.6';
+import { state } from './state.js?v=6.6';
+import { hud, solve, level, guideUpdate } from './engine.js?v=6.6';
+import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.6';
+import {boardFor,openBoard} from './activity-boards.js?v=6.6';
+import { beep, effect, conversation, stopConversation } from './audio.js?v=6.6';
 
 function worldPoint(e){return point(e.clientX,e.clientY);}
 
@@ -21,7 +21,7 @@ function nearestPerson(p) {
 
 const pointers=new Map();
 let moved=false,lastTap=0,lastPos=null;
-function blocked(){return !state.started||!document.getElementById('interior').hidden||!document.getElementById('choice').hidden||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
+function blocked(){return !state.started||!document.getElementById('interior').hidden||!document.getElementById('choice').hidden||document.getElementById('avatar-dialog').open||document.getElementById('menu').open||document.getElementById('passport-dialog').open||!document.getElementById('end').hidden;}
 function handlePointerDown(e){
  if(blocked()||e.button>0)return;
  canvas.setPointerCapture(e.pointerId);
@@ -57,12 +57,7 @@ function handlePointerUp(e){
  const room=roomAt(level,p);
  const targetStep=level.hintTarget?.(state);
  const nearStep=targetStep&&Math.hypot(p.x-targetStep.x,p.y-targetStep.y+12)<65;
- if(rule?.give&&nearStep){
-  if(!hasItems(state,rule.give)){hud('You need '+rule.give.join(' and ')+' before making this delivery.');return;}
-  const target={x:targetStep.x,y:targetStep.y};
-  state.extras.followCamera=true;state.player.tx=Math.min(975,target.x+24);state.player.ty=Math.min(645,target.y+24);
-  state.pendingArrival=()=>{if(!hasItems(state,rule.give))return;if(!level.questInteract(target,state,solve,hud))return;giveItems(state,rule.give);(state.extras.handoffs??=[]).push({x:target.x,y:target.y,items:rule.give});renderBag(state,hud);hud(rule.recipient+' received '+rule.give.join(' and ')+'.');effect('solve',state.sound);};return;
- }
+ if(rule?.give&&nearStep){deliverCurrent();return;}
  if(room&&(!nearStep||rule?.collect&&rule.room===room.name||!state.extras.quest&&!state.extras.earlyQuest)&&!(level.NAME==='The Gathering'&&!state.done[2]&&!rule)){
   state.extras.followCamera=true;state.player.tx=Math.min(975,room.x+24);state.player.ty=Math.min(645,room.y+35);
   state.pendingArrival=()=>{frameConversation(room.x,room.y);openRoom(room,level,state,hud,()=>{level.questInteract({x:room.x,y:room.y},state,solve,hud);});};return;
@@ -105,6 +100,14 @@ function handlePointerUp(e){
   state.player.ty = Math.max(40, Math.min(650, p.y));
 }
 
+export function deliverCurrent(){
+ const rule=activeDelivery(level,state),target=level.hintTarget?.(state);
+ if(!rule?.give||!target)return;
+ if(!hasItems(state,rule.give)){hud('Collect '+rule.give.join(' and ')+' first.');return;}
+ state.extras.followCamera=true;state.player.tx=Math.min(975,target.x+24);state.player.ty=Math.min(645,target.y+24);
+ hud('Taking '+rule.give.join(' and ')+' to '+rule.recipient+'…');
+ state.pendingArrival=()=>{if(!hasItems(state,rule.give))return;if(!level.questInteract({x:target.x,y:target.y},state,solve,hud))return;giveItems(state,rule.give);(state.extras.handoffs??=[]).push({x:target.x,y:target.y,items:rule.give});renderBag(state,hud);hud(rule.recipient+' received '+rule.give.join(' and ')+'.');effect('solve',state.sound);};
+}
 function openConversation(p){
  document.getElementById('choice').classList.remove('physical-activity');
  frameConversation(p.x,p.y);

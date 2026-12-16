@@ -2,18 +2,18 @@
 // wires DOM events to the functions exported here; nothing in here touches
 // the DOM except the HUD text/marks and the end screen, which are the
 // game's actual status display, not input.
-import {stamps,readStamps,writeStamps,stampArt,skillStamps} from './achievements.js?v=6.5.1';
-import {bound,focus} from './camera.js?v=6.5.1';
-import { state } from './state.js?v=6.5.1';
-import { $ } from './dom.js?v=6.5.1';
-import { effect } from './audio.js?v=6.5.1';
-import {closeRoom,renderBag} from './interiors.js?v=6.5.1';
-import { draw } from './render.js?v=6.5.1';
-import { go, updatePeople } from './characters.js?v=6.5.1';
-import * as gathering from './levels/gathering.js?v=6.5.1';
-import {cafe,garden} from './levels/scenarios.js?v=6.5.1';
-import {newLevels} from './levels/chapters.js?v=6.5.1';
-import {extendLevel} from './levels/early-extension.js?v=6.5.1';
+import {stamps,readStamps,writeStamps,stampArt,skillStamps} from './achievements.js?v=6.6';
+import {bound,focus} from './camera.js?v=6.6';
+import { state } from './state.js?v=6.6';
+import { $ } from './dom.js?v=6.6';
+import { effect } from './audio.js?v=6.6';
+import {closeRoom,renderBag,activeDelivery,hasItems} from './interiors.js?v=6.6';
+import { draw } from './render.js?v=6.6';
+import { go, updatePeople } from './characters.js?v=6.6';
+import * as gathering from './levels/gathering.js?v=6.6';
+import {cafe,garden} from './levels/scenarios.js?v=6.6';
+import {newLevels} from './levels/chapters.js?v=6.6';
+import {extendLevel} from './levels/early-extension.js?v=6.6';
 export const levels=[...[{...gathering,SKILLS:['Empathy & inclusion','Collaboration','Problem solving']},cafe,garden].map(extendLevel),...newLevels];
 const chapterIds=['park','cafe','garden',...newLevels.map(l=>l.id)];
 export let level=levels[0];
@@ -71,6 +71,9 @@ export function hud(text) {
   const p=active?state.people.find(p=>state.extras.quest?p.id===active.id:p.questIndex===active.i):null;
   $('task-meter').hidden=!p;
   if(p){$('task-count').textContent=p.name+' · '+active.step+' / '+p.steps.length+' steps';$('task-progress').max=p.steps.length;$('task-progress').value=active.step;}
+  const rule=activeDelivery(level,state),deliver=$('deliver-now');
+  deliver.hidden=!(rule?.give&&hasItems(state,rule.give));
+  if(!deliver.hidden)deliver.textContent='Deliver '+rule.give.join(' and ');
   saveChapter();
 }
 
@@ -164,7 +167,7 @@ function movePlayerByKeys() {
 }
 
 export function update(dt) {
-  if (!state.started || !$('interior').hidden || $('menu').open || $('passport-dialog').open || !$('choice').hidden || !$('end').hidden) return;
+  if (!state.started || !$('interior').hidden || $('avatar-dialog').open || $('menu').open || $('passport-dialog').open || !$('choice').hidden || !$('end').hidden) return;
   state.clock += dt;
   movePlayerByKeys();
   go(state.player, state.player.tx, state.player.ty, dt, 190);
