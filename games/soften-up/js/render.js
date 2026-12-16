@@ -220,7 +220,9 @@ export function person(p,state){
  // Hair behind the face, then a small unoutlined neck and light face contour.
  if(['long','bob'].includes(c.style))oval(0,headY+3,7.7,c.style==='long'?12:8.8,c.hair,ink,.7);
  oval(0,chin+2,2.5,3,c.skin,null);
- oval(0,headY,6.2,7.2,c.skin,ink,.65);
+ oval(0,headY,6.2,7.2,c.skin,null);
+ // An open cheek contour avoids a dark beard-like outline below the smile.
+ g.beginPath();g.moveTo(-5.9,headY-1);g.quadraticCurveTo(-6.1,headY+3,-3.6,headY+5.6);g.moveTo(5.9,headY-1);g.quadraticCurveTo(6.1,headY+3,3.6,headY+5.6);g.strokeStyle='#96785f';g.lineWidth=.6;g.stroke();
  g.beginPath();g.moveTo(-6.1,headY-1);
  g.quadraticCurveTo(-7.2,headY-9,0,headY-8);
  g.quadraticCurveTo(7.4,headY-9,6.2,headY-1);
