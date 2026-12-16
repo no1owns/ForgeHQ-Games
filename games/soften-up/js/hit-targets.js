@@ -4,7 +4,7 @@ export function padding(scale=1){return Math.min(46,Math.max(8,16/Math.max(.1,sc
 export function boundsFor(t,kind='prop'){
  const {x,y,name=''}=t;
  if(kind==='person'||Number.isInteger(t.id))return {left:x-17,right:x+17,top:y-60,bottom:y+13};
- if(name==='Tool shed')return {left:x-5,right:x+185,top:y-104,bottom:y+12};
+ if(name==='Tool shed')return {left:x-5,right:x+185,top:y-104,bottom:y+42};
  if(name==='Corner café'||/stand|stall|station|shelter/i.test(name)&&name!=='Water station'&&name!=='Watering station')return {left:x-65,right:x+65,top:y-95,bottom:y+22};
  if(/table|counter|bed|blanket|tray|bench|rack|shelf|sandcastle|umbrella|pitch|area|stage/i.test(name))return {left:x-65,right:x+65,top:y-58,bottom:y+38};
  return {left:x-42,right:x+42,top:y-58,bottom:y+26};
