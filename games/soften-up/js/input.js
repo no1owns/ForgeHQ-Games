@@ -51,7 +51,7 @@ function handlePointerUp(e){
  if(moved||pointers.size||blocked())return;
  const p=worldPoint(e);
  const now=performance.now();
- if(now-lastTap<320&&lastPos&&Math.hypot(e.clientX-lastPos.x,e.clientY-lastPos.y)<25&&!nearestPerson(p)){
+ if(!state.extras.quest&&!state.extras.earlyQuest&&now-lastTap<320&&lastPos&&Math.hypot(e.clientX-lastPos.x,e.clientY-lastPos.y)<25&&!nearestPerson(p)){
    zoomAt(state.zoom*1.35,e.clientX,e.clientY);lastTap=0;return;
  }
  lastTap=now;lastPos={x:e.clientX,y:e.clientY};
@@ -60,7 +60,7 @@ function handlePointerUp(e){
   if(level.NAME==='The Gathering'&&destination&&Math.hypot(p.x-destination[0],p.y-destination[1]-15)<55){
     state.extras.arrival=destination;state.player.tx=destination[0]+30;state.player.ty=destination[1]+28;return;
   }
-  if(level.questInteract?.(p,state,solve,hud))return;
+  if(level.questInteract?.(p,state,solve,hud)){effect('open',state.sound);return;}
   const target = nearestPerson(p);
   if (target) {
     const conversation=level.interaction?.(target,state);
