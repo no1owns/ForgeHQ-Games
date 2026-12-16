@@ -9,7 +9,7 @@ import { state } from './state.js';
 import { hud, solve, level, guideUpdate } from './engine.js';
 import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js';
 import {boardFor,openBoard} from './activity-boards.js';
-import { beep, effect } from './audio.js';
+import { beep, effect, conversation, stopConversation } from './audio.js';
 
 function worldPoint(e){return point(e.clientX,e.clientY);}
 
@@ -92,6 +92,7 @@ function handlePointerUp(e){
       beep(state.sound);
     }
     hud(action.text);
+    conversation(target.name,action.text,state.sound);
     if(state.guide&&target.id===0){if(action.type==='invite')focus(235,310);guideUpdate();}
     return;
   }
@@ -107,7 +108,7 @@ function handlePointerUp(e){
 function openConversation(p){
  document.getElementById('choice').classList.remove('physical-activity');
  frameConversation(p.x,p.y);
- effect('open',state.sound);
+ conversation(p.name,p.cue,state.sound);
  const $=id=>document.getElementById(id);
  $('choice-name').textContent=p.name;
  $('choice-cue').textContent=p.cue;
@@ -115,7 +116,7 @@ function openConversation(p){
  $('choice-options').replaceChildren();
  if(p.task==='quest'){
   const board=boardFor(level,p);
-  const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('choice-options').append(b);return b;};
+  const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();if(!$('choice').hidden&&!$('choice').classList.contains('physical-activity'))conversation(p.name,$('choice-feedback').textContent,state.sound);else stopConversation();};$('choice-options').append(b);return b;};
   const startTask=()=>{if(level.begin(p,state,hud)){$('choice').hidden=true;$('choice').classList.remove('physical-activity');}};
   add('What needs to happen first?',()=>{$('choice-feedback').textContent=p.steps[0][1]+'. Then we can work out the rest.';});
   add('Who or what else is involved?',()=>{$('choice-feedback').textContent='Let’s check '+[...new Set(p.steps.map(s=>s[0]))].join(', ')+'.';});
@@ -133,6 +134,7 @@ function openConversation(p){
   b.onclick=()=>{
    if(i!==p.correct){effect('retry',state.sound);$('choice-feedback').textContent='Think about how the other person feels. Try another choice.';b.disabled=true;return;}
    $('choice-feedback').textContent=p.feedback;
+   conversation(p.name,p.feedback,state.sound);
    [...$('choice-options').children].forEach(el=>el.disabled=true);
    solve(p.id,p.x,p.y,p.feedback);
   };

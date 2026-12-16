@@ -5,8 +5,10 @@ import { $ } from './dom.js';
 import { state } from './state.js';
 import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js';
 import { bindPointerInput, bindKeyboardInput } from './input.js';
-import { beep, setSound, setScene } from './audio.js';
+import { beep, setSound, setScene, stopConversation } from './audio.js';
 
+try{state.sound=localStorage.getItem('soften-up-sound')!=='off';}catch{state.sound=true;}
+$('sound').textContent=state.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(state.sound));
 let hintStep = 0;
 let hintPuzzle = -1;
 function start() {
@@ -15,6 +17,7 @@ function start() {
   reset();
   state.started = true;
   setScene(levelIndex);
+  setSound(state.sound);
   $('title').hidden = true;
   startGuide();
 }
@@ -27,7 +30,7 @@ $('guide-skip').onclick=()=>stopGuide();
 $('tutorial').onclick=()=>{$('menu').close();selectLevel(0);start();startGuide(true);};
 $('end-passport').onclick=()=>{passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
-$('choice-close').onclick=()=>$('choice').hidden=true;
+$('choice-close').onclick=()=>{$('choice').hidden=true;stopConversation();};
 $('play').onclick = start;
 $('again').onclick = ()=>{clearChapter();start();};
 $('reset').onclick = ()=>{$('menu').close();clearChapter();start();};
@@ -58,6 +61,7 @@ $('sound').onclick = () => {
   $('sound').textContent = state.sound ? 'Sound on' : 'Sound off';
   $('sound').setAttribute('aria-pressed', state.sound);
   setSound(state.sound);
+  try{localStorage.setItem('soften-up-sound',state.sound?'on':'off');}catch{}
   beep(state.sound);
 };
 
