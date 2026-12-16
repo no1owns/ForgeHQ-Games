@@ -7,6 +7,7 @@ import {bound,focus} from './camera.js';
 import { state } from './state.js';
 import { $ } from './dom.js';
 import { effect } from './audio.js';
+import {closeRoom,renderBag} from './interiors.js';
 import { draw } from './render.js';
 import { go, updatePeople } from './characters.js';
 import * as gathering from './levels/gathering.js';
@@ -93,7 +94,7 @@ export function guideUpdate(){
  $('guide').hidden=false;
 }
 export function reset() {
-  run++;
+  run++;state.pendingArrival=null;closeRoom();
   stopGuide(false);
   $('stamp-toast').hidden=true;clearTimeout(toastTimer);
   $('choice').hidden=true;
@@ -120,6 +121,7 @@ export function reset() {
    if(Number.isFinite(saved.player?.x)&&Number.isFinite(saved.player?.y)){state.player.x=state.player.tx=saved.player.x;state.player.y=state.player.ty=saved.player.y;state.cam={x:state.player.x,y:state.player.y};bound();}
    for(const p of state.people){const t=level.postSolveTarget?.(p,state.done,state.extras);if(t){p.x=t.x;p.y=t.y;}}
   }
+  renderBag(state,hud);
   $('end').hidden = !state.done.every(Boolean);
   hud(state.extras.quest||state.extras.earlyQuest?level.hintText(state):level.INTRO_HINT);
 }
@@ -162,11 +164,12 @@ function movePlayerByKeys() {
 }
 
 export function update(dt) {
-  if (!state.started || $('menu').open || $('passport-dialog').open || !$('choice').hidden || !$('end').hidden) return;
+  if (!state.started || !$('interior').hidden || $('menu').open || $('passport-dialog').open || !$('choice').hidden || !$('end').hidden) return;
   state.clock += dt;
   movePlayerByKeys();
   go(state.player, state.player.tx, state.player.ty, dt, 190);
   if(state.extras.followCamera){const k=1-Math.exp(-dt*6);state.cam.x+=(state.player.x-state.cam.x)*k;state.cam.y+=(state.player.y-state.cam.y)*k;bound();}
+  if(state.pendingArrival&&Math.hypot(state.player.x-state.player.tx,state.player.y-state.player.ty)<4){const next=state.pendingArrival;state.pendingArrival=null;next();}
   updatePeople(state, dt, level);
   state.fx = state.fx.filter((f) => (f.life -= dt * 0.75) > 0);
   level.checkPuzzles(state, solve);
