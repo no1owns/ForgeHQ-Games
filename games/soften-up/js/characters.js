@@ -54,6 +54,8 @@ export function updatePeople(state, dt, level) {
       const atDestination=a&&Math.hypot(state.player.tx-state.player.x,state.player.ty-state.player.y)<10;
       const t=atDestination?{x:a[0]-24+followIndex*50,y:a[1]+24}:followTarget(state.player, followIndex);
       go(p, t.x, t.y, dt, FOLLOW_SPEED);
+    } else if (level.postSolveTarget(p,state.done,state.extras)) {
+      const t=level.postSolveTarget(p,state.done,state.extras);go(p,t.x,t.y,dt,t.speed);
     } else if (p.role === 'wander') {
       const t = wanderTarget(p, state.clock);
       go(p, t.x, t.y, dt, WANDER_SPEED);
