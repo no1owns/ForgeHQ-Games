@@ -1,7 +1,7 @@
-import {line,poly,oval,tree,bench,stall,crate,duck} from '../render.js?v=6.7';
-import {foliage,fence,planter,flowerPatch,bicycle,umbrella,building,wheelbarrow,wateringCan,paving,steam} from '../scenery.js?v=6.7';
-import {ctx as g} from '../canvas.js?v=6.7';
-import {paper,ink,sage} from '../constants.js?v=6.7';
+import {line,poly,oval,tree,bench,stall,crate,duck} from '../render.js?v=6.8';
+import {foliage,fence,planter,flowerPatch,bicycle,umbrella,building,wheelbarrow,wateringCan,paving,steam} from '../scenery.js?v=6.8';
+import {ctx as g} from '../canvas.js?v=6.8';
+import {paper,ink,sage} from '../constants.js?v=6.8';
 
 const scenarios = [
  {name:'The Busy Café',intro:'The picnic crowd has come for tea. Jo could use a hand before the kettle gives up!',skills:['Active listening','Clear communication','Adaptability'],people:[

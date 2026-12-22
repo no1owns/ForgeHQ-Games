@@ -2,11 +2,11 @@
 // shapes here (tree/bench/crate/stall) are reusable building blocks; WHERE
 // they're placed, and the rest of a specific scene's layout, is level
 // knowledge (see levels/gathering.js's scenery function).
-import {drawCarried} from './interiors.js?v=6.7';
-import { ctx as g } from './canvas.js?v=6.7';
-import { W, H, ink, paper, sage, clay } from './constants.js?v=6.7';
-import {view,scale} from './camera.js?v=6.7';
-import { idleMotionScale } from './motion.js?v=6.7';
+import {drawCarried} from './interiors.js?v=6.8';
+import { ctx as g } from './canvas.js?v=6.8';
+import { W, H, ink, paper, sage, clay } from './constants.js?v=6.8';
+import {view,scale} from './camera.js?v=6.8';
+import { idleMotionScale } from './motion.js?v=6.8';
 
 export function line(points, color = ink, width = 1.7) {
   g.beginPath();
@@ -177,18 +177,22 @@ export function stall(x, y, second, solved) {
   g.restore();
 }
 
-// Character identity is independent of clothing or hairstyle. Named neighbors
-// retain their appearance across chapters; anonymous visitors use a varied cast.
+// Character identity comes from silhouette (hairstyle, accessories, build),
+// not from a palette of skin/hair/clothing colors — the approved direction
+// is original organic black ink on warm paper with only sage and clay as
+// accents, never a multi-tone "character creator" cast. Every figure's
+// skin and hair render in the same two ink-illustration tones; `top` is
+// limited to paper/sage/clay so an outfit reads as an accent, not a hue.
 const cast={
- Pip:{gender:'girl',skin:'#bd9474',hair:'#463d34',style:'puffs',top:'#d8b99b',height:.78,width:6.5},
- Sam:{gender:'man',skin:'#a97c60',hair:'#423b33',style:'crop',top:'#c5cbb1',height:1.08,width:8},
- Jo:{gender:'woman',skin:'#e8c7a7',hair:'#866344',style:'bun',top:'#d0b294',height:1,width:7.4,apron:true},
- Mabel:{gender:'woman',skin:'#d5ad90',hair:'#aaa59b',style:'bob',top:'#c8c9b0',height:.94,width:8.2,glasses:true,skirt:true},
- Lee:{gender:'nonbinary',skin:'#e7c9a6',hair:'#514b40',style:'side',top:'#b8c5c1',height:1.04,width:7},
- Ren:{gender:'man',skin:'#cba384',hair:'#674e3a',style:'curl',top:'#c6aa91',height:1,width:7.6},
- Ari:{gender:'nonbinary',skin:'#967056',hair:'#42392e',style:'long',top:'#b8c1a1',height:1.06,width:7.5},
- Kim:{gender:'woman',skin:'#ead0b4',hair:'#51483d',style:'side',top:'#d4bfc0',height:1,width:7},
- Kai:{gender:'man',skin:'#bb9271',hair:'#574632',style:'cap',top:'#c7a284',height:1.1,width:8}
+ Pip:{gender:'girl',skin:paper,hair:ink,style:'puffs',top:paper,height:.78,width:6.5},
+ Sam:{gender:'man',skin:paper,hair:ink,style:'crop',top:sage,height:1.08,width:8},
+ Jo:{gender:'woman',skin:paper,hair:ink,style:'bun',top:paper,height:1,width:7.4,apron:true},
+ Mabel:{gender:'woman',skin:paper,hair:ink,style:'bob',top:clay,height:.94,width:8.2,glasses:true,skirt:true},
+ Lee:{gender:'nonbinary',skin:paper,hair:ink,style:'side',top:sage,height:1.04,width:7},
+ Ren:{gender:'man',skin:paper,hair:ink,style:'curl',top:paper,height:1,width:7.6},
+ Ari:{gender:'nonbinary',skin:paper,hair:ink,style:'long',top:clay,height:1.06,width:7.5},
+ Kim:{gender:'woman',skin:paper,hair:ink,style:'side',top:paper,height:1,width:7},
+ Kai:{gender:'man',skin:paper,hair:ink,style:'cap',top:sage,height:1.1,width:8}
 };
 export const avatarOptions=Object.keys(cast);
 const visitors=[cast.Kim,cast.Ren,cast.Ari,cast.Mabel,cast.Sam,cast.Lee,cast.Jo,cast.Pip,cast.Kai];
@@ -232,7 +236,7 @@ export function person(p,state){
  if(c.style==='bun')oval(3,headY-9,3.5,3.3,c.hair,ink,.65);
  if(c.style==='puffs'){oval(-6,headY-6,3.6,3.5,c.hair,ink,.6);oval(6,headY-6,3.6,3.5,c.hair,ink,.6);}
  if(c.style==='curl')for(const x of [-4,0,4])oval(x,headY-7,2.6,2.7,c.hair,null);
- if(c.style==='cap'){oval(0,headY-6,7.5,3.8,'#b8c6ac',ink,.7);line([[-7,headY-5],[8,headY-5]],ink,1.3);}
+ if(c.style==='cap'){oval(0,headY-6,7.5,3.8,sage,ink,.7);line([[-7,headY-5],[8,headY-5]],ink,1.3);}
  oval(-2.3,headY-.5,.65,.8,ink,null);oval(2.3,headY-.5,.65,.8,ink,null);
  // The mouth sits well above the chin, never touching the face outline.
  g.beginPath();g.moveTo(-1.6,headY+2.7);g.quadraticCurveTo(0,headY+4,1.6,headY+2.7);g.strokeStyle='#7b5141';g.lineWidth=.65;g.stroke();
@@ -243,8 +247,14 @@ export function person(p,state){
 
 export function avatarPreview(canvas,key){
  const c=cast[key]||cast.Lee,ctx=canvas.getContext('2d');
- ctx.clearRect(0,0,80,92);ctx.save();ctx.translate(40,65);ctx.scale(1.5,1.5);
- ctx.strokeStyle='#514d3e';ctx.lineWidth=.9;ctx.lineJoin='round';ctx.lineCap='round';
+ // Origin sits near the BOTTOM of the canvas (92, not the vertical middle)
+ // because every character's feet anchor at local y=0 regardless of height,
+ // while heads extend upward by `c.height` — the tallest cast member (Kai,
+ // height 1.1) needs headroom above the midpoint or his head draws above
+ // y=0 and is clipped off the canvas entirely. Canvas is 80x100 (not 80x92)
+ // for the same reason: a few extra px of headroom for every build.
+ ctx.clearRect(0,0,80,100);ctx.save();ctx.translate(40,92);ctx.scale(1.5,1.5);
+ ctx.strokeStyle=ink;ctx.lineWidth=.9;ctx.lineJoin='round';ctx.lineCap='round';
  const shape=(pts,color)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.stroke();};
  const ellipse=(x,y,rx,ry,color)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();};
  ctx.scale(c.height,c.height);shape([[-5,-15],[-5,0],[-1,0],[0,-13],[2,0],[6,0],[5,-15]],'#8e897a');
@@ -253,8 +263,8 @@ export function avatarPreview(canvas,key){
  ellipse(0,-42,6.5,7.4,c.skin);ellipse(0,-47,6.8,4,c.hair);
  if(c.style==='puffs'){ellipse(-7,-47,3.5,3.5,c.hair);ellipse(7,-47,3.5,3.5,c.hair);}
  if(c.style==='bun')ellipse(3,-51,3.5,3.5,c.hair);
- if(c.style==='cap')ellipse(0,-48,8,3,'#b8c6ac');
- ellipse(-2.4,-42,.65,.8,'#514d3e');ellipse(2.4,-42,.65,.8,'#514d3e');
+ if(c.style==='cap')ellipse(0,-48,8,3,sage);
+ ellipse(-2.4,-42,.65,.8,ink);ellipse(2.4,-42,.65,.8,ink);
  ctx.beginPath();ctx.moveTo(-1.7,-39);ctx.quadraticCurveTo(0,-37.8,1.7,-39);ctx.stroke();ctx.restore();
 }
 // `level.scenery`(state)` draws everything in world space behind the

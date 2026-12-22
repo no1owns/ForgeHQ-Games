@@ -1,4 +1,4 @@
-import {nearest} from './hit-targets.js?v=6.7';
+import {nearest} from './hit-targets.js?v=6.8';
 // Enterable illustrated close-up rooms, shared inventory and physical handoffs.
 const rooms={
  'The Gathering':[{name:'Tea stand',x:905,y:300,items:['Cup','Tea','Napkin']}],
