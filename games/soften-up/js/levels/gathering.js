@@ -3,11 +3,11 @@
 // lives here; render.js and characters.js only know generic primitives and
 // movement patterns. A second level would be a sibling file with the same
 // shape, swapped in by engine.js.
-import { line, poly, tree, bench, crate, stall, oval, duck, ripple, noticeboard, signpost, blanket } from '../render.js?v=6.7';
-import { W, H, ink, paper, sage, clay } from '../constants.js?v=6.7';
-import { ctx as g } from '../canvas.js?v=6.7';
-import {foliage,fence,planter,flowerPatch,bicycle,umbrella,shadow} from '../scenery.js?v=6.7';
-import { idleMotionScale } from '../motion.js?v=6.7';
+import { line, poly, tree, bench, crate, stall, oval, duck, ripple, noticeboard, signpost, blanket } from '../render.js?v=6.8';
+import { W, H, ink, paper, sage, clay } from '../constants.js?v=6.8';
+import { ctx as g } from '../canvas.js?v=6.8';
+import {foliage,fence,planter,flowerPatch,bicycle,umbrella,shadow} from '../scenery.js?v=6.8';
+import { idleMotionScale } from '../motion.js?v=6.8';
 
 // The duck's position is purely a function of time — no stored state
 // needed. An ellipse inscribed in the pond (center 155,165; pond radii
