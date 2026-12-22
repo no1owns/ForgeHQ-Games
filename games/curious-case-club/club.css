@@ -144,3 +144,8 @@ nav button{font-size:clamp(12px,3.55vw,15px);padding:5px 3px}
 .titlecard .name{animation:none;background:none;border:none;box-shadow:none}
 .titlecard .name:before{content:'';position:absolute;inset:0;border:3px solid;border-radius:20px;background:var(--yellow);box-shadow:5px 6px 0 var(--ink);animation:ink .4s 2.6s both;z-index:-1}
 .titlecard .glass{display:inline-block}
+.place,.maptiles img{aspect-ratio:420/225}
+.polaroid img{aspect-ratio:1}
+.titlecard .glass{width:.73em}
+.titlecard p{padding-top:6px}
+@media(max-width:420px){.maptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.maptiles button{min-width:0}.row .quiet{padding:3px;min-height:42px}.diagram{gap:4px}.puzzle{padding:12px}.choices.keys button{padding:3px;font-size:16px}.grid{grid-template-columns:minmax(0,1fr)}}

@@ -25,8 +25,8 @@ let speaking = 0, currentUtterance, introTimers = [];
 const synth = window.speechSynthesis;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function notice(message='') {find('#notice').textContent=message}
-function audioReady() {
-  if(!fx) return;
+function audioReady(forVoice=false) {
+  if(!fx && !forVoice) return;
   try {
     if(!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -34,7 +34,7 @@ function audioReady() {
       output = ctx.createGain();
       output.connect(ctx.destination);
     }
-    output.gain.value = .65;
+    output.gain.value = fx ? .65 : 0;
     if(ctx.state==='suspended') ctx.resume().catch(()=>{});
   } catch {fx=false;controls();notice('Sound effects are unavailable here. You can keep playing.')}
 }
@@ -64,10 +64,36 @@ function controls() {
   toggle.innerHTML=icon(fx?'sound':'mute')+'Sound '+(fx?'on':'off');
   toggle.setAttribute('aria-pressed',fx);
   voice.setAttribute('aria-pressed',reading);
-  voice.innerHTML=icon('talk')+(reading?'Voice off':'Read to me');
+  voice.innerHTML=icon('talk')+(reading?'Voices on':'Read to me');
   voice.setAttribute('aria-label',reading?'Turn voices off':'Read to me');
 }
+// Cue offsets and lengths in seconds. Each chapter downloads only on demand.
+const cues = {"0":{"title":[0.05,1.583],"story":[1.723,5.269],"question":[7.082,1.91],"yes":[9.081,2.851],"hint":[12.022,6.455],"next":[18.567,1.57],"diagram":[20.227,4.791],"answer0":[25.108,1.076],"answer1":[26.274,0.93],"answer2":[27.294,1.275],"answer3":[28.659,1.069]},"1":{"title":[0.05,1.773],"story":[1.913,5.69],"question":[7.693,2.873],"yes":[10.656,6.588],"hint":[17.334,5.02],"next":[22.444,1.541],"answer0":[24.075,1.193],"answer1":[25.358,1.321],"answer2":[26.769,1.3],"answer3":[28.159,1.526]},"2":{"title":[0.05,1.46],"story":[1.6,5.773],"question":[7.463,2.071],"yes":[9.624,4.207],"hint":[13.921,4.935],"next":[18.947,1.478],"answer0":[20.515,1.014],"answer1":[21.619,0.967],"answer2":[22.676,0.959],"answer3":[23.725,0.95]},"3":{"title":[0.05,1.438],"story":[1.578,4.887],"question":[6.555,1.596],"yes":[8.241,2.525],"hint":[10.856,6.022],"next":[16.968,1.57],"diagram":[18.628,2.889],"answer0":[21.607,0.786],"answer1":[22.483,0.763],"answer2":[23.335,0.592],"answer3":[24.017,0.945]},"4":{"title":[0.05,1.381],"story":[1.521,7.421],"question":[9.032,2.005],"yes":[11.128,5.094],"hint":[16.311,7.227],"next":[23.628,1.478],"answer0":[25.196,1.449],"answer1":[26.735,1.354],"answer2":[28.179,1.454],"answer3":[29.723,1.447]},"5":{"title":[0.05,1.635],"story":[1.775,7.836],"question":[9.702,2.106],"yes":[11.898,5.881],"hint":[17.869,5.783],"next":[23.742,1.541],"answer0":[25.373,0.931],"answer1":[26.393,0.959],"answer2":[27.443,1.133],"answer3":[28.666,0.844]},"6":{"title":[0.05,1.21],"story":[1.35,6.754],"question":[8.194,2.871],"yes":[11.155,4.113],"hint":[15.358,8.058],"next":[23.507,1.57],"tiles":[25.167,4.795],"place1":[30.052,2.046],"place2":[32.188,1.558],"place3":[33.836,1.86],"place4":[35.786,1.605],"place5":[37.481,1.928]},"7":{"title":[0.05,1.798],"story":[1.938,6.282],"question":[8.31,6.108],"yes":[14.508,2.606],"hint":[17.204,6.422],"next":[23.716,1.68],"keys":[25.486,3.869],"full":[29.445,3.711],"empty":[33.246,3.589],"undo":[36.925,0.79],"clear":[37.805,0.778],"digit0":[38.674,0.894],"digit1":[39.658,0.724],"digit2":[40.471,0.678],"digit3":[41.239,0.783],"digit4":[42.112,0.843],"digit5":[43.045,0.845],"digit6":[43.98,0.899],"digit7":[44.969,0.931],"digit8":[45.99,0.613],"digit9":[46.693,0.959]},"start":{"intro":[0.05,3.364],"welcome":[3.504,1.059],"story":[4.653,6.374],"open":[11.117,2.237]},"finish":{"ending":[0.05,1.297],"home":[1.437,7.649],"badge":[9.176,2.266],"again":[11.533,1.624]}};
+let voiceSource, pack, packID;
+function narrationKey(id) {
+  if(id==='response') {
+    if(solved) return 'yes';
+    if(feedback.startsWith('Tap Check'))return 'full';
+    if(feedback.startsWith('We need'))return 'empty';
+    return 'hint';
+  }
+  if(id==='route')return 'place'+order.length;
+  if(id==='digits')return digits.length?'digit'+digits.slice(-1):'clear';
+  return id;
+}
+function voicePack(name) {
+  if(packID!==name || !pack) {
+    packID=name;
+    pack=fetch('voice/'+name+'.mp3').then(res=>{
+      if(!res.ok)throw Error('Unable to load narration');
+      return res.arrayBuffer();
+    }).then(bytes=>ctx.decodeAudioData(bytes));
+  }
+  return pack;
+}
 function hush() {
+  if(voiceSource){voiceSource.onended=null;voiceSource.stop();voiceSource=null}
+
   speaking++;
   if(currentUtterance && synth) synth.cancel();
   currentUtterance=null;
@@ -76,6 +102,34 @@ function hush() {
 function speak(parts,person=0) {
   hush();
   if(!reading) return;
+  audioReady(true);
+  const id=step<0?'start':step===levels.length?'finish':String(step);
+  const keys=parts.map(([k])=>narrationKey(k));
+  const playTicket=speaking;
+  if(ctx && ctx.state!=='closed' && keys.every(k=>cues[id][k])) {
+    voicePack(id).then(buffer=>{
+      function playPart(i) {
+        if(playTicket!==speaking)return;
+        find('.reading')?.classList.remove('reading');
+        if(i>=parts.length){voiceSource=null;return}
+        const [offset,length]=cues[id][keys[i]];
+        const node=ctx.createBufferSource();
+        node.buffer=buffer;
+        node.connect(ctx.destination);
+        voiceSource=node;
+        node.onended=()=>playPart(i+1);
+        find('[data-line="'+parts[i][0]+'"]')?.classList.add('reading');
+        node.start(0,offset,length);
+      }
+      playPart(0);
+    }).catch(()=>{
+      if(playTicket!==speaking)return;
+      pack=null;
+      systemVoice(parts,person);
+    });
+  } else systemVoice(parts,person);
+}
+function systemVoice(parts,person) {
   if(!synth || !window.SpeechSynthesisUtterance) return voiceFailed();
   const ticket=speaking;
   const voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
@@ -317,7 +371,7 @@ function answer(key,button) {
     if(key!=='erase' && digits.length===3) return respond(false,'Tap Check to try your code or Undo to change it.');
     clearFeedback();digits=key==='erase'?digits.slice(0,-1):digits+i;
     sound('tap');showDigits();
-    speak([['digits',digits.split('').join(', ') || 'Cleared']],l.who);
+    speak([[key==='erase'?'undo':'digits',key==='erase'?'Undo':digits.split('').join(', ')]],l.who);
   } else if(key==='check') {
     if(digits.length!==3) return respond(false,'We need three digits. Try one for each clue.');
     if(digits==='482') return respond(true);
