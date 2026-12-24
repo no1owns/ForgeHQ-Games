@@ -1,5 +1,5 @@
 // Original practice questions inspired by math skills, not copied test items.
-const QUESTIONS = Object.freeze({
+const QUESTIONS = ({
 diagnostic:[
 {id:"d1",skill:"Visual fractions",stem:"A detective board has 18 equal spaces. Six are shaded. What fraction is NOT shaded?",kind:"choice",visual:{type:"grid",cols:6,rows:3,shaded:6},options:["1/3","2/3","3/4","6/12"],correct:1,hint:"Count every space, then count only the unshaded ones.",explain:"There are 12 unshaded spaces out of 18. 12/18 simplifies to 2/3."},
 {id:"d2",skill:"Multi-step fractions",stem:"A jar holds 40 animal treats. Jo takes half. Sam takes half of what remains. How many treats are left?",kind:"choice",options:["0","10","20","30"],correct:1,hint:"The second half is taken from the remaining treats, not the starting number.",explain:"40 becomes 20 after Jo. Half of 20 is 10, so 10 remain."},
@@ -50,3 +50,94 @@ fractions:{name:"Fraction Grid Lab",short:"Fractions",label:"9 puzzles · guided
 patterns:{name:"Pattern Table Lab",short:"Patterns",label:"8 puzzles · guided",intro:"Read tables, spot interruptions, and find missing values.",symbol:"↗",color:"pink",feedback:"immediate",timed:false},
 sprint:{name:"One-Minute Mystery",short:"Sprint",label:"6 clues · timed",intro:"Solve, pin, and return. A gentle section clock gives 6 minutes and 24 seconds for these 6 questions.",symbol:"◷",color:"sky",feedback:"deferred",timed:true,limit:384}
 };
+
+/* Fresh original problems; each new session rotates examples instead of repeating family screenshots. */
+const QUESTION_VARIANTS = {
+d1:[
+{stem:"A mural has 20 equal tiles. Five are painted turquoise. What fraction is still blank, in simplest form?",visual:{type:"grid",cols:5,rows:4,shaded:5},options:["1/4","2/5","3/4","4/5"],correct:2,explain:"15 of 20 tiles are blank. Divide numerator and denominator by 5: 15/20 = 3/4."},
+{stem:"An art board has 16 equal squares. Four have star stickers. What fraction have no stars?",visual:{type:"grid",cols:4,rows:4,shaded:4},options:["1/4","1/2","3/4","4/5"],correct:2,explain:"12 of 16 squares have no stickers. 12/16 = 3/4."},
+{stem:"A pet quilt has 24 squares. Eight are purple. What fraction are not purple, in simplest form?",visual:{type:"grid",cols:6,rows:4,shaded:8},options:["1/3","1/2","2/3","3/4"],correct:2,explain:"24 − 8 = 16 uncolored squares. 16/24 = 2/3."}
+],
+d2:[
+{stem:"The club has 48 mystery badges. Pip puts half away. Jo gives away half of the badges still out. How many badges are still out?",options:["8","12","24","36"],correct:1,explain:"Half of 48 is 24. Half of those 24 are given away, leaving 12."},
+{stem:"A park has 36 paper lanterns. Half are taken down in the morning. The team removes half of those remaining after lunch. How many are still hanging?",options:["6","9","12","18"],correct:1,explain:"36 → 18 after the morning. Half of 18 is 9, leaving 9."},
+{stem:"There are 28 invitations. Sam delivers half, then Jo delivers half of those still in the bag. How many invitations remain?",options:["4","7","14","21"],correct:1,explain:"After the first delivery there are 14. After the second, 7 remain."}
+],
+d3:[
+{stem:"The club prepares 36 party flags. Half are yellow, one quarter are blue, and the rest are red. How many flags are red?",options:["6","9","12","18"],correct:1,explain:"18 yellow and 9 blue use 27 flags. 36 − 27 = 9 red flags."},
+{stem:"A garden has 48 seedlings. One half are tomatoes, one fourth are herbs, and the rest are flowers. How many flowers?",options:["8","12","16","24"],correct:1,explain:"24 tomatoes + 12 herbs = 36. 48 − 36 = 12 flowers."},
+{stem:"A box holds 24 painted stones. One third are blue, one fourth are green, and all others are white. How many white stones?",options:["8","10","12","14"],correct:1,explain:"8 blue and 6 green leave 24 − 8 − 6 = 10 white stones."}
+],
+d5:[
+{stem:"A badge price falls by $0.50 each week. It costs $8.00 in week 1 and $7.50 in week 2. What will it cost in week 4?",visual:{type:"table",heads:["Week","Cost"],rows:[["1","$8.00"],["2","$7.50"],["3","?"],["4","?"]]},options:["$6.00","$6.50","$7.00","$7.50"],correct:1,explain:"Subtract 50 cents each week: $8.00, $7.50, $7.00, $6.50."},
+{stem:"The club collects 7, 12, and 17 tickets on three afternoons. If the same pattern continues, how many tickets will be collected on afternoon five?",visual:{type:"series",values:[7,12,17,"?","?"]},options:["22","25","27","32"],correct:2,explain:"The number grows by 5 each afternoon: 7, 12, 17, 22, 27."},
+{stem:"A notebook costs $5.40 in March, $5.10 in April, and $4.80 in May. At the same rate of decrease, what will it cost in July?",visual:{type:"table",heads:["Month","Price"],rows:[["March","$5.40"],["April","$5.10"],["May","$4.80"],["June","?"],["July","?"]]},options:["$3.90","$4.00","$4.20","$4.50"],correct:2,explain:"Subtract $0.30 each month: June $4.50, July $4.20."}
+],
+f3:[
+{stem:"On this 20-square poster, what fraction is NOT shaded? Use the simplest form.",visual:{type:"grid",cols:5,rows:4,shaded:8},options:["2/5","3/5","4/5","8/20"],correct:1,explain:"12 of the 20 squares are unshaded. 12/20 simplifies to 3/5."},
+{stem:"A detective card has 16 small boxes. Six are shaded. Which fraction is not shaded, in simplest form?",visual:{type:"grid",cols:4,rows:4,shaded:6},options:["3/8","5/8","6/10","3/4"],correct:1,explain:"10 of 16 boxes are unshaded, and 10/16 = 5/8."}
+],
+f4:[
+{stem:"The club carries 32 apples for a picnic. They share half at the park and then half of the remainder at the shelter. How many apples stay in the basket?",options:["4","8","12","16"],correct:1,explain:"32 → 16 → 8 apples remain."},
+{stem:"A package has 20 paper crowns. Jo uses half, then Pip uses half of what is left. How many crowns remain?",options:["2","5","10","15"],correct:1,explain:"20 → 10 → 5 crowns remain."}
+],
+f5:[
+{stem:"There are 40 ribbons. Half are pink and one quarter are green. How many are a different color?",options:["5","10","15","20"],correct:1,explain:"20 pink and 10 green leave 10 ribbons of other colors."},
+{stem:"The art club has 32 postcards. One half show animals, one fourth show flowers, and the others show stars. How many show stars?",options:["4","8","12","16"],correct:1,explain:"16 animals + 8 flowers leave 8 star postcards."}
+],
+p4:[
+{stem:"A sticker book costs $7.20, then $6.60, then $6.00 in successive weeks. What is the next price?",visual:{type:"series",values:["$7.20","$6.60","$6.00","?"]},options:["$5.20","$5.40","$5.60","$5.80"],correct:1,explain:"Subtract $0.60 each week. $6.00 − $0.60 = $5.40."},
+{stem:"The club collects 12, 16, 20 and 24 postcards over four visits. If the pattern continues, how many after the fifth?",visual:{type:"series",values:[12,16,20,24,"?"]},options:["26","28","30","32"],correct:1,explain:"Add 4 each time: 24 + 4 = 28."}
+],
+s2:[
+{stem:"A basket contains 44 paper stars. Half are used in a display, then half of what is left is given away. How many stay in the basket?",options:["11","22","33","44"],correct:0,explain:"44 → 22 → 11 stars remain."},
+{stem:"There are 52 shells. Sam packs half, then packs half of the remaining shells in a second box. How many shells stay out?",options:["13","16","26","39"],correct:0,explain:"52 → 26 → 13 shells remain."}
+]
+};
+const PRACTICE_EXTRAS={
+data:[
+{id:"x1",skill:"Data & probability",stem:"The library checked out 4, 8, 6 and 10 mystery books from Monday to Thursday. How many books were checked out in all?",kind:"choice",visual:{type:"table",heads:["Day","Books"],rows:[["Mon","4"],["Tue","8"],["Wed","6"],["Thu","10"]]},options:["20","24","28","32"],correct:2,hint:"Add all four days. Pair numbers that are easy to add.",explain:"4 + 8 + 6 + 10 = 28 books."},
+{id:"x2",skill:"Data & probability",stem:"The park survey found 12 birds, 7 squirrels and 5 rabbits. How many more birds than rabbits were seen?",kind:"choice",visual:{type:"table",heads:["Animal","Seen"],rows:[["Birds","12"],["Squirrels","7"],["Rabbits","5"]]},options:["5","7","12","17"],correct:1,hint:"Compare just birds and rabbits.",explain:"12 − 5 = 7 more birds than rabbits."},
+{id:"x3",skill:"Data & probability",stem:"A bag has 6 orange stones, 2 pink stones and 4 blue stones. Which color is LEAST likely to be chosen?",kind:"choice",options:["Orange","Pink","Blue","All equally likely"],correct:1,hint:"A color with fewer stones is less likely to be drawn.",explain:"Pink has only 2 stones, fewer than orange or blue."},
+{id:"x4",skill:"Data & probability",stem:"Which day had the most visitors to the clubhouse?",kind:"choice",visual:{type:"table",heads:["Day","Visitors"],rows:[["Monday","9"],["Tuesday","11"],["Wednesday","8"],["Thursday","14"]]},options:["Monday","Tuesday","Wednesday","Thursday"],correct:3,hint:"Compare the numbers in the Visitors column.",explain:"Thursday has 14 visitors, more than any other day."},
+{id:"x5",skill:"Data & probability",stem:"Five red cards and five blue cards are mixed together. Is picking red more likely, blue more likely, or are they equally likely?",kind:"choice",options:["Red more likely","Blue more likely","Equally likely","Impossible to choose either"],correct:2,hint:"Count each color and compare.",explain:"There are five of each color, so they are equally likely."},
+{id:"x6",skill:"Data & probability",stem:"Jo recorded 3, 6, 5 and 8 butterflies on four walks. What is the difference between the greatest and least counts?",kind:"choice",visual:{type:"series",values:[3,6,5,8]},options:["3","4","5","8"],correct:2,hint:"Find the largest and smallest counts.",explain:"8 − 3 = 5 butterflies."}
+],
+numbers:[
+{id:"n1",skill:"Algebraic thinking",stem:"Pip has some ribbons. After adding 7 more, she has 23. How many did she start with?",kind:"choice",options:["14","16","23","30"],correct:1,hint:"Work backward with subtraction.",explain:"23 − 7 = 16."},
+{id:"n2",skill:"Algebraic thinking",stem:"Four identical boxes contain 36 clue cards altogether. How many cards are in each box?",kind:"choice",options:["6","8","9","12"],correct:2,hint:"Split the cards into four equal groups.",explain:"36 ÷ 4 = 9 cards per box."},
+{id:"n3",skill:"Algebraic thinking",stem:"A mystery number is doubled, then 3 is added. The answer is 17. What was the number?",kind:"choice",options:["6","7","8","10"],correct:1,hint:"Undo adding 3, then undo doubling.",explain:"17 − 3 = 14. 14 ÷ 2 = 7."},
+{id:"n4",skill:"Algebraic thinking",stem:"Jo sees 5 rows of mystery books with the same number in each row. There are 35 books. How many books are in a row?",kind:"choice",options:["5","6","7","8"],correct:2,hint:"Think multiplication or equal groups.",explain:"35 ÷ 5 = 7 books in each row."},
+{id:"n5",skill:"Algebraic thinking",stem:"A missing number plus 12 equals 31. What is the missing number?",kind:"choice",options:["17","18","19","20"],correct:2,hint:"Subtract 12 from the total.",explain:"31 − 12 = 19."},
+{id:"n6",skill:"Algebraic thinking",stem:"Three friends share a total of 27 stickers equally. How many does each receive?",kind:"choice",options:["6","7","8","9"],correct:3,hint:"Use three equal groups.",explain:"27 ÷ 3 = 9 stickers each."}
+]
+};
+Object.assign(QUESTIONS,PRACTICE_EXTRAS);
+Object.assign(MODULES,{
+data:{name:"Detective Data Board",short:"Data",label:"6 clues · guided",intro:"Compare charts, look for clues in tables, and investigate chance.",symbol:"▥",color:"sage",feedback:"immediate",timed:false},
+numbers:{name:"Mystery Number Machine",short:"Numbers",label:"6 clues · guided",intro:"Work backward, find missing numbers and unlock algebra puzzles.",symbol:"✳",color:"pink",feedback:"immediate",timed:false},
+repair:{name:"Fix the Clues",short:"Review",label:"Your missed clues",intro:"Revisit the questions that caused trouble, one step at a time.",symbol:"↺",color:"lilac",feedback:"immediate",timed:false}
+});
+function buildQuestions(module,sessionIndex){
+ const base=QUESTIONS[module]||[];
+ const round=Number.isInteger(sessionIndex)?sessionIndex:0;
+ const cards=base.map((question,index)=>{
+   const variants=QUESTION_VARIANTS[question.id];
+   const selected=variants?variants[round%variants.length]:{};
+   const built={...question,...selected};
+   if(variants&&selected.visual===undefined)delete built.visual;
+   if(built.kind==='choice'){
+     // Rotate the displayed answers without changing the mathematically correct choice.
+     const stride=(index*3+round+1)%4,options=built.options.slice();
+     built.options=options.map((_,i)=>options[(i+stride)%4]);
+     built.correct=(built.correct-stride+4)%4;
+   }
+   return built;
+ });
+ // New rounds start with unfamiliar questions rather than repeating the same order.
+ if(round>0&&cards.length>1){
+   const offset=round%cards.length;
+   return cards.slice(offset).concat(cards.slice(0,offset));
+ }
+ return cards;
+}
