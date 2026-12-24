@@ -5,7 +5,62 @@ const STORE='ccc.training.v1';
 const letters=['A','B','C','D'];
 const num=n=>Number.isFinite(n)?n:0;
 const read=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{history:[],current:null}}catch{return {history:[],current:null}}};
-let data=read(), current=data.current, route='home', clock=null, voiceOn=false;
+let data=read(), current=data.current, route='home', clock=null;
+const VOICE_PREF='ccc.training.voice.v1';
+const readVoiceSettings=()=>{try{const p=JSON.parse(localStorage.getItem(VOICE_PREF));return {enabled:p?.enabled===true,locale:p?.locale==='en-AU'?'en-AU':'en-GB'}}catch{return {enabled:false,locale:'en-GB'}}};
+let voiceSettings=readVoiceSettings();
+const voiceToggle=document.getElementById('voice-toggle'), accentSelect=document.getElementById('voice-accent'), voicePreview=document.getElementById('voice-preview');
+const announceVoice=text=>{const out=document.getElementById('announce');if(out)out.textContent=text};
+const hasSpeech=()=>typeof window!=='undefined'&&'speechSynthesis'in window&&typeof SpeechSynthesisUtterance!=='undefined';
+function stopSpeaking(){if(hasSpeech())try{window.speechSynthesis.cancel()}catch{}}
+function selectedVoice(){
+  if(!hasSpeech())return null;
+  const voices=window.speechSynthesis.getVoices();
+  const wanted=voiceSettings.locale.toLowerCase(), exact=voices.filter(v=>v.lang.toLowerCase().replace('_','-')===wanted);
+  const regional=exact.length?exact:voices.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(wanted.slice(0,2)));
+  return regional.sort((a,b)=>{
+    const quality=v=>/premium|enhanced|siri|natural|neural/i.test(v.name)?2:v.localService?1:0;
+    return quality(b)-quality(a);
+  })[0]||null;
+}
+function voiceControlUI(){
+  if(!voiceToggle||!accentSelect||!voicePreview)return;
+  const supported=hasSpeech();
+  voiceToggle.disabled=!supported;
+  voiceToggle.setAttribute('aria-pressed',String(voiceSettings.enabled));
+  voiceToggle.textContent=voiceSettings.enabled?'🔊 Narration on':'🔈 Narration off';
+  voiceToggle.setAttribute('aria-label',voiceSettings.enabled?'Turn spoken questions off':'Turn spoken questions on');
+  accentSelect.value=voiceSettings.locale;
+  accentSelect.disabled=!supported;
+  voicePreview.disabled=!supported||!voiceSettings.enabled;
+}
+function rememberVoice(){try{localStorage.setItem(VOICE_PREF,JSON.stringify(voiceSettings))}catch{};voiceControlUI()}
+function narrate(text,force=false){
+  if((!voiceSettings.enabled&&!force)||!hasSpeech())return;
+  stopSpeaking();
+  const utter=new SpeechSynthesisUtterance(text);
+  const v=selectedVoice();
+  utter.lang=voiceSettings.locale;
+  if(v){utter.voice=v;utter.lang=v.lang}
+  utter.rate=.96;utter.pitch=1;utter.volume=1;
+  utter.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')announceVoice('Narration is unavailable on this device. You can keep playing with sound off.')};
+  try{window.speechSynthesis.speak(utter)}catch{announceVoice('Narration is not available in this browser.')}
+}
+voiceToggle?.addEventListener('click',()=>{
+  voiceSettings.enabled=!voiceSettings.enabled;
+  if(!voiceSettings.enabled)stopSpeaking();
+  rememberVoice();
+  announceVoice(voiceSettings.enabled?'Narration on. You can listen to each question.':'Narration off.');
+});
+accentSelect?.addEventListener('change',()=>{
+  voiceSettings.locale=accentSelect.value==='en-AU'?'en-AU':'en-GB';
+  stopSpeaking();rememberVoice();
+  announceVoice(voiceSettings.locale==='en-AU'?'Australian voice selected.':'British voice selected.');
+  if(voiceSettings.enabled)narrate('Hello detective! Let us solve a mystery together.');
+});
+voicePreview?.addEventListener('click',()=>narrate('Hello detective! Let us solve a mystery together.'));
+if(hasSpeech())window.speechSynthesis.addEventListener?.('voiceschanged',voiceControlUI);
+voiceControlUI();
 const save=()=>{data.current=current;try{localStorage.setItem(STORE,JSON.stringify(data))}catch{}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const secs=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.floor(Math.max(0,s)%60)).padStart(2,'0');
@@ -29,7 +84,7 @@ root.innerHTML='<div class="eyebrow">WELCOME BACK, DETECTIVE</div><section class
 '<p class="footer-small">Progress stays on this device. These are original practice questions, not an official ISEE score predictor.'+(latest?' Last finished: '+esc(M[latest.module].short)+'.':'')+'</p>';
 root.focus({preventScroll:true})
 }
-function start(key){if(!M[key])return;if(current && !confirm('Start a new case? Your unfinished case will be replaced. Completed results will stay saved.'))return;
+function start(key){stopSpeaking();if(!M[key])return;if(current && !confirm('Start a new case? Your unfinished case will be replaced. Completed results will stay saved.'))return;
 current={module:key,index:0,startedAt:Date.now(),answers:{},paint:{},wrongs:{},flags:{},hints:{},seconds:{},openedId:null,openedAt:null,feedback:{}};save();renderRound();window.scrollTo(0,0)}
 function resume(){if(current)renderRound();else renderHome()}
 function renderRound(){
@@ -43,15 +98,15 @@ root.innerHTML='<div class="eyebrow">'+esc(m.name)+'</div><div class="round"><di
 '<p class="support">Tap squares to color them. You can change your selection before checking.</p><p class="tag">Shaded: <strong id="paint-count">'+(current.paint[q.id]||[]).length+'</strong> of '+(q.visual.cols*q.visual.rows)+'</p><div style="margin-top:18px"><button data-check-paint '+(correct?'disabled':'')+'>Check the shaded spaces</button></div>')+
 (revealed?'<div class="feedback '+(correct?'':'error')+'" role="status"><b>'+(correct?'Clue solved!':'Not quite yet. Try again!')+'</b><p>'+esc(correct?q.explain:'Try a new approach. '+q.hint)+'</p></div>':'')+
 (current.hints[q.id]?'<div class="hint"><b>Detective hint</b><p>'+esc(q.hint)+'</p></div>':'')+
-'<div class="actions"><div class="action-group"><button class="btn-soft" data-flag aria-pressed="'+!!current.flags[q.id]+'">'+(current.flags[q.id]?'★ Pinned':'☆ Pin for later')+'</button><button class="btn-quiet" data-hint '+(m.feedback==='deferred'?'disabled title="Hints are available in learning labs"':'')+'>Need a hint?</button><button class="btn-quiet" data-read>♫ Read question</button></div><div class="action-group"><button data-prev '+(current.index===0?'disabled':'')+'>← Back</button><button class="btn-primary" data-next>'+(current.index===qs.length-1?'Review / Finish':'Next clue →')+'</button></div></div></section></div>'+
+'<div class="actions"><div class="action-group"><button class="btn-soft" data-flag aria-pressed="'+!!current.flags[q.id]+'">'+(current.flags[q.id]?'★ Pinned':'☆ Pin for later')+'</button><button class="btn-quiet" data-hint '+(m.feedback==='deferred'?'disabled title="Hints are available in learning labs"':'')+'>Need a hint?</button><button class="btn-quiet" data-read aria-label="Read current question aloud">🔊 Listen to question</button></div><div class="action-group"><button data-prev '+(current.index===0?'disabled':'')+'>← Back</button><button class="btn-primary" data-next>'+(current.index===qs.length-1?'Review / Finish':'Next clue →')+'</button></div></div></section></div>'+
 '<div class="map-list" aria-label="Jump to a question">'+qs.map((x,i)=>'<button data-jump="'+i+'" aria-label="Question '+(i+1)+(current.flags[x.id]?', pinned':'')+'" class="'+(i===current.index?'current ':'')+(current.flags[x.id]?'flagged ':'')+(completed(x)?'answered':'')+'">'+(i+1)+(current.flags[x.id]?' ★':'')+'</button>').join('')+'</div></div><p class="footer-small">'+(m.timed?'Practice pacing: solve, pin, return. The section timer runs while you play.':'Learning mode: work carefully. Using hints is okay.')+'</p>';
 tick();root.focus({preventScroll:true})
 }
-function changeIndex(index){if(!current)return;flushTime();current.index=index;save();renderRound();window.scrollTo({top:0,behavior:'instant'})}
+function changeIndex(index){if(!current)return;stopSpeaking();flushTime();current.index=index;save();renderRound();window.scrollTo({top:0,behavior:'instant'})}
 function choose(i){const q=Q[current.module][current.index];if(completed(q)||q.kind!=='choice')return;if(M[current.module].feedback==='immediate'&&!isRight(q,i)){current.wrongs[q.id]=i;save();renderRound();return}current.answers[q.id]=i;save();renderRound()}
 function toggleCell(i){const q=Q[current.module][current.index];if(q.kind!=='paint'||completed(q))return;const cells=q.visual.cols*q.visual.rows;if(i<0||i>=cells)return;const set=new Set(current.paint[q.id]||[]);if(set.has(i))set.delete(i);else set.add(i);current.paint[q.id]=[...set];save();const el=root.querySelector('[data-cell="'+i+'"]');el?.classList.toggle('shaded',set.has(i));el?.setAttribute('aria-pressed',String(set.has(i)));const count=root.querySelector('#paint-count');if(count)count.textContent=set.size}
 function checkPaint(){const q=Q[current.module][current.index];if(q.kind!=='paint'||completed(q))return;const count=(current.paint[q.id]||[]).length;if(!isRight(q,count)){current.wrongs[q.id]=count;save();renderRound();return}current.answers[q.id]=count;save();renderRound()}
-function finish(auto=false){if(!current)return;flushTime();const qs=Q[current.module],answered=qs.filter(completed),correct=answered.filter(q=>isRight(q,current.answers[q.id])).length,record={module:current.module,finishedAt:Date.now(),duration:elapsed(),total:qs.length,correct,answered:answered.length,flags:{...current.flags},answers:{...current.answers},hints:{...current.hints},wrongs:{...current.wrongs},seconds:{...current.seconds},auto};
+function finish(auto=false){if(!current)return;stopSpeaking();flushTime();const qs=Q[current.module],answered=qs.filter(completed),correct=answered.filter(q=>isRight(q,current.answers[q.id])).length,record={module:current.module,finishedAt:Date.now(),duration:elapsed(),total:qs.length,correct,answered:answered.length,flags:{...current.flags},answers:{...current.answers},hints:{...current.hints},wrongs:{...current.wrongs},seconds:{...current.seconds},auto};
 data.history.push(record);data.history=data.history.slice(-40);current=null;save();renderResult(record)}
 function reviewOrFinish(){if(!current)return;const s=stat();root.innerHTML='<div class="eyebrow">REVIEW YOUR CASE</div><div class="round"><h1>Ready to close the case?</h1><p class="lead">'+s.done+' of '+s.total+' questions answered. '+s.flagged+' pinned for later.</p>'+
 (s.done<s.total?'<div class="callout">You have '+(s.total-s.done)+' unanswered questions. You can go back and try them, or submit your case as it is.</div>':'<div class="callout">Every clue has an answer. You can still revisit anything you pinned before finishing.</div>')+
@@ -90,10 +145,10 @@ if(b.hasAttribute('data-prev')&&current){changeIndex(Math.max(0,current.index-1)
 if(b.dataset.jump!==undefined&&current){changeIndex(Number(b.dataset.jump));return}
 if(b.hasAttribute('data-finish')){finish();return}
 if(b.hasAttribute('data-reset-history')){if(confirm('Clear all completed training history and the unfinished case from this device?')){data={history:[],current:null};current=null;save();renderDashboard()}return}
-if(b.hasAttribute('data-read')&&current){const q=Q[current.module][current.index];if(!('speechSynthesis' in window)){document.getElementById('announce').textContent='Read aloud is not available in this browser.';return}speechSynthesis.cancel();const utter=new SpeechSynthesisUtterance(q.stem+(q.kind==='choice'?' Choices: '+q.options.join(', '):''));utter.rate=.88;utter.lang='en-US';speechSynthesis.speak(utter);return}
+if(b.hasAttribute('data-read')&&current){const q=Q[current.module][current.index];if(!voiceSettings.enabled){announceVoice('Narration is off. Turn it on in the top bar to hear this question.');return}narrate(q.stem+(q.kind==='choice'?' Options: '+q.options.join('. '):''));return}
 });
 window.addEventListener('keydown',e=>{if(!current||e.altKey||e.ctrlKey||e.metaKey)return;if(/^[1-4]$/.test(e.key)&&!e.target.matches('button,input,textarea')){const q=Q[current.module][current.index];if(q.kind==='choice')choose(Number(e.key)-1)}});
-window.addEventListener('pagehide',()=>{flushTime();if('speechSynthesis'in window)speechSynthesis.cancel()});
+window.addEventListener('pagehide',()=>{flushTime();stopSpeaking()});
 clock=setInterval(tick,500);
 renderHome();
 })();
