@@ -1,7 +1,7 @@
 name: Generate Curious Case Club Voices (Free Kokoro)
 on:
   push:
-    branches: [feature/curious-case-club-bakery-oven-and-voice-pipeline]
+    branches: [feature/curious-case-club-bakery-oven-and-voice-pipeline, main]
     paths:
       - '.github/workflows/curious-case-club-voices.yml'
       - 'scripts/curious-case-club/**'
@@ -39,12 +39,14 @@ jobs:
       - name: Generate British English MP3 narration on CPU
         run: python scripts/curious-case-club/generate-kokoro.py
       - name: Commit verified MP3 assets back to feature branch
-        if: github.ref_name == 'feature/curious-case-club-bakery-oven-and-voice-pipeline'
+        if: github.ref_name == 'feature/curious-case-club-bakery-oven-and-voice-pipeline' || github.ref_name == 'main'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add games/curious-case-club/voice/generated/
           if ! git diff --cached --quiet; then
             git commit -m "Generate free British Kokoro audio assets for game"
-            git push origin HEAD:feature/curious-case-club-bakery-oven-and-voice-pipeline
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
+            git push origin HEAD:"${{ github.ref_name }}"
           fi

@@ -15,7 +15,8 @@ function stopRecorded(){if(recordedPlayer){recordedPlayer.pause();recordedPlayer
 async function playRecorded(text){
  await manifestReady;
  if(!voiceSettings.enabled||voiceSettings.locale!=='en-GB')return;
- const line=audioManifest?.find(x=>x.text===text);
+ const prompt=text.split(' Options:')[0];
+ const line=audioManifest?.find(x=>x.character==='narrator'&&x.text===prompt);
  if(!line){announceVoice('This question has no recorded narration yet.');return}
  stopRecorded();
  recordedPlayer=new Audio('../voice/generated/'+line.src);
