@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "notes": "Audition copy only. Do not batch-generate or publish before child/family voice approval.",
+  "lines": [
+    {
+      "id": "welcome",
+      "character": "narrator",
+      "text": "Welcome to the Curious Case Club. Every clue is a chance to discover something new."
+    },
+    {
+      "id": "bakery-measure",
+      "character": "pip",
+      "text": "Let's measure carefully. A quarter cup at a time can make a whole cup!"
+    },
+    {
+      "id": "bakery-oven",
+      "character": "pip",
+      "text": "Look! The batter is rising. It's turning golden, but we haven't added frosting yet."
+    }
+  ]
+}

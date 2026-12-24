@@ -9,7 +9,7 @@ const LEVELS=[
 ];
 let recipes=LEVELS[0].ingredients;
 let state={version:2,phase:-1,level:0,completed:[],ingredient:0,quarters:0,mixes:0,decor:[],frosting:'',ovenDone:false};
-try{const saved=JSON.parse(localStorage.getItem(STORE));if(saved&&saved.phase>=-1&&saved.phase<=6&&Array.isArray(saved.decor)){const phase=saved.version===2?saved.phase:saved.phase===2?3:saved.phase===3?5:saved.phase===4?6:saved.phase;state={...state,...saved,version:2,phase,ovenDone:phase>=4,completed:Array.isArray(saved.completed)?saved.completed:(saved.phase===4?[0]:[])}}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(STORE));if(saved&&saved.phase>=-1&&saved.phase<=6&&Array.isArray(saved.decor)){const phase=saved.version===2?saved.phase:saved.phase===2?3:saved.phase===3?5:saved.phase===4?6:saved.phase;state={...state,...saved,version:2,phase,frosting:saved.frosting||(phase>=5?'pink':''),ovenDone:phase>=4,completed:Array.isArray(saved.completed)?saved.completed:(saved.phase===4?[0]:[])}}}catch{}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}};
 const shout=message=>{const el=document.getElementById('announce');if(el)el.textContent=message};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
