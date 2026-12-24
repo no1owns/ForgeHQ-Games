@@ -1,0 +1,428 @@
+{
+  "version": 1,
+  "model": "Kokoro-82M",
+  "locale": "en-GB",
+  "aiGenerated": true,
+  "clips": [
+    {
+      "id": "welcome",
+      "character": "narrator",
+      "src": "narrator/welcome.mp3",
+      "text": "Welcome to the Curious Case Club. Every clue is a chance to discover something new."
+    },
+    {
+      "id": "bakery-welcome",
+      "character": "pip",
+      "src": "pip/bakery-welcome.mp3",
+      "text": "Welcome to my bakery, detective! Choose a recipe and we can make something wonderful."
+    },
+    {
+      "id": "bakery-measure",
+      "character": "pip",
+      "src": "pip/bakery-measure.mp3",
+      "text": "Let's measure carefully. Try different scoops to get the exact amount for our recipe."
+    },
+    {
+      "id": "bakery-mix",
+      "character": "pip",
+      "src": "pip/bakery-mix.mp3",
+      "text": "All our ingredients are in the bowl. Let's give the batter five good stirs."
+    },
+    {
+      "id": "bakery-pour",
+      "character": "pip",
+      "src": "pip/bakery-pour.mp3",
+      "text": "Now the batter goes into a plain cake pan. There's no icing yet!"
+    },
+    {
+      "id": "bakery-oven",
+      "character": "pip",
+      "src": "pip/bakery-oven.mp3",
+      "text": "Choose the correct baking time, then watch the batter rise in the oven."
+    },
+    {
+      "id": "bakery-baked",
+      "character": "pip",
+      "src": "pip/bakery-baked.mp3",
+      "text": "Look at that! The cake has risen and turned golden. Now it's time for icing."
+    },
+    {
+      "id": "bakery-frost",
+      "character": "pip",
+      "src": "pip/bakery-frost.mp3",
+      "text": "Which frosting would you like? Strawberry, vanilla, or chocolate?"
+    },
+    {
+      "id": "bakery-decorate",
+      "character": "pip",
+      "src": "pip/bakery-decorate.mp3",
+      "text": "Now for my favourite part. Decorate your cake however you like."
+    },
+    {
+      "id": "bakery-finished",
+      "character": "pip",
+      "src": "pip/bakery-finished.mp3",
+      "text": "You did it, detective! You measured, mixed, baked, and decorated a wonderful cake."
+    },
+    {
+      "id": "question-d1-047fcc0c9a",
+      "character": "narrator",
+      "src": "narrator/question-d1-047fcc0c9a.mp3",
+      "text": "A mural has 20 equal tiles. Five are painted turquoise. What fraction is still blank, in simplest form?"
+    },
+    {
+      "id": "question-d2-67debaf570",
+      "character": "narrator",
+      "src": "narrator/question-d2-67debaf570.mp3",
+      "text": "The club has 48 mystery badges. Pip puts half away. Jo gives away half of the badges still out. How many badges are still out?"
+    },
+    {
+      "id": "question-d3-91b42d26f2",
+      "character": "narrator",
+      "src": "narrator/question-d3-91b42d26f2.mp3",
+      "text": "The club prepares 36 party flags. Half are yellow, one quarter are blue, and the rest are red. How many flags are red?"
+    },
+    {
+      "id": "question-d4-a43d1bb726",
+      "character": "narrator",
+      "src": "narrator/question-d4-a43d1bb726.mp3",
+      "text": "The bakery sold 8, 12, 16, and 20 muffins on four days. If the same pattern continues, how many on day five?"
+    },
+    {
+      "id": "question-d5-f40cf61d7d",
+      "character": "narrator",
+      "src": "narrator/question-d5-f40cf61d7d.mp3",
+      "text": "A badge price falls by $0.50 each week. It costs $8.00 in week 1 and $7.50 in week 2. What will it cost in week 4?"
+    },
+    {
+      "id": "question-d6-111ee0c5ad",
+      "character": "narrator",
+      "src": "narrator/question-d6-111ee0c5ad.mp3",
+      "text": "Pip had some stickers. After giving 8 away, Pip had 17. How many stickers did Pip start with?"
+    },
+    {
+      "id": "question-d7-97150b4237",
+      "character": "narrator",
+      "src": "narrator/question-d7-97150b4237.mp3",
+      "text": "Three identical bags contain 21 biscuits altogether. How many biscuits are in each bag?"
+    },
+    {
+      "id": "question-d8-0d58af9d2d",
+      "character": "narrator",
+      "src": "narrator/question-d8-0d58af9d2d.mp3",
+      "text": "The shelter welcomed 4 pets on Monday, 7 on Tuesday, and 5 on Wednesday. How many MORE arrived on Tuesday than Monday?"
+    },
+    {
+      "id": "question-d9-456ed32be4",
+      "character": "narrator",
+      "src": "narrator/question-d9-456ed32be4.mp3",
+      "text": "A box contains 5 blue ribbons, 3 red ribbons, and 2 yellow ribbons. Without looking, which color is MOST likely to be picked?"
+    },
+    {
+      "id": "question-d10-3d56f0afce",
+      "character": "narrator",
+      "src": "narrator/question-d10-3d56f0afce.mp3",
+      "text": "The pet bakery needs 2 cups of oats. You only have a 1/2-cup scoop. How many full scoops do you need?"
+    },
+    {
+      "id": "question-d11-507d4d73e3",
+      "character": "narrator",
+      "src": "narrator/question-d11-507d4d73e3.mp3",
+      "text": "A pet parade starts at 2:15 p.m. The costume judging begins at 3:00 p.m. How many minutes pass?"
+    },
+    {
+      "id": "question-d12-c6b9705eb5",
+      "character": "narrator",
+      "src": "narrator/question-d12-c6b9705eb5.mp3",
+      "text": "A rectangular dog blanket is 4 feet long and 3 feet wide. What is its area in square feet?"
+    },
+    {
+      "id": "question-d2-10617aa1b6",
+      "character": "narrator",
+      "src": "narrator/question-d2-10617aa1b6.mp3",
+      "text": "A park has 36 paper lanterns. Half are taken down in the morning. The team removes half of those remaining after lunch. How many are still hanging?"
+    },
+    {
+      "id": "question-d3-ffb722ecae",
+      "character": "narrator",
+      "src": "narrator/question-d3-ffb722ecae.mp3",
+      "text": "A garden has 48 seedlings. One half are tomatoes, one fourth are herbs, and the rest are flowers. How many flowers?"
+    },
+    {
+      "id": "question-d5-91c895c96c",
+      "character": "narrator",
+      "src": "narrator/question-d5-91c895c96c.mp3",
+      "text": "The club collects 7, 12, and 17 tickets on three afternoons. If the same pattern continues, how many tickets will be collected on afternoon five?"
+    },
+    {
+      "id": "question-d1-5ab3fa30e2",
+      "character": "narrator",
+      "src": "narrator/question-d1-5ab3fa30e2.mp3",
+      "text": "An art board has 16 equal squares. Four have star stickers. What fraction have no stars?"
+    },
+    {
+      "id": "question-d3-6bd0cc4269",
+      "character": "narrator",
+      "src": "narrator/question-d3-6bd0cc4269.mp3",
+      "text": "A box holds 24 painted stones. One third are blue, one fourth are green, and all others are white. How many white stones?"
+    },
+    {
+      "id": "question-d5-2d3c36692a",
+      "character": "narrator",
+      "src": "narrator/question-d5-2d3c36692a.mp3",
+      "text": "A notebook costs $5.40 in March, $5.10 in April, and $4.80 in May. At the same rate of decrease, what will it cost in July?"
+    },
+    {
+      "id": "question-d1-fdd65f6a05",
+      "character": "narrator",
+      "src": "narrator/question-d1-fdd65f6a05.mp3",
+      "text": "A pet quilt has 24 squares. Eight are purple. What fraction are not purple, in simplest form?"
+    },
+    {
+      "id": "question-d2-98971290fd",
+      "character": "narrator",
+      "src": "narrator/question-d2-98971290fd.mp3",
+      "text": "There are 28 invitations. Sam delivers half, then Jo delivers half of those still in the bag. How many invitations remain?"
+    },
+    {
+      "id": "question-f1-ee9eb3b8a5",
+      "character": "narrator",
+      "src": "narrator/question-f1-ee9eb3b8a5.mp3",
+      "text": "The cupcake tray has 12 spaces. Shade exactly TWO THIRDS of the spaces."
+    },
+    {
+      "id": "question-f2-612f749af6",
+      "character": "narrator",
+      "src": "narrator/question-f2-612f749af6.mp3",
+      "text": "A tray has 16 squares. Shade ONE QUARTER of the squares."
+    },
+    {
+      "id": "question-f3-88179489de",
+      "character": "narrator",
+      "src": "narrator/question-f3-88179489de.mp3",
+      "text": "On this 20-square poster, what fraction is NOT shaded? Use the simplest form."
+    },
+    {
+      "id": "question-f4-843f9bed4a",
+      "character": "narrator",
+      "src": "narrator/question-f4-843f9bed4a.mp3",
+      "text": "The club carries 32 apples for a picnic. They share half at the park and then half of the remainder at the shelter. How many apples stay in the basket?"
+    },
+    {
+      "id": "question-f5-fb132c2cca",
+      "character": "narrator",
+      "src": "narrator/question-f5-fb132c2cca.mp3",
+      "text": "There are 40 ribbons. Half are pink and one quarter are green. How many are a different color?"
+    },
+    {
+      "id": "question-f6-dcecc9fb9f",
+      "character": "narrator",
+      "src": "narrator/question-f6-dcecc9fb9f.mp3",
+      "text": "Shade exactly ONE HALF of this 18-square quilt."
+    },
+    {
+      "id": "question-f7-1908ee8c6b",
+      "character": "narrator",
+      "src": "narrator/question-f7-1908ee8c6b.mp3",
+      "text": "Which fraction is equivalent to 3/6?"
+    },
+    {
+      "id": "question-f8-d12fbc80da",
+      "character": "narrator",
+      "src": "narrator/question-f8-d12fbc80da.mp3",
+      "text": "Shade THREE FOURTHS of the 12-space picnic blanket."
+    },
+    {
+      "id": "question-f9-f0e1f45c46",
+      "character": "narrator",
+      "src": "narrator/question-f9-f0e1f45c46.mp3",
+      "text": "A cake has 12 equal slices. One third is chocolate and one fourth is vanilla. How many slices are another flavor?"
+    },
+    {
+      "id": "question-f3-0b25f08fae",
+      "character": "narrator",
+      "src": "narrator/question-f3-0b25f08fae.mp3",
+      "text": "A detective card has 16 small boxes. Six are shaded. Which fraction is not shaded, in simplest form?"
+    },
+    {
+      "id": "question-f4-a9bcef7185",
+      "character": "narrator",
+      "src": "narrator/question-f4-a9bcef7185.mp3",
+      "text": "A package has 20 paper crowns. Jo uses half, then Pip uses half of what is left. How many crowns remain?"
+    },
+    {
+      "id": "question-f5-b516855016",
+      "character": "narrator",
+      "src": "narrator/question-f5-b516855016.mp3",
+      "text": "The art club has 32 postcards. One half show animals, one fourth show flowers, and the others show stars. How many show stars?"
+    },
+    {
+      "id": "question-p1-6d1bc10367",
+      "character": "narrator",
+      "src": "narrator/question-p1-6d1bc10367.mp3",
+      "text": "Fill the missing price. Each week the price drops by 25 cents."
+    },
+    {
+      "id": "question-p2-c2331af380",
+      "character": "narrator",
+      "src": "narrator/question-p2-c2331af380.mp3",
+      "text": "A puppy's ribbon collection grows like this: 3, 6, 12, 24, ___. What comes next?"
+    },
+    {
+      "id": "question-p3-7a7756db82",
+      "character": "narrator",
+      "src": "narrator/question-p3-7a7756db82.mp3",
+      "text": "On each trip, the detective walks 7 more steps: 14, 21, 28, ___. How many steps next?"
+    },
+    {
+      "id": "question-p4-81ed231f3a",
+      "character": "narrator",
+      "src": "narrator/question-p4-81ed231f3a.mp3",
+      "text": "A sticker book costs $7.20, then $6.60, then $6.00 in successive weeks. What is the next price?"
+    },
+    {
+      "id": "question-p5-1c5b8c66e6",
+      "character": "narrator",
+      "src": "narrator/question-p5-1c5b8c66e6.mp3",
+      "text": "The park's visitor count was 5, 10, 15, 28, and then returned to the original pattern. Which number comes AFTER 28 in that original count-by-fives sequence?"
+    },
+    {
+      "id": "question-p6-04a1d2fce7",
+      "character": "narrator",
+      "src": "narrator/question-p6-04a1d2fce7.mp3",
+      "text": "Pip thinks of a number. After adding 9, the result is 23. What was the mystery number?"
+    },
+    {
+      "id": "question-p7-f603d61c25",
+      "character": "narrator",
+      "src": "narrator/question-p7-f603d61c25.mp3",
+      "text": "A chart shows 6 dogs, 8 cats, and 4 rabbits. How many more cats than rabbits?"
+    },
+    {
+      "id": "question-p8-c7feb4fdf9",
+      "character": "narrator",
+      "src": "narrator/question-p8-c7feb4fdf9.mp3",
+      "text": "The numbers on clue cards are 81, 72, 63, 54, ___. Which number belongs next?"
+    },
+    {
+      "id": "question-p4-d75d565cac",
+      "character": "narrator",
+      "src": "narrator/question-p4-d75d565cac.mp3",
+      "text": "The club collects 12, 16, 20 and 24 postcards over four visits. If the pattern continues, how many after the fifth?"
+    },
+    {
+      "id": "question-s1-3ac4e73d7a",
+      "character": "narrator",
+      "src": "narrator/question-s1-3ac4e73d7a.mp3",
+      "text": "A ribbon is split into 8 equal pieces. Three are orange. What fraction is NOT orange?"
+    },
+    {
+      "id": "question-s2-b44b8da4db",
+      "character": "narrator",
+      "src": "narrator/question-s2-b44b8da4db.mp3",
+      "text": "A basket contains 44 paper stars. Half are used in a display, then half of what is left is given away. How many stay in the basket?"
+    },
+    {
+      "id": "question-s3-23b59d8cae",
+      "character": "narrator",
+      "src": "narrator/question-s3-23b59d8cae.mp3",
+      "text": "What comes next: 6, 11, 16, 21, ___?"
+    },
+    {
+      "id": "question-s4-09ed4c18f4",
+      "character": "narrator",
+      "src": "narrator/question-s4-09ed4c18f4.mp3",
+      "text": "A shelter has 9 kittens and 5 puppies. How many more kittens than puppies?"
+    },
+    {
+      "id": "question-s5-2ce57b5822",
+      "character": "narrator",
+      "src": "narrator/question-s5-2ce57b5822.mp3",
+      "text": "A mystery number multiplied by 4 equals 28. What is the number?"
+    },
+    {
+      "id": "question-s6-47251bbe74",
+      "character": "narrator",
+      "src": "narrator/question-s6-47251bbe74.mp3",
+      "text": "How many 1/4-cup scoops make 1 full cup?"
+    },
+    {
+      "id": "question-s2-8d8beb200f",
+      "character": "narrator",
+      "src": "narrator/question-s2-8d8beb200f.mp3",
+      "text": "There are 52 shells. Sam packs half, then packs half of the remaining shells in a second box. How many shells stay out?"
+    },
+    {
+      "id": "question-x1-20db2cd36d",
+      "character": "narrator",
+      "src": "narrator/question-x1-20db2cd36d.mp3",
+      "text": "The library checked out 4, 8, 6 and 10 mystery books from Monday to Thursday. How many books were checked out in all?"
+    },
+    {
+      "id": "question-x2-72f6ea5e77",
+      "character": "narrator",
+      "src": "narrator/question-x2-72f6ea5e77.mp3",
+      "text": "The park survey found 12 birds, 7 squirrels and 5 rabbits. How many more birds than rabbits were seen?"
+    },
+    {
+      "id": "question-x3-19fa987c54",
+      "character": "narrator",
+      "src": "narrator/question-x3-19fa987c54.mp3",
+      "text": "A bag has 6 orange stones, 2 pink stones and 4 blue stones. Which color is LEAST likely to be chosen?"
+    },
+    {
+      "id": "question-x4-f80c97e624",
+      "character": "narrator",
+      "src": "narrator/question-x4-f80c97e624.mp3",
+      "text": "Which day had the most visitors to the clubhouse?"
+    },
+    {
+      "id": "question-x5-964480f1cd",
+      "character": "narrator",
+      "src": "narrator/question-x5-964480f1cd.mp3",
+      "text": "Five red cards and five blue cards are mixed together. Is picking red more likely, blue more likely, or are they equally likely?"
+    },
+    {
+      "id": "question-x6-73df3d1552",
+      "character": "narrator",
+      "src": "narrator/question-x6-73df3d1552.mp3",
+      "text": "Jo recorded 3, 6, 5 and 8 butterflies on four walks. What is the difference between the greatest and least counts?"
+    },
+    {
+      "id": "question-n1-157c694263",
+      "character": "narrator",
+      "src": "narrator/question-n1-157c694263.mp3",
+      "text": "Pip has some ribbons. After adding 7 more, she has 23. How many did she start with?"
+    },
+    {
+      "id": "question-n2-9ec544e8e2",
+      "character": "narrator",
+      "src": "narrator/question-n2-9ec544e8e2.mp3",
+      "text": "Four identical boxes contain 36 clue cards altogether. How many cards are in each box?"
+    },
+    {
+      "id": "question-n3-f1fa31f517",
+      "character": "narrator",
+      "src": "narrator/question-n3-f1fa31f517.mp3",
+      "text": "A mystery number is doubled, then 3 is added. The answer is 17. What was the number?"
+    },
+    {
+      "id": "question-n4-53d27bdd70",
+      "character": "narrator",
+      "src": "narrator/question-n4-53d27bdd70.mp3",
+      "text": "Jo sees 5 rows of mystery books with the same number in each row. There are 35 books. How many books are in a row?"
+    },
+    {
+      "id": "question-n5-1ab63aa8b3",
+      "character": "narrator",
+      "src": "narrator/question-n5-1ab63aa8b3.mp3",
+      "text": "A missing number plus 12 equals 31. What is the missing number?"
+    },
+    {
+      "id": "question-n6-baa3ebb4f8",
+      "character": "narrator",
+      "src": "narrator/question-n6-baa3ebb4f8.mp3",
+      "text": "Three friends share a total of 27 stickers equally. How many does each receive?"
+    }
+  ]
+}
