@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
-const repo=path.resolve(here,'../../..');
+const repo=path.resolve(here,'../..');
 const input=path.join(here,'voice-lines.json');
 const dest=path.join(repo,'games/curious-case-club/voice/generated');
 const endpoint=process.env.TTS_URL;
