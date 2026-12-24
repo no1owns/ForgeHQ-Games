@@ -4,3 +4,89 @@
 @media(max-width:980px){.shell{grid-template-columns:1fr}.rail{border-right:none;border-bottom:2px solid var(--ink);padding:8px 14px}.rail-head,.rail-foot{display:none}.rail nav{display:flex;gap:5px;overflow-x:auto}.rail nav button{white-space:nowrap;font-size:12px;min-height:40px;padding:8px 11px}.header-label{display:none}main{padding:20px}.question-layout{grid-template-columns:1fr}.visual{min-height:110px}.grid-visual{max-width:230px}.intro img{max-height:155px}}
 @media(max-width:600px){.brand{font-size:17px}.home-link{font-size:11px}.masthead{height:auto;min-height:60px;padding:10px}.intro{grid-template-columns:1fr}.intro img{max-height:135px;grid-row:1}.cards{grid-template-columns:1fr}.round{padding:14px}.results{grid-template-columns:repeat(2,1fr)}.answer-grid{grid-template-columns:1fr}.answer{min-height:54px}.map-list{grid-template-columns:repeat(5,minmax(0,1fr))}.actions button{font-size:14px;padding:9px 11px}.question-text{font-size:25px}.rail nav button{padding:7px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}button:hover:not(:disabled){transform:none}}
+
+/* Tablet-first refinements: iPad portrait (768/820/834) and landscape (1024/1112/1194). */
+html { -webkit-text-size-adjust: 100%; }
+button, a { -webkit-tap-highlight-color: rgba(48,43,55,.12); }
+button { touch-action: manipulation; }
+:where(button, a):focus-visible { outline: 3px solid #7354af; outline-offset: 3px; }
+.cell { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cell.paint { position: relative; }
+.cell.paint.shaded:after { content: "✓"; position:absolute; inset:0; display:grid; place-items:center; font:700 clamp(16px,2.5vw,23px)/1 Fredoka,sans-serif; color:var(--ink); }
+.cell.paint:focus-visible { z-index:2; }
+.answer { display:flex; align-items:center; gap:6px; }
+.answer small { flex:0 0 25px; }
+.report-table { min-width: 450px; }
+.round { min-width:0; }
+.question-layout>section { min-width:0; }
+.table-visual { max-width:520px; font-size:16px; }
+.table-visual th,.table-visual td { padding:10px; }
+.map-list button { min-height:52px; font-size:16px; }
+.action-group { align-items:center; }
+.action-group button { min-height:52px; }
+.grid-visual { width:min(100%,400px); gap:5px; }
+.cell { min-height:0; width:100%; aspect-ratio:1; border-radius:6px; }
+.visual { min-width:0; }
+.masthead .brand { white-space:normal; }
+@media (pointer:coarse) {
+ button { min-height:50px; }
+ .cell.paint { border-width:2.5px; }
+ .answer { min-height:76px; font-size:19px; }
+ .action-group button { min-height:54px; }
+ .map-list button { min-height:54px; }
+}
+@media (min-width:601px) and (max-width:1199px) {
+ .shell { grid-template-columns:minmax(0,1fr); }
+ .rail { border-right:0; border-bottom:2px solid var(--ink); padding:10px 20px; }
+ .rail-head,.rail-foot { display:none; }
+ .rail nav { display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin; padding:2px 0 6px; }
+ .rail nav button { flex:0 0 auto; white-space:nowrap; min-height:50px; padding:10px 16px; font-size:15px; scroll-snap-align:start; }
+ .masthead { height:65px; }
+ .header-label { display:none; }
+ main { max-width:1050px; width:100%; margin:0 auto; padding:24px clamp(20px,4vw,46px) 48px; }
+ .question-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .question-text { max-width:70ch; font-size:clamp(28px,3.5vw,36px); }
+ .visual { min-height:130px; padding:16px; }
+ .grid-visual { max-width:400px; width:min(100%,400px); }
+ .answer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+ .answer { min-height:74px; }
+ .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .intro { grid-template-columns:1.5fr .55fr; }
+ .round { padding:clamp(22px,3vw,32px); }
+ .actions { align-items:stretch; }
+ .actions .action-group:last-child { margin-left:auto; }
+ .map-list { grid-template-columns:repeat(7,minmax(0,1fr)); }
+ .table-visual { width:min(100%,520px); }
+}
+@media (min-width:601px) and (max-width:830px) {
+ .masthead { gap:14px; }
+ .brand { font-size:20px; }
+ .rail nav button { font-size:14px; padding:10px 13px; }
+ .intro { grid-template-columns:1.2fr .6fr; }
+ .question-layout { gap:8px; }
+ .grid-visual { width:min(100%,380px); }
+ .actions { gap:10px; }
+ .actions .action-group:first-child { width:100%; }
+ .actions .action-group:last-child { width:100%; display:grid; grid-template-columns:1fr 1fr; margin:0; }
+}
+@media (max-width:600px) {
+ .rail nav button { min-height:46px; }
+ .grid-visual { width:min(100%,340px); max-width:none; }
+ .visual { padding:12px; }
+ .answer { display:flex; gap:5px; min-height:62px; }
+ .map-list { grid-template-columns:repeat(5,minmax(0,1fr)); }
+ .map-list button { min-height:48px; }
+ .actions .action-group:last-child { display:grid; grid-template-columns:1fr 1fr; width:100%; }
+ .actions .action-group:last-child button { min-width:0; }
+ .table-visual { font-size:14px; }
+ .report-table { min-width:0; font-size:12px; }
+ .report-table th,.report-table td { padding:8px 4px; }
+}
+@media (orientation:landscape) and (min-width:900px) and (max-width:1199px) {
+ .question-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; }
+ .question-text { font-size:clamp(25px,2.6vw,31px); }
+ .grid-visual { width:min(100%,360px); }
+ .visual { padding:10px; }
+ .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion:reduce) { .rail nav { scroll-behavior:auto; } }
