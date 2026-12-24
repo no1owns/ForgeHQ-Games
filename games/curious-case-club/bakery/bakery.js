@@ -9,7 +9,7 @@ const LEVELS=[
 ];
 let recipes=LEVELS[0].ingredients;
 let state={phase:-1,level:0,completed:[],ingredient:0,quarters:0,mixes:0,decor:[],cakeName:''};
-try{const saved=JSON.parse(localStorage.getItem(STORE));if(saved&&saved.phase>=-1&&saved.phase<=4&&Array.isArray(saved.decor))state={...state,...saved,completed:Array.isArray(saved.completed)?saved.completed:[]}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(STORE));if(saved&&saved.phase>=-1&&saved.phase<=4&&Array.isArray(saved.decor))state={...state,...saved,completed:Array.isArray(saved.completed)?saved.completed:(saved.phase===4?[0]:[])}}catch{}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}};
 const shout=message=>{const el=document.getElementById('announce');if(el)el.textContent=message};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

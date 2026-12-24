@@ -120,12 +120,24 @@ repair:{name:"Fix the Clues",short:"Review",label:"Your missed clues",intro:"Rev
 });
 function buildQuestions(module,sessionIndex){
  const base=QUESTIONS[module]||[];
- return base.map(q=>{
-   const variants=QUESTION_VARIANTS[q.id];
-   if(!variants)return {...q};
-   const selected=variants[sessionIndex%variants.length];
-   const built={...q,...selected};
-   if(selected.visual===undefined)delete built.visual;
+ const round=Number.isInteger(sessionIndex)?sessionIndex:0;
+ const cards=base.map((question,index)=>{
+   const variants=QUESTION_VARIANTS[question.id];
+   const selected=variants?variants[round%variants.length]:{};
+   const built={...question,...selected};
+   if(variants&&selected.visual===undefined)delete built.visual;
+   if(built.kind==='choice'){
+     // Rotate the displayed answers without changing the mathematically correct choice.
+     const stride=(index*3+round+1)%4,options=built.options.slice();
+     built.options=options.map((_,i)=>options[(i+stride)%4]);
+     built.correct=(built.correct-stride+4)%4;
+   }
    return built;
  });
+ // New rounds start with unfamiliar questions rather than repeating the same order.
+ if(round>0&&cards.length>1){
+   const offset=round%cards.length;
+   return cards.slice(offset).concat(cards.slice(0,offset));
+ }
+ return cards;
 }
