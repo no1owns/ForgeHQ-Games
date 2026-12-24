@@ -291,12 +291,20 @@ function render() {
       <h1 data-line="welcome">Where’s <br>Miso?</h1>
       <p data-line="story">Miso slipped out before the pet parade. Join Jo, Sam and Pip to follow eight clues and bring her home.</p>
       ${stepButton('open','Open the case file')}</div>${photo}</div></section>
-      <div class="buttons">${action('intro',icon('play')+'Replay intro','quiet')}</div>`;
+      <div class="buttons">${action('intro',icon('play')+'Replay intro','quiet')}</div>
+      <section class="club-extras" aria-labelledby="club-extra-title">
+        <div class="club-extra-heading"><div class="label">${icon('book')} MORE TO EXPLORE</div><h2 id="club-extra-title">The clubhouse is growing!</h2><p>One story case, plus new ways to play and practise your detective maths.</p></div>
+        <div class="club-options">
+          <a class="club-tile bakery-tile" href="./bakery/"><span class="club-tile-art" aria-hidden="true">🎂</span><span class="club-tile-type">MINI-GAME 01</span><strong>Bake a Mystery Cake</strong><span>Measure, mix, bake and decorate your very own cake.</span><b>Play the mini-game ↗</b></a>
+          <a class="club-tile training-tile" href="./training/"><span class="club-tile-art" aria-hidden="true">🔎</span><span class="club-tile-type">DETECTIVE TRAINING</span><strong>Math Training Room</strong><span>Fraction puzzles, patterns, a checkup and timed challenges.</span><b>Explore four activities ↗</b></a>
+        </div><p class="club-honest">More story cases are planned. Where's Miso? is the first mystery.</p>
+      </section>`;
   } else if(step===levels.length) {
     stage.innerHTML=`<section class="case end">${photo}<h1 data-line="ending">You found Miso!</h1>
       <p data-line="home">One shake of the treat bag and a sleepy nose peeks out of a blanket. Miso hops into her carrier. Just in time for the pet parade!</p>
       <div class="label" data-line="badge">${icon('badge')}Kindhearted Detective · 8 clues</div>
-      ${stepButton('reset','Play the mystery again')}</section>`;
+      ${stepButton('reset','Play the mystery again')}</section>
+      <section class="club-extras" aria-label="Keep playing"><h2>What will you play next?</h2><div class="club-options"><a class="club-tile bakery-tile" href="./bakery/"><span class="club-tile-art">🎂</span><strong>Bake a Mystery Cake</strong><span>Measure and decorate a cake in the bakery.</span><b>Play mini-game ↗</b></a><a class="club-tile training-tile" href="./training/"><span class="club-tile-art">🔎</span><strong>Math Training Room</strong><span>Try a fraction or pattern challenge.</span><b>Enter the training room ↗</b></a></div></section>`;
   } else {
     const l=levels[step];
     stage.innerHTML=`<section class="case"><div class="row">
