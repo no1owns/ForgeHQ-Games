@@ -9,10 +9,25 @@ let data=read(), current=data.current, route='home', clock=null;
 const VOICE_PREF='ccc.training.voice.v1';
 const readVoiceSettings=()=>{try{const p=JSON.parse(localStorage.getItem(VOICE_PREF));return {enabled:p?.enabled===true,locale:p?.locale==='en-AU'?'en-AU':'en-GB'}}catch{return {enabled:false,locale:'en-GB'}}};
 let voiceSettings=readVoiceSettings();
+let audioManifest=null,recordedPlayer=null;
+const manifestReady=fetch('../voice/generated/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{audioManifest=Array.isArray(j?.clips)?j.clips:null}).catch(()=>{audioManifest=null});
+function stopRecorded(){if(recordedPlayer){recordedPlayer.pause();recordedPlayer.currentTime=0;recordedPlayer=null}}
+async function playRecorded(text){
+ await manifestReady;
+ if(!voiceSettings.enabled||voiceSettings.locale!=='en-GB')return;
+ const prompt=text.split(' Options:')[0];
+ const line=audioManifest?.find(x=>x.character==='narrator'&&x.text===prompt);
+ if(!line){announceVoice('This question has no recorded narration yet.');return}
+ stopRecorded();
+ recordedPlayer=new Audio('../voice/generated/'+line.src);
+ recordedPlayer.addEventListener('error',()=>announceVoice('Recorded narration did not load.'));
+ try{await recordedPlayer.play()}catch{announceVoice('Tap Listen to question to hear the narration.')}
+}
+
 const voiceToggle=document.getElementById('voice-toggle'), accentSelect=document.getElementById('voice-accent'), voicePreview=document.getElementById('voice-preview');
 const announceVoice=text=>{const out=document.getElementById('announce');if(out)out.textContent=text};
 const hasSpeech=()=>typeof window!=='undefined'&&'speechSynthesis'in window&&typeof SpeechSynthesisUtterance!=='undefined';
-function stopSpeaking(){if(hasSpeech())try{window.speechSynthesis.cancel()}catch{}}
+function stopSpeaking(){stopRecorded();if(hasSpeech())try{window.speechSynthesis.cancel()}catch{}}
 function selectedVoice(){
   if(!hasSpeech())return null;
   const voices=window.speechSynthesis.getVoices();
@@ -25,7 +40,7 @@ function selectedVoice(){
 }
 function voiceControlUI(){
   if(!voiceToggle||!accentSelect||!voicePreview)return;
-  const supported=hasSpeech();
+  const supported=true;
   voiceToggle.disabled=!supported;
   voiceToggle.setAttribute('aria-pressed',String(voiceSettings.enabled));
   voiceToggle.textContent=voiceSettings.enabled?'🔊 Narration on':'🔈 Narration off';
@@ -36,7 +51,9 @@ function voiceControlUI(){
 }
 function rememberVoice(){try{localStorage.setItem(VOICE_PREF,JSON.stringify(voiceSettings))}catch{};voiceControlUI()}
 function narrate(text,force=false){
-  if((!voiceSettings.enabled&&!force)||!hasSpeech())return;
+  if(!voiceSettings.enabled&&!force)return;
+  if(voiceSettings.locale==='en-GB'){stopSpeaking();playRecorded(text);return}
+  if(!hasSpeech())return;
   stopSpeaking();
   const utter=new SpeechSynthesisUtterance(text);
   const v=selectedVoice();
@@ -56,9 +73,9 @@ accentSelect?.addEventListener('change',()=>{
   voiceSettings.locale=accentSelect.value==='en-AU'?'en-AU':'en-GB';
   stopSpeaking();rememberVoice();
   announceVoice(voiceSettings.locale==='en-AU'?'Australian voice selected.':'British voice selected.');
-  if(voiceSettings.enabled)narrate('Hello detective! Let us solve a mystery together.');
+  if(voiceSettings.enabled)narrate('Welcome to the Curious Case Club. Every clue is a chance to discover something new.');
 });
-voicePreview?.addEventListener('click',()=>narrate('Hello detective! Let us solve a mystery together.'));
+voicePreview?.addEventListener('click',()=>narrate('Welcome to the Curious Case Club. Every clue is a chance to discover something new.'));
 if(hasSpeech())window.speechSynthesis.addEventListener?.('voiceschanged',voiceControlUI);
 voiceControlUI();
 const save=()=>{data.current=current;try{localStorage.setItem(STORE,JSON.stringify(data))}catch{}};

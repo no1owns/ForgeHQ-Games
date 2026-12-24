@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "notes": "Licensed original character voices. British narrator bf_emma and Pip bf_isabella.",
+  "lines": [
+    {
+      "id": "welcome",
+      "character": "narrator",
+      "text": "Welcome to the Curious Case Club. Every clue is a chance to discover something new."
+    },
+    {
+      "id": "bakery-welcome",
+      "character": "pip",
+      "text": "Welcome to my bakery, detective! Choose a recipe and we can make something wonderful."
+    },
+    {
+      "id": "bakery-measure",
+      "character": "pip",
+      "text": "Let's measure carefully. Try different scoops to get the exact amount for our recipe."
+    },
+    {
+      "id": "bakery-mix",
+      "character": "pip",
+      "text": "All our ingredients are in the bowl. Let's give the batter five good stirs."
+    },
+    {
+      "id": "bakery-pour",
+      "character": "pip",
+      "text": "Now the batter goes into a plain cake pan. There's no icing yet!"
+    },
+    {
+      "id": "bakery-oven",
+      "character": "pip",
+      "text": "Choose the correct baking time, then watch the batter rise in the oven."
+    },
+    {
+      "id": "bakery-baked",
+      "character": "pip",
+      "text": "Look at that! The cake has risen and turned golden. Now it's time for icing."
+    },
+    {
+      "id": "bakery-frost",
+      "character": "pip",
+      "text": "Which frosting would you like? Strawberry, vanilla, or chocolate?"
+    },
+    {
+      "id": "bakery-decorate",
+      "character": "pip",
+      "text": "Now for my favourite part. Decorate your cake however you like."
+    },
+    {
+      "id": "bakery-finished",
+      "character": "pip",
+      "text": "You did it, detective! You measured, mixed, baked, and decorated a wonderful cake."
+    }
+  ]
+}
