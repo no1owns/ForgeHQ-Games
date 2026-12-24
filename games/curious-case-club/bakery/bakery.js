@@ -11,6 +11,35 @@ let recipes=LEVELS[0].ingredients;
 let state={version:2,phase:-1,level:0,completed:[],ingredient:0,quarters:0,mixes:0,decor:[],frosting:'',ovenDone:false};
 try{const saved=JSON.parse(localStorage.getItem(STORE));if(saved&&saved.phase>=-1&&saved.phase<=6&&Array.isArray(saved.decor)){const phase=saved.version===2?saved.phase:saved.phase===2?3:saved.phase===3?5:saved.phase===4?6:saved.phase;state={...state,...saved,version:2,phase,frosting:saved.frosting||(phase>=5?'pink':''),ovenDone:phase>=4,completed:Array.isArray(saved.completed)?saved.completed:(saved.phase===4?[0]:[])}}}catch{}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}};
+const VOICE_PREF='ccc.training.voice.v1';
+const voiceToggle=document.getElementById('voice-toggle');
+let voiceEnabled=false,voicePlayer=null,voiceManifest=null;
+try{voiceEnabled=JSON.parse(localStorage.getItem(VOICE_PREF))?.enabled===true}catch{}
+function updateVoiceButton(){if(!voiceToggle)return;voiceToggle.textContent=voiceEnabled?'🔊 Voice on':'🔇 Voice off';voiceToggle.setAttribute('aria-pressed',String(voiceEnabled));voiceToggle.setAttribute('aria-label',voiceEnabled?'Turn bakery narration off':'Turn bakery narration on')}
+async function loadVoiceManifest(){try{const response=await fetch('../voice/generated/manifest.json',{cache:'no-cache'});if(response.ok){const json=await response.json();if(Array.isArray(json.clips))voiceManifest=json.clips}}catch{}}
+const manifestReady=loadVoiceManifest();
+function stopVoice(){if(voicePlayer){voicePlayer.pause();voicePlayer.currentTime=0;voicePlayer=null}}
+async function voiceLine(id){
+ if(!voiceEnabled)return;
+ await manifestReady;
+ if(!voiceEnabled)return;
+ const line=voiceManifest?.find(x=>x.id===id&&x.character==='pip');
+ if(!line){shout('This voice clip is not available yet.');return}
+ stopVoice();
+ const player=new Audio('../voice/generated/'+line.src);
+ voicePlayer=player;
+ player.addEventListener('error',()=>shout('Narration could not be loaded.'));
+ player.play().catch(()=>shout('Tap the voice button again to hear Pip.'));
+}
+voiceToggle?.addEventListener('click',async()=>{
+ voiceEnabled=!voiceEnabled;
+ try{const current=JSON.parse(localStorage.getItem(VOICE_PREF)||'{}');localStorage.setItem(VOICE_PREF,JSON.stringify({...current,enabled:voiceEnabled,locale:'en-GB'}))}catch{}
+ updateVoiceButton();
+ if(!voiceEnabled){stopVoice();return}
+ await voiceLine(state.phase===0?'bakery-measure':state.phase===1?'bakery-mix':state.phase===2?'bakery-pour':state.phase===3?'bakery-oven':state.phase===4?'bakery-frost':state.phase>=5?'bakery-decorate':'bakery-welcome');
+});
+updateVoiceButton();
+
 const shout=message=>{const el=document.getElementById('announce');if(el)el.textContent=message};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mark(){progress.querySelectorAll('span').forEach((el,i)=>{el.classList.toggle('current',i===state.phase);el.classList.toggle('complete',i<state.phase)})}
@@ -28,20 +57,20 @@ const decorations=[['🍓','Strawberry'],['🫐','Blueberry'],['🌸','Flower'],
 function cake(){const coords=[[50,27],[32,37],[68,37],[43,50],[60,50],[24,56],[75,56],[50,42],[35,19],[65,19]];return '<div class="cake" aria-label="Your decorated cake"><div class="cake-top"></div><div class="cake-body"></div>'+(state.frosting?'<div class="cake-icing '+state.frosting+'"></div>':'')+'<div class="cake-plate"></div>'+state.decor.map((d,i)=>'<span class="decoration" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%">'+esc(d)+'</span>').join('')+'</div>'}
 function decorate(){const done=state.phase===6;if(done){game.innerHTML='<div class="finished"><div class="eyebrow">CASE SOLVED · BAKERY</div><h2>What a wonderful cake!</h2>'+cake()+'<p>You measured, mixed, baked and decorated your own creation.</p><span class="badge">✳ Master Baker Detective</span><div class="step-actions" style="justify-content:center"><button data-action="restart">Bake this cake again</button><button class="primary" data-action="choose-level">Choose next recipe →</button><a href="../" class="primary" style="border-radius:12px;padding:13px 20px">Clubhouse ↗</a></div></div>';return}game.innerHTML='<div class="eyebrow">STEP 6 · DECORATE</div><h2>Make it your own!</h2><p class="section-lead">Choose up to ten decorations. There are no wrong creative choices. What would Pip put on this cake?</p><div class="cake-wrap">'+cake()+'<div><h3>Decorating tray</h3><div class="decoration-options">'+decorations.map(([emoji,label],i)=>'<button class="decor-choice" data-action="decorate" data-choice="'+i+'" '+(state.decor.length>=10?'disabled':'')+'>'+emoji+'<span>'+label+'</span></button>').join('')+'</div><div class="step-actions"><button data-action="undo" '+(!state.decor.length?'disabled':'')+'>Undo last</button><button class="primary" data-action="finish" '+(!state.decor.length?'disabled':'')+'>Show Pip the cake →</button></div><p class="feedback">'+state.decor.length+' of 10 decorations added</p></div></div>'}
 game.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;const action=b.dataset.action;
-if(action==='pick-level'){const i=Number(b.dataset.level);if(i>=0&&i<LEVELS.length&&(i===0||state.completed.includes(i-1)||state.completed.includes(i))){state.level=i;state.phase=0;state.ingredient=0;state.quarters=0;state.mixes=0;state.decor=[];state.frosting='';state.ovenDone=false;persist();render()}return}
+if(action==='pick-level'){const i=Number(b.dataset.level);if(i>=0&&i<LEVELS.length&&(i===0||state.completed.includes(i-1)||state.completed.includes(i))){state.level=i;state.phase=0;state.ingredient=0;state.quarters=0;state.mixes=0;state.decor=[];state.frosting='';state.ovenDone=false;persist();render();voiceLine('bakery-measure')}return}
 if(action==='choose-level'){state.phase=-1;persist();render();return}
 if(action==='scoop'){const size=Number(b.dataset.size),target=recipes[state.ingredient].target;if(state.quarters+size>target){game.querySelector('#feedback').textContent='Too much! Try a smaller scoop or empty the bowl.';shout('Try a smaller scoop.');return}state.quarters+=size;persist();measure();if(state.quarters===target){game.querySelector('#feedback').textContent='Perfect measure!';shout('Perfect measure!')}}
 if(action==='empty'){state.quarters=0;persist();measure()}
-if(action==='measure-next'&&state.quarters===recipes[state.ingredient].target){state.ingredient++;state.quarters=0;if(state.ingredient===recipes.length)state.phase=1;persist();render()}
+if(action==='measure-next'&&state.quarters===recipes[state.ingredient].target){state.ingredient++;state.quarters=0;if(state.ingredient===recipes.length)state.phase=1;persist();render();if(state.phase===1)voiceLine('bakery-mix')}
 if(action==='mix'){state.mixes=Math.min(5,state.mixes+1);persist();mix();if(state.mixes===5)shout('Batter mixed. Ready to bake!')}
-if(action==='to-pour'&&state.mixes>=5){state.phase=2;persist();render()}
-if(action==='to-bake'&&state.phase===2){state.phase=3;persist();render()}
+if(action==='to-pour'&&state.mixes>=5){state.phase=2;persist();render();voiceLine('bakery-pour')}
+if(action==='to-bake'&&state.phase===2){state.phase=3;persist();render();voiceLine('bakery-oven')}
 if(action==='bake'){const value=Number(b.dataset.minutes);const o=LEVELS[state.level].oven;if(value!==o.answer){document.getElementById('feedback').textContent='Not quite. Try adding the minutes in the recipe clue.';shout('Try again with the recipe clue.');return}game.querySelectorAll('[data-action="bake"]').forEach(el=>el.disabled=true);const oven=document.getElementById('oven-window');oven.classList.add('baking');oven.setAttribute('aria-label','Cake batter rising and turning golden in the oven');document.getElementById('feedback').textContent='Watch the batter rise...';window.setTimeout(()=>{if(state.phase!==3)return;const visible=document.getElementById('oven-window');if(!visible)return;visible.classList.add('baked');visible.setAttribute('aria-label','A plain golden baked cake with no frosting');document.getElementById('feedback').textContent='The cake is golden, plain and ready for frosting!';const next=document.createElement('button');next.className='primary';next.textContent='Take the plain cake out →';next.dataset.action='to-frost';b.parentElement.append(next)},2900)}
-if(action==='to-frost'){state.phase=4;state.ovenDone=true;persist();render()}
-if(action==='choose-frosting'){const c=b.dataset.color;if(['pink','vanilla','cocoa'].includes(c)){state.frosting=c;state.phase=5;persist();render()}}
+if(action==='to-frost'){state.phase=4;state.ovenDone=true;persist();render();voiceLine('bakery-baked')}
+if(action==='choose-frosting'){const c=b.dataset.color;if(['pink','vanilla','cocoa'].includes(c)){state.frosting=c;state.phase=5;persist();render();voiceLine('bakery-decorate')}}
 if(action==='decorate'){const choice=decorations[Number(b.dataset.choice)];if(choice&&state.decor.length<10){state.decor.push(choice[0]);persist();render()}}
 if(action==='undo'){state.decor.pop();persist();render()}
-if(action==='finish'&&state.decor.length){state.phase=6;if(!state.completed.includes(state.level))state.completed.push(state.level);persist();render()}
+if(action==='finish'&&state.decor.length){state.phase=6;if(!state.completed.includes(state.level))state.completed.push(state.level);persist();render();voiceLine('bakery-finished')}
 if(action==='restart'){state={...state,phase:0,ingredient:0,quarters:0,mixes:0,decor:[],frosting:'',ovenDone:false};persist();render()}
 });
 render();
