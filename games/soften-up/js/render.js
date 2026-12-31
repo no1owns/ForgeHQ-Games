@@ -2,45 +2,72 @@
 // shapes here (tree/bench/crate/stall) are reusable building blocks; WHERE
 // they're placed, and the rest of a specific scene's layout, is level
 // knowledge (see levels/gathering.js's scenery function).
-import {drawCarried} from './interiors.js?v=6.8';
-import { ctx as g } from './canvas.js?v=6.8';
-import { W, H, ink, paper, sage, clay } from './constants.js?v=6.8';
-import {view,scale} from './camera.js?v=6.8';
-import { idleMotionScale } from './motion.js?v=6.8';
+import {drawCarried} from './interiors.js?v=6.9';
+import { ctx as worldContext } from './canvas.js?v=6.9';
+import { W, H, ink, paper, sage, clay } from './constants.js?v=6.9';
+import {view,scale} from './camera.js?v=6.9';
+import { idleMotionScale } from './motion.js?v=6.9';
 
-export function line(points, color = ink, width = 1.7) {
-  g.beginPath();
-  g.strokeStyle = color;
-  g.lineWidth = width;
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-  points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.stroke();
+// Drawn ink: quiet, slightly bowed contours, one fine offset pen pass,
+// and open paper. No random noise: marks stay attached to moving objects.
+let g=worldContext;
+const TAU=Math.PI*2;
+const isInk=c=>c===ink||c==='#302f29';
+const wave=n=>Math.sin(n*1.73);
+function stroke(color,width){
+ g.strokeStyle=color;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';g.stroke();
 }
-
-export function oval(x, y, rx, ry, fill = paper, stroke = ink, width = 1.6) {
-  g.beginPath();
-  g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  if (fill) {
-    g.fillStyle = fill;
-    g.fill();
-  }
-  if (stroke) {
-    g.strokeStyle = stroke;
-    g.lineWidth = width;
-    g.stroke();
-  }
+function contour(points,closed=false){
+ g.beginPath();
+ if(!points.length)return;
+ g.moveTo(...points[0]);
+ for(let i=1;i<points.length+(closed?1:0);i++){
+  const [ax,ay]=points[i-1], [bx,by]=points[i%points.length],dx=bx-ax,dy=by-ay;
+  const l=Math.hypot(dx,dy);
+  if(l<5){g.lineTo(bx,by);continue;}
+  const bow=Math.min(3.1,l*.047)*wave(ax*.19+ay*.13+bx*.07+by*.17);
+  g.quadraticCurveTo((ax+bx)/2-dy/l*bow,(ay+by)/2+dx/l*bow,bx,by);
+ }
+ if(closed)g.closePath();
 }
-
-export function poly(points, fill = paper, stroke = ink, width = 1.8) {
-  g.beginPath();
-  points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.closePath();
-  g.fillStyle = fill;
-  g.fill();
-  if(stroke){g.strokeStyle = stroke;
-  g.lineWidth = width;
-  g.stroke();}
+function echo(points,color,width){
+ if(!isInk(color)||width<1.05||g.getLineDash().length)return;
+ // A fine, incomplete second pass, like the pencil/pen trace in the duck study.
+ for(let i=1;i<points.length;i++){
+  const [ax,ay]=points[i-1], [bx,by]=points[i],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);
+  if(L<18)continue;
+  const sign=wave(ax*.13+by*.23)>0?1:-1, nx=-dy/L*sign,ny=dx/L*sign;
+  g.beginPath();g.moveTo(ax+dx*.12+nx*.55,ay+dy*.12+ny*.55);
+  g.quadraticCurveTo(ax+dx*.5+nx*1.55,ay+dy*.5+ny*1.55,ax+dx*.85+nx*.75,ay+dy*.85+ny*.75);
+  stroke('#39352d92',Math.min(.52,width*.28));
+ }
+}
+export function line(points,color=ink,width=1.7){
+ if(points.length<2)return;
+ contour(points);stroke(color,isInk(color)?width*1.1:width);echo(points,color,width);
+}
+export function oval(x,y,rx,ry,fill=paper,outline=ink,width=1.6){
+ g.beginPath();
+ // Flat shadows and interactive rings keep their original geometry.
+ if(!outline||!isInk(outline)||Math.min(rx,ry)<3||g.getLineDash().length){
+  g.ellipse(x,y,rx,ry,0,0,TAU);
+ }else{
+  const e=Math.min(.9,rx*.06),f=Math.min(.7,ry*.06);
+  g.moveTo(x-rx,y+f);g.bezierCurveTo(x-rx-e,y-ry*.57,x-rx*.51,y-ry-f,x+e,y-ry);
+  g.bezierCurveTo(x+rx*.61,y-ry+f,x+rx+e,y-ry*.52,x+rx,y);
+  g.bezierCurveTo(x+rx-e,y+ry*.64,x+rx*.48,y+ry+f,x,y+ry);
+  g.bezierCurveTo(x-rx*.55,y+ry-f,x-rx+e,y+ry*.48,x-rx,y+f);g.closePath();
+ }
+ if(fill){g.fillStyle=fill;g.fill();}
+ if(outline){stroke(outline,isInk(outline)?width*1.1:width);}
+ if(isInk(outline)&&width>=1.2&&Math.min(rx,ry)>10&&!g.getLineDash().length){
+  g.beginPath();g.moveTo(x-rx*.85,y-ry*.45);g.bezierCurveTo(x-rx*.52,y-ry*1.01,x+rx*.37,y-ry*1.04,x+rx*.79,y-ry*.57);stroke('#39352d85',.48);
+ }
+}
+export function poly(points,fill=paper,outline=ink,width=1.8){
+ contour(points,true);
+ if(fill){g.fillStyle=fill;g.fill();}
+ if(outline){stroke(outline,isInk(outline)?width*1.12:width);echo([...points,points[0]],outline,width);}
 }
 
 export function tree(x, y, s) {
@@ -51,32 +78,24 @@ export function tree(x, y, s) {
   poly([[-6, 0], [-9, -55], [0, -64], [7, -48], [6, 0]]);
   line([[-3, -4], [-5, -42], [-18, -58]]);
   line([[3, -17], [3, -43], [20, -62]]);
-  g.beginPath();
-  for (let i = 0; i <= 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
-    const r = 1 + 0.12 * Math.sin(i * 2.7) + 0.07 * Math.cos(i * 4.1);
-    const xx = Math.cos(a) * 43 * r;
-    const yy = -70 + Math.sin(a) * 34 * r;
-    i ? g.lineTo(xx, yy) : g.moveTo(xx, yy);
+  // A single loose silhouette, with overlapping lobes instead of a sawtooth.
+  g.save();g.translate(0,-70);g.scale(1+.08*wave(x),1+.09*wave(y));g.translate(0,70);
+  g.beginPath();g.moveTo(-39,-62);
+  g.bezierCurveTo(-56,-79,-41,-94,-27,-95);
+  g.bezierCurveTo(-28,-111,-4,-113,7,-101);
+  g.bezierCurveTo(21,-113,45,-98,41,-84);
+  g.bezierCurveTo(56,-71,44,-52,31,-49);
+  g.bezierCurveTo(19,-39,7,-42,-2,-48);
+  g.bezierCurveTo(-19,-39,-39,-46,-39,-62);g.closePath();
+  g.fillStyle='#e9eadb';g.fill();stroke(ink,2.1);
+  g.beginPath();g.moveTo(-40,-68);g.bezierCurveTo(-49,-87,-34,-98,-26,-97);
+  g.moveTo(9,-103);g.bezierCurveTo(24,-110,43,-96,43,-84);stroke('#3b362d8c',.6);
+  for(const [x,y,r] of [[-27,-77,8],[-12,-91,6],[15,-78,9],[29,-63,6],[-10,-61,7],[4,-53,5]]){
+   g.beginPath();g.moveTo(x-r,y);g.quadraticCurveTo(x,y-r*.85,x+r,y-1);stroke('#5c5948',.9);
+   g.beginPath();g.moveTo(x-r*.45,y+3);g.quadraticCurveTo(x,y+1,x+r*.4,y+3);stroke('#77705b80',.55);
   }
-  g.closePath();
-  g.fillStyle = '#e4e6d5';
-  g.fill();
-  g.strokeStyle = ink;
-  g.lineWidth = 2;
-  g.stroke();
-  for (let i = 0; i < 24; i++) {
-    const a = i * 2.4, r = 8 + (i % 6) * 5;
-    const xx = Math.cos(a) * r, yy = -70 + Math.sin(a) * r * 0.75;
-    line([[xx - 3, yy], [xx, yy + 4], [xx + 4, yy]], ink, 1);
-  }
-  // Interior hatching for canopy depth, closer to the approved title art's
-  // density — a sparser ring of ticks nested inside the outer foliage edge.
-  for (let i = 0; i < 14; i++) {
-    const a = i * 2.9 + 0.6, r = 4 + (i % 4) * 4;
-    const xx = Math.cos(a) * r, yy = -70 + Math.sin(a) * r * 0.7;
-    line([[xx - 2, yy], [xx + 2, yy + 2.5]], '#4a4940aa', 0.9);
-  }
+  g.restore();
+  line([[-5,-6],[-7,-24],[-5,-43]],ink,.8);
   g.restore();
 }
 
@@ -86,6 +105,9 @@ export function bench(x, y) {
   for (let i = 0; i < 3; i++) line([[x - 45, y - 41 + i * 5], [x + 26, y - 57 + i * 5]], ink, 1);
   line([[x - 34, y - 12], [x - 34, y + 6], [x - 39, y + 7]]);
   line([[x + 43, y - 30], [x + 43, y - 11], [x + 37, y - 10]]);
+  line([[x-38,y-24],[x-5,y-31],[x+22,y-36]],ink,.65);
+  line([[x-27,y-17],[x+5,y-24],[x+29,y-30]],'#625847',.6);
+  for(const dx of [-41,23])oval(x+dx,y-36-(dx+41)*.22,1.1,.9,null,ink,.65);
 }
 
 export function crate(x, y, solved) {
@@ -95,20 +117,57 @@ export function crate(x, y, solved) {
   poly([[x, y - 3], [x + 31, y - 18], [x + 31, y + 12], [x, y + 28]], fill);
   line([[x - 23, y - 12], [x - 4, y + 20]]);
   line([[x + 4, y + 20], [x + 26, y - 12]]);
+  for(let i=0;i<3;i++){
+   line([[x-24,y-6+i*6],[x-6,y+4+i*6]],'#706956',.65);
+   line([[x+8,y+1+i*6],[x+25,y-7+i*6]],'#706956',.65);
+  }
+  line([[x-18,y-20],[x+3,y-28],[x+15,y-22]],ink,.6);
 }
 
 // A small swimming duck — purely decorative, autonomous (the level drives
 // its position each frame; this just draws it at whatever point it's
 // reached). `heading` in radians points the bill the way it's travelling.
-export function duck(x,y,heading,bob){
- g.save();g.translate(x,y+bob);g.scale(Math.cos(heading)<0?-1:1,1);
- // A floating duck: tapered tail, broad breast, connected neck and folded wing.
- g.beginPath();g.moveTo(-22,-5);g.quadraticCurveTo(-15,-1,-12,-5);g.bezierCurveTo(-6,-9,3,-8,8,-5);g.quadraticCurveTo(11,-9,10,-15);g.bezierCurveTo(8,-23,17,-27,23,-21);g.quadraticCurveTo(29,-16,23,-11);g.quadraticCurveTo(20,-7,22,-2);g.bezierCurveTo(18,8,-7,12,-18,2);g.closePath();g.fillStyle=paper;g.fill();g.strokeStyle=ink;g.lineWidth=1.25;g.stroke();
- poly([[24,-18],[32,-16],[31,-13],[23,-13]],'#c6ad79',ink,.8);
- oval(20,-19,1.15,1.15,ink,null);
- g.beginPath();g.moveTo(9,-3);g.bezierCurveTo(0,-7,-11,-3,-16,1);g.quadraticCurveTo(-3,7,7,2);g.strokeStyle=ink;g.lineWidth=1;g.stroke();
- for(let i=0;i<4;i++)line([[-11+i*3,1],[-6+i*3,3]],'#857b66',.65);
- line([[26,-15],[30,-15]],ink,.55);g.restore();
+export function duck(x,y,heading,bob=0){
+ g.save();g.translate(x,y+bob);g.scale(Math.cos(heading)<0?.82:-.82,.82);
+ // Hand-traced interpretation of Ayo's duck study: upright rounded head,
+ // broad tapered bill, neck band, folded wing and an upturned tail.
+ g.beginPath();g.moveTo(-15,-24);
+ g.bezierCurveTo(-11,-34,5,-35,11,-26);
+ g.bezierCurveTo(16,-18,8,-9,6,-4);
+ g.bezierCurveTo(17,-8,29,-9,35,-3);
+ g.quadraticCurveTo(42,2,46,-8);
+ g.bezierCurveTo(44,8,36,15,23,17);
+ g.bezierCurveTo(5,21,-12,18,-19,8);
+ g.bezierCurveTo(-24,1,-14,-8,-14,-13);
+ g.quadraticCurveTo(-14,-20,-15,-24);g.closePath();
+ g.fillStyle=paper;g.fill();stroke(ink,1.85);
+ g.beginPath();g.moveTo(-15,-25);g.bezierCurveTo(-26,-20,-33,-23,-34,-21);
+ g.bezierCurveTo(-29,-16,-21,-12,-15,-13);g.quadraticCurveTo(-12,-14,-15,-25);g.closePath();
+ g.fillStyle='#eee7d4';g.fill();stroke(ink,2);
+ oval(-7,-24,1.45,1.45,paper,ink,1);
+ g.beginPath();g.moveTo(-14,-10);g.quadraticCurveTo(-4,-8,8,-9);
+ g.moveTo(-15,-6);g.quadraticCurveTo(-5,-4,6,-5);stroke(ink,1.65);
+ g.beginPath();g.moveTo(-9,9);g.bezierCurveTo(-12,17,12,16,28,10);
+ g.moveTo(5,1);g.bezierCurveTo(14,-3,20,-1,24,2);
+ g.moveTo(34,7);g.quadraticCurveTo(42,4,44,-4);stroke(ink,1.65);
+ // Fine, shorter echo contours give the impression of pen pressure.
+ g.beginPath();g.moveTo(-13,-25);g.bezierCurveTo(-7,-34,5,-32,10,-25);
+ g.moveTo(6,-3);g.bezierCurveTo(4,3,6,5,9,6);
+ g.moveTo(7,1);g.quadraticCurveTo(16,-3,23,2);
+ g.moveTo(-17,-1);g.quadraticCurveTo(-20,3,-17,7);stroke('#39352d',.55);
+ g.restore();
+}
+
+// Tall flexible reeds and blunt cattail heads from the same study.
+export function reeds(x,y,s=1,variant=0){
+ g.save();g.translate(x,y);g.scale(s,s);
+ for(let i=0;i<6;i++){
+  const xx=(i-2.5)*6,hh=18+((i*17+variant*13)%27),bend=wave(i+variant)*7;
+  g.beginPath();g.moveTo(xx,0);g.bezierCurveTo(xx+bend*.5,-hh*.3,xx+bend,-hh*.72,xx+bend,-hh);stroke(ink,i%3===0?1.25:.78);
+  if(i%3===1){g.beginPath();g.moveTo(xx+1.5,-1);g.quadraticCurveTo(xx+bend+2,-hh*.55,xx+bend+1.5,-hh*.86);stroke('#5b5546',.45);}
+  if(i%3===0){g.beginPath();g.moveTo(xx+bend-1.8,-hh+4);g.quadraticCurveTo(xx+bend-2.6,-hh-4,xx+bend-1,-hh-8);g.quadraticCurveTo(xx+bend+2.5,-hh-10,xx+bend+2.1,-hh-4);g.lineTo(xx+bend+1.8,-hh+3);g.quadraticCurveTo(xx+bend,-hh+6,xx+bend-1.8,-hh+4);g.closePath();g.fillStyle=paper;g.fill();stroke(ink,1.25);}
+ }
+ g.restore();
 }
 
 // A gentle expanding ripple behind a swimming duck.
@@ -174,6 +233,12 @@ export function stall(x, y, second, solved) {
   line([[57, -25], [57, -88]]);
   poly([[-65, -87], [35, -112], [70, -87], [-30, -61]], paper);
   for (let i = 0; i < 5; i++) line([[-61 + i * 20, -87 - i * 5], [-26 + i * 20, -64 - i * 5]], ink, 1.2);
+  for(let i=0;i<6;i++){const xx=-27+i*15,yy=5-i*3.8;
+   line([[xx,yy],[xx+.5,yy+27]],'#746c5b',.72);
+   if(i%2===0)line([[xx+3,yy+10],[xx+2.5,yy+21]],'#746c5b80',.48);
+  }
+  line([[-34,5],[9,-5],[59,-18]],ink,.65);
+  g.beginPath();g.moveTo(-65,-87);g.quadraticCurveTo(-35,-93,-9,-100);stroke('#39352d99',.55);
   g.restore();
 }
 
@@ -211,7 +276,12 @@ export function person(p,state){
   line([[foot,feet],[foot+side*2.8,feet]],ink,2.2);
  }
  const bottom=c.skirt?w+2:w-1;
- poly([[-2.5,chin-1],[-w,shoulder],[-bottom,hem],[bottom,hem],[w,shoulder],[2.5,chin-1]],c.top,ink,1);
+ g.beginPath();g.moveTo(-2.5,chin-1);g.quadraticCurveTo(-4,-14,-w,shoulder);
+ g.quadraticCurveTo(-w-.8,-6,-bottom,hem);g.quadraticCurveTo(0,hem+1.1,bottom,hem);
+ g.quadraticCurveTo(w+.7,-8,w,shoulder);g.quadraticCurveTo(5,-14,2.5,chin-1);g.closePath();
+ g.fillStyle=c.top;g.fill();stroke(ink,1.25);
+ line([[-bottom+1.4,hem-1.5],[-2,hem-.7]],'#5d5446',.5);
+ line([[-w+2,-10],[-w+2.5,-5]],ink,.65);
  if(c.apron)poly([[-4,-10],[4,-10],[5,hem],[-5,hem]],'#efe4cc',ink,.7);
  for(const side of [-1,1]){
   const waving=side===1&&p.role==='helper'&&!state.done[1];
@@ -225,47 +295,34 @@ export function person(p,state){
  // Hair behind the face, then a small unoutlined neck and light face contour.
  if(['long','bob'].includes(c.style))oval(0,headY+3,7.7,c.style==='long'?12:8.8,c.hair,ink,.7);
  oval(0,chin+2,2.5,3,c.skin,null);
- oval(0,headY,6.2,7.2,c.skin,null);
+ oval(0,headY,6.2,7.2,c.skin,ink,.8);
  // An open cheek contour avoids a dark beard-like outline below the smile.
- g.beginPath();g.moveTo(-5.9,headY-1);g.quadraticCurveTo(-6.1,headY+3,-3.6,headY+5.6);g.moveTo(5.9,headY-1);g.quadraticCurveTo(6.1,headY+3,3.6,headY+5.6);g.strokeStyle='#96785f';g.lineWidth=.6;g.stroke();
+ g.beginPath();g.moveTo(-5.9,headY-1);g.quadraticCurveTo(-6.1,headY+3,-3.6,headY+5.6);g.moveTo(5.9,headY-1);g.quadraticCurveTo(6.1,headY+3,3.6,headY+5.6);g.strokeStyle=ink;g.lineWidth=.6;g.stroke();
  g.beginPath();g.moveTo(-6.1,headY-1);
  g.quadraticCurveTo(-7.2,headY-9,0,headY-8);
  g.quadraticCurveTo(7.4,headY-9,6.2,headY-1);
  g.quadraticCurveTo(c.style==='side'?1:-2,headY-6,-6.1,headY-1);
  g.fillStyle=c.hair;g.fill();
+ // A few paper-coloured pen gaps, rather than a perfectly solid cap of hair.
+ g.beginPath();g.moveTo(-4.7,headY-4.7);g.quadraticCurveTo(-2.5,headY-7,1,headY-6.8);
+ g.moveTo(2.2,headY-6.5);g.quadraticCurveTo(4.2,headY-6,5,headY-4.1);stroke('#f7f5edaa',.48);
  if(c.style==='bun')oval(3,headY-9,3.5,3.3,c.hair,ink,.65);
  if(c.style==='puffs'){oval(-6,headY-6,3.6,3.5,c.hair,ink,.6);oval(6,headY-6,3.6,3.5,c.hair,ink,.6);}
  if(c.style==='curl')for(const x of [-4,0,4])oval(x,headY-7,2.6,2.7,c.hair,null);
  if(c.style==='cap'){oval(0,headY-6,7.5,3.8,sage,ink,.7);line([[-7,headY-5],[8,headY-5]],ink,1.3);}
- oval(-2.3,headY-.5,.65,.8,ink,null);oval(2.3,headY-.5,.65,.8,ink,null);
+ oval(-2.3,headY-.5,.63,.73,paper,ink,.77);oval(2.3,headY-.5,.63,.73,paper,ink,.77);
  // The mouth sits well above the chin, never touching the face outline.
- g.beginPath();g.moveTo(-1.6,headY+2.7);g.quadraticCurveTo(0,headY+4,1.6,headY+2.7);g.strokeStyle='#7b5141';g.lineWidth=.65;g.stroke();
+ g.beginPath();g.moveTo(-1.6,headY+2.7);g.quadraticCurveTo(0,headY+4,1.6,headY+2.7);stroke(ink,.75);
  if(c.glasses){oval(-2.6,headY-.5,2.2,1.8,null,ink,.55);oval(2.6,headY-.5,2.2,1.8,null,ink,.55);line([[-.4,headY-.5],[.4,headY-.5]],ink,.55);}
  g.restore();
  if(player){g.fillStyle=ink;g.font='10px system-ui';g.textAlign='center';g.fillText(state.playerName||'YOU',p.x,p.y+21);}
 }
 
 export function avatarPreview(canvas,key){
- const c=cast[key]||cast.Lee,ctx=canvas.getContext('2d');
- // Origin sits near the BOTTOM of the canvas (92, not the vertical middle)
- // because every character's feet anchor at local y=0 regardless of height,
- // while heads extend upward by `c.height` — the tallest cast member (Kai,
- // height 1.1) needs headroom above the midpoint or his head draws above
- // y=0 and is clipped off the canvas entirely. Canvas is 80x100 (not 80x92)
- // for the same reason: a few extra px of headroom for every build.
- ctx.clearRect(0,0,80,100);ctx.save();ctx.translate(40,92);ctx.scale(1.5,1.5);
- ctx.strokeStyle=ink;ctx.lineWidth=.9;ctx.lineJoin='round';ctx.lineCap='round';
- const shape=(pts,color)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.stroke();};
- const ellipse=(x,y,rx,ry,color)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();};
- ctx.scale(c.height,c.height);shape([[-5,-15],[-5,0],[-1,0],[0,-13],[2,0],[6,0],[5,-15]],'#8e897a');
- shape([[-3,-35],[-c.width,-29],[-c.width,-13],[c.width,-13],[c.width,-29],[3,-35]],c.top);
- if(c.style==='long'||c.style==='bob')ellipse(0,-41,8,c.style==='long'?12:9,c.hair);
- ellipse(0,-42,6.5,7.4,c.skin);ellipse(0,-47,6.8,4,c.hair);
- if(c.style==='puffs'){ellipse(-7,-47,3.5,3.5,c.hair);ellipse(7,-47,3.5,3.5,c.hair);}
- if(c.style==='bun')ellipse(3,-51,3.5,3.5,c.hair);
- if(c.style==='cap')ellipse(0,-48,8,3,sage);
- ellipse(-2.4,-42,.65,.8,ink);ellipse(2.4,-42,.65,.8,ink);
- ctx.beginPath();ctx.moveTo(-1.7,-39);ctx.quadraticCurveTo(0,-37.8,1.7,-39);ctx.stroke();ctx.restore();
+ const previous=g,ctx=canvas.getContext('2d');
+ ctx.clearRect(0,0,80,100);ctx.save();ctx.translate(40,90);ctx.scale(1.52,1.52);
+ try{g=ctx;person({name:key,x:0,y:0,walk:0,phase:0},{player:null,invited:[],done:[true,true,true],clock:0});}
+ finally{g=previous;ctx.restore();}
 }
 // `level.scenery`(state)` draws everything in world space behind the
 // characters (ground, path, props) using the primitives above.
@@ -284,7 +341,7 @@ export function drawCover(state){
  oval(pond.x,pond.y,pond.rx+5,pond.ry+5,'#e2e6d4','#a6ac90',1);
  oval(pond.x,pond.y,pond.rx,pond.ry,'#d6e2dc','#8d9d89',1.3);
  for(let i=0;i<5;i++)line([[pond.x-pond.rx*.6+i*pond.rx*.25,pond.y+12*Math.sin(i)],[pond.x-pond.rx*.6+i*pond.rx*.25+12,pond.y+12*Math.sin(i)-1]],'#8d9d89',.8);
- duck(pond.x-17,pond.y-7,0,0);g.save();g.translate(pond.x+35,pond.y+12);g.scale(.68,.68);duck(0,0,Math.PI,0);g.restore();
+ reeds(pond.x-pond.rx*.72,pond.y-pond.ry*.57,.85,1);reeds(pond.x+pond.rx*.4,pond.y-pond.ry*.7,.78,3);duck(pond.x-17,pond.y-7,0,0);g.save();g.translate(pond.x+35,pond.y+12);g.scale(.68,.68);duck(0,0,Math.PI,0);g.restore();
  const trees=portrait?[[34,125,.8],[359,140,.95],[352,680,.8]]:[[65,152,1.1],[830,164,1.15],[820,520,1.05]];
  for(const [x,y,z] of trees)tree(x,y,z);
  const bx=portrait?280:680,by=portrait?547:396;
@@ -330,3 +387,4 @@ export function draw(state, level) {
   g.restore();
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
+

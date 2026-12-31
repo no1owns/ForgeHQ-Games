@@ -1,8 +1,8 @@
 // Responsive world camera: independent viewport, cursor-anchored zoom and bounds.
 // Uses standard Canvas 2D and Pointer Events; no runtime dependency.
-import {canvas} from './canvas.js?v=6.8';
-import {W,H} from './constants.js?v=6.8';
-import {state} from './state.js?v=6.8';
+import {canvas} from './canvas.js?v=6.9';
+import {W,H} from './constants.js?v=6.9';
+import {state} from './state.js?v=6.9';
 export const view={width:1000,height:680,dpr:1,base:1};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function scale(){return view.base*state.zoom;}
@@ -33,3 +33,4 @@ export function overview(){state.zoom=Math.min(view.width/W,view.height/H)/view.
 export function focus(x,y){state.zoom=Math.max(state.zoom,1);state.cam={x,y};bound();}
 export function frameConversation(x,y){state.extras.followCamera=false;state.zoom=Math.max(state.zoom,1.35);state.cam={x,y:y+view.height*.19/scale()};bound();}
 export function bindViewport(){new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();}
+

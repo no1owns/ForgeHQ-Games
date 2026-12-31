@@ -2,16 +2,16 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
-import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.8';
-import { canvas } from './canvas.js?v=6.8';
-import { W, H } from './constants.js?v=6.8';
-import { state } from './state.js?v=6.8';
-import { hud, solve, level, guideUpdate } from './engine.js?v=6.8';
-import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.8';
-import {boardFor,openBoard} from './activity-boards.js?v=6.8';
-import { beep, effect, conversation, stopConversation } from './audio.js?v=6.8';
+import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.9';
+import { canvas } from './canvas.js?v=6.9';
+import { W, H } from './constants.js?v=6.9';
+import { state } from './state.js?v=6.9';
+import { hud, solve, level, guideUpdate } from './engine.js?v=6.9';
+import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.9';
+import {boardFor,openBoard} from './activity-boards.js?v=6.9';
+import { beep, effect, conversation, stopConversation } from './audio.js?v=6.9';
 
-import {hit,nearest,hitDistance} from './hit-targets.js?v=6.8';
+import {hit,nearest,hitDistance} from './hit-targets.js?v=6.9';
 function worldPoint(e){return point(e.clientX,e.clientY);}
 
 function nearestPerson(p){return nearest(p,state.people,scale(),'person');}
@@ -76,8 +76,8 @@ function handlePointerUp(e){
   if(nearStep&&!rule?.collect&&!rule?.give&&level.questInteract?.({x:targetStep.x,y:targetStep.y},state,solve,hud)){state.extras.followCamera=true;state.player.tx=Math.max(25,Math.min(975,p.x+24));state.player.ty=Math.max(120,Math.min(645,p.y+24));effect('open',state.sound);return;}
   const target = nearestPerson(p);
   if (target) {
-    const conversation=level.interaction?.(target,state);
-    if(conversation){openConversation(conversation);return;}
+    const encounter=level.interaction?.(target,state);
+    if(encounter){openConversation(encounter);return;}
     const action = level.inviteAction(target, state);
     if (action.type === 'uninvite') {
       state.invited = state.invited.filter((i) => i !== target.id);
@@ -179,3 +179,4 @@ export function bindKeyboardInput() {
     state.keys = {};
   });
 }
+

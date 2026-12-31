@@ -3,11 +3,11 @@
 // lives here; render.js and characters.js only know generic primitives and
 // movement patterns. A second level would be a sibling file with the same
 // shape, swapped in by engine.js.
-import { line, poly, tree, bench, crate, stall, oval, duck, ripple, noticeboard, signpost, blanket } from '../render.js?v=6.8';
-import { W, H, ink, paper, sage, clay } from '../constants.js?v=6.8';
-import { ctx as g } from '../canvas.js?v=6.8';
-import {foliage,fence,planter,flowerPatch,bicycle,umbrella,shadow} from '../scenery.js?v=6.8';
-import { idleMotionScale } from '../motion.js?v=6.8';
+import { line, poly, tree, bench, crate, stall, oval, duck, reeds, ripple, noticeboard, signpost, blanket } from '../render.js?v=6.9';
+import { W, H, ink, paper, sage, clay } from '../constants.js?v=6.9';
+import { ctx as g } from '../canvas.js?v=6.9';
+import {foliage,fence,planter,flowerPatch,bicycle,umbrella,shadow} from '../scenery.js?v=6.9';
+import { idleMotionScale } from '../motion.js?v=6.9';
 
 // The duck's position is purely a function of time — no stored state
 // needed. An ellipse inscribed in the pond (center 155,165; pond radii
@@ -125,11 +125,8 @@ export function scenery(state) {
       line([[px-4,py-6],[px,py],[px+3,py-9]],'#777e64',.8);
     }
   }
-  // Pond edge: reeds and broken contour lines suggest a bank rather than a flat oval.
-  for(let i=0;i<12;i++){
-    const a=.15+i*.23, x=155+115*Math.cos(a), y=165+65*Math.sin(a);
-    line([[x-3,y+2],[x,y-8],[x+3,y+1]],'#858871',.9);
-  }
+  // Reeds follow the bank, with longer continuous strokes and fine pen echoes.
+  for(const [x,y,k,v] of [[60,136,.8,1],[90,112,.9,3],[142,102,.85,4],[199,108,.76,2],[248,132,.8,5],[262,188,.48,8]])reeds(x,y,k,v);
   for(const [x,y] of [[235,300],[520,440],[785,265],[905,300]]) oval(x+10,y+8,43,13,'#302f2911',null);
   line([[300, 75], [390, 58], [480, 75], [570, 57], [655, 75]]);
   for (let i = 0; i < 9; i++) {
@@ -246,3 +243,4 @@ export function hintText(state) {
   if (!state.extras.mediation) return 'All three connections made. One quiet moment still waits near the noticeboard, lower left.';
   return 'All three connections made.';
 }
+

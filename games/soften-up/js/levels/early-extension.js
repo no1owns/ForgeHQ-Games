@@ -1,7 +1,7 @@
 // Extra tasks layered onto the original scenes without replacing their mechanics.
-import {line,poly,oval,crate} from '../render.js?v=6.8';
-import {ctx as g} from '../canvas.js?v=6.8';
-import {paper,ink,sage} from '../constants.js?v=6.8';
+import {line,poly,oval,crate} from '../render.js?v=6.9';
+import {ctx as g} from '../canvas.js?v=6.9';
+import {paper,ink,sage} from '../constants.js?v=6.9';
 const q=(name,x,y,skill,cue,steps,reply,requires)=>({name,x,y,skill,cue,steps,reply,requires});
 const additions=[
  {props:[['Picnic blanket',485,600],['Noticeboard',195,470],['Tea stand',905,300]],tasks:[
@@ -35,3 +35,4 @@ export function extendLevel(base,index){
  scenery(state){base.scenery(state);if(index===2){const a=state.extras.earlyQuest;if(a?.i===0&&a.step===1){g.save();g.setLineDash([5,4]);oval(865,139,79,20,null,'#788965',2);g.restore();text('Tool shed · tap to enter',865,167);}}if(index===1){const water=state.extras.inventory?.includes('Water glass'),a=state.extras.earlyQuest;if(a?.i===0){const x=a.step===0?190:875,y=a.step===0?405:265;oval(x,y+12,45,22,null,'#788965',2);text(a.step===0?'Water station':water?'Place water here':'Visitor’s table',x,y+42);}if(state.done[offset]){oval(875,262,5,3,'#d4e3de',ink,.8);line([[870,262],[871,252],[879,252],[880,262]],ink,1);}}for(const [name,x,y] of d.props){if(state.extras.changes?.[name]){for(let i=0;i<Math.min(3,state.extras.changes[name]);i++)oval(x-12+i*11,y+6,4,3,sage,ink,.6);}}const s=step(state);for(const p of state.people.filter(p=>p.questIndex!==undefined)){if(available(state,p.questIndex)||state.done[offset+p.questIndex]){oval(p.x,p.y-49,12,10,paper,sage,1.5);text(state.done[offset+p.questIndex]?'✓':'?',p.x,p.y-45);}}if(s&&state.extras.guideTarget){const t=target(s[0],state);if(t){oval(t.x,t.y+8,43,19,null,'#788965',2);text(s[0],t.x,t.y+32);}}}
  };
 }
+
