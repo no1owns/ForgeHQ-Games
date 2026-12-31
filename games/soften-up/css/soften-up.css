@@ -204,3 +204,10 @@ body:has(#title:not([hidden])) #hud,body:has(#title:not([hidden])) #hint,body:ha
 /* Ink study: paper and dark ink match the canvas. UI remains crisp. */
 :root{--paper:#faf8f0;--ink:#25231f;color:var(--ink);background:var(--paper)}
 #title .title-lockup{background:radial-gradient(ellipse,#faf8f0 55%,#faf8f000 78%)}
+
+/* Activity input: one visible drag preview, stable selection and a whole-tray target. */
+.physical-source .physical-token.is-dragging{opacity:.32}
+.physical-zones.has-selection .physical-zone{cursor:pointer}
+.physical-zone.drop-target{outline:2px solid #647650;outline-offset:-2px;background:#d7e2c8}
+.physical-source .physical-token{cursor:grab;-webkit-user-select:none;-webkit-touch-callout:none}
+.drag-ghost{margin:0;min-width:0;max-width:none;box-sizing:border-box;cursor:grabbing;pointer-events:none!important}

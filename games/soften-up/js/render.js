@@ -2,11 +2,11 @@
 // shapes here (tree/bench/crate/stall) are reusable building blocks; WHERE
 // they're placed, and the rest of a specific scene's layout, is level
 // knowledge (see levels/gathering.js's scenery function).
-import {drawCarried} from './interiors.js?v=6.9';
-import { ctx as worldContext } from './canvas.js?v=6.9';
-import { W, H, ink, paper, sage, clay } from './constants.js?v=6.9';
-import {view,scale} from './camera.js?v=6.9';
-import { idleMotionScale } from './motion.js?v=6.9';
+import {drawCarried} from './interiors.js?v=6.10';
+import { ctx as worldContext } from './canvas.js?v=6.10';
+import { W, H, ink, paper, sage, clay } from './constants.js?v=6.10';
+import {view,scale} from './camera.js?v=6.10';
+import { idleMotionScale } from './motion.js?v=6.10';
 
 // Drawn ink: quiet, slightly bowed contours, one fine offset pen pass,
 // and open paper. No random noise: marks stay attached to moving objects.

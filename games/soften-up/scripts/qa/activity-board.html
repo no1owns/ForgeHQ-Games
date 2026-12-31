@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soften Up – Activity Board QA</title>
+<link rel="stylesheet" href="../../css/soften-up.css?v=6.10">
+<style>html,body{overflow:auto}main{height:auto;min-height:100dvh;max-width:600px;margin:auto;padding:12px}#choice.physical-activity{position:relative;inset:auto;transform:none;width:100%;max-height:none;margin-top:10px}#results{white-space:pre-wrap;font:12px/1.5 monospace}.qa-tools{display:flex;gap:8px;flex-wrap:wrap}</style>
+<main><h1>Activity board QA</h1><div class="qa-tools"><button id="run">Run regression tests</button><button id="manual">Reset manual board</button><button id="close">Close board</button></div>
+<pre id="results"></pre><section id="choice" class="physical-activity"><h2>Ren · Set the picnic</h2><div id="choice-options"></div><p id="choice-feedback" role="status"></p></section></main>
+<script type="module">
+import {boards,openBoard,closeBoard} from '../../js/activity-boards.js?v=6.10';
+const panel=document.querySelector('#choice'),wrap=document.querySelector('#choice-options'),feedback=document.querySelector('#choice-feedback'),results=document.querySelector('#results');
+const fixture=boards['The Gathering:100'];let saved=[],continues=0;
+const open=(initial=[])=>{panel.hidden=false;saved=[...initial];openBoard(fixture,wrap,feedback,()=>{continues++;feedback.textContent='Continued successfully.';},{placed:initial,onPlace:(_,placed)=>saved=placed});};
+const token=i=>wrap.querySelector('[data-item="'+i+'"]'),zone=z=>wrap.querySelector('[data-zone="'+z+'"]');
+const center=el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};};
+const evt=(target,type,p,id=41,extra={})=>target.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',isPrimary:true,button:0,buttons:type==='pointerup'?0:1,clientX:p.x,clientY:p.y,...extra}));
+const ghost=()=>document.querySelectorAll('.drag-ghost').length;
+const count=()=>Number(wrap.querySelector('progress').value);
+const dragStart=(i,z,id=41)=>{const t=token(i);evt(t,'pointerdown',center(t),id);evt(window,'pointermove',center(zone(z)),id);};
+const release=(z,id=41)=>evt(window,'pointerup',center(zone(z)),id);
+const assert=(ok,label)=>{if(!ok)throw Error(label);results.textContent+='PASS '+label+'\n';};
+document.querySelector('#manual').onclick=()=>{results.textContent='';continues=0;open();};
+document.querySelector('#close').onclick=()=>{closeBoard();panel.hidden=true;};
+document.querySelector('#run').onclick=async()=>{
+ results.textContent='';continues=0;
+ try{
+  open();dragStart(0,'Drinks');assert(ghost()===1,'one drag preview');release('Drinks');assert(count()===1&&ghost()===0&&!token(0),'Cup lands once; preview removed');
+  dragStart(1,'Drinks');release('Drinks');assert(count()===1&&ghost()===0&&!!token(1),'wrong tray leaves plate available');
+  zone('Food').querySelector('button').click();assert(count()===2&&!token(1),'tap selected plate onto correct tray');
+  dragStart(2,'Drinks');evt(window,'pointercancel',center(zone('Drinks')));assert(ghost()===0&&count()===2&&!token(2).classList.contains('is-dragging'),'pointer cancellation restores item');
+  dragStart(2,'Drinks');evt(token(3),'pointerdown',center(token(3)),42,{isPrimary:false});evt(window,'pointermove',center(zone('Food')),42,{isPrimary:false});evt(window,'pointerup',center(zone('Food')),42,{isPrimary:false});assert(ghost()===1&&count()===2,'second finger cannot steal active drag');
+  evt(token(2),'lostpointercapture',center(zone('Drinks')));assert(ghost()===0&&count()===2,'lost capture clears preview');
+  dragStart(2,'Drinks');window.dispatchEvent(new Event('blur'));assert(ghost()===0&&count()===2,'window blur clears preview');
+  dragStart(2,'Drinks');evt(window,'pointerup',{x:1,y:1});assert(ghost()===0&&count()===2,'release outside tray restores item');
+  dragStart(2,'Drinks');const resume=[...saved];closeBoard();panel.hidden=true;assert(ghost()===0,'closing mid-drag clears preview');
+  open(resume);assert(count()===2,'reopen preserves two completed placements');
+  dragStart(2,'Drinks');release('Drinks');token(3).click();zone('Food').querySelector('.physical-tray').click();assert(count()===4&&ghost()===0&&wrap.querySelectorAll('[data-placed]').length===4,'remaining two items complete via drag and full-tray tap');
+  wrap.querySelector('.board-finish').click();assert(continues===1,'Continue runs once');
+  open([0,1,2,3]);assert(!!wrap.querySelector('.board-finish'),'fully saved board can continue');
+  results.textContent+='\nAll regression checks passed.';
+ }catch(e){results.textContent+='FAIL '+e.message;console.error(e);}
+};
+open();
+</script></html>
