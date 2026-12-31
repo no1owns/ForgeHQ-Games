@@ -1,13 +1,14 @@
 // Entry point: wires DOM controls to the engine/input modules and starts
 // the game loop. Loaded as a module from index.html.
-import {bindViewport,zoomBy,overview,focus} from './camera.js?v=6.9';
-import {chapterArt} from './chapter-art.js?v=6.9';
-import { $ } from './dom.js?v=6.9';
-import { state } from './state.js?v=6.9';
-import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js?v=6.9';
-import {avatarOptions,avatarPreview} from './render.js?v=6.9';
-import { bindPointerInput, bindKeyboardInput, deliverCurrent } from './input.js?v=6.9';
-import { beep, setSound, setScene, stopConversation } from './audio.js?v=6.9';
+import {bindViewport,zoomBy,overview,focus} from './camera.js?v=6.10';
+import {chapterArt} from './chapter-art.js?v=6.10';
+import { $ } from './dom.js?v=6.10';
+import { state } from './state.js?v=6.10';
+import { reset, hud, loop, level, levelIndex, selectLevel, passport, startGuide, stopGuide, levels, clearChapter } from './engine.js?v=6.10';
+import {closeBoard} from './activity-boards.js?v=6.10';
+import {avatarOptions,avatarPreview} from './render.js?v=6.10';
+import { bindPointerInput, bindKeyboardInput, deliverCurrent } from './input.js?v=6.10';
+import { beep, setSound, setScene, stopConversation } from './audio.js?v=6.10';
 
 try{state.sound=localStorage.getItem('soften-up-sound')!=='off';}catch{state.sound=true;}
 $('sound').textContent=state.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(state.sound));
@@ -39,7 +40,7 @@ $('guide-skip').onclick=()=>stopGuide();
 $('tutorial').onclick=()=>{$('menu').close();selectLevel(0);start();startGuide(true);};
 $('end-passport').onclick=()=>{passport();$('passport-dialog').showModal();};
 $('passport-close').onclick=()=>$('passport-dialog').close();
-$('choice-close').onclick=()=>{$('choice').hidden=true;stopConversation();};
+$('choice-close').onclick=()=>{closeBoard();$('choice').hidden=true;stopConversation();};
 $('play').onclick = start;
 $('again').onclick = ()=>{clearChapter();start();};
 $('reset').onclick = ()=>{$('menu').close();clearChapter();start();};

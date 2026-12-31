@@ -2,16 +2,16 @@
 // Owns the generic "find the nearest person, toggle invited" mechanism and
 // the pan-drag/world-coordinate math; defers to the active level for
 // whether a given person/tap should actually do anything right now.
-import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.9';
-import { canvas } from './canvas.js?v=6.9';
-import { W, H } from './constants.js?v=6.9';
-import { state } from './state.js?v=6.9';
-import { hud, solve, level, guideUpdate } from './engine.js?v=6.9';
-import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.9';
-import {boardFor,openBoard} from './activity-boards.js?v=6.9';
-import { beep, effect, conversation, stopConversation } from './audio.js?v=6.9';
+import {point,scale,bound,zoomAt,frameConversation,focus} from './camera.js?v=6.10';
+import { canvas } from './canvas.js?v=6.10';
+import { W, H } from './constants.js?v=6.10';
+import { state } from './state.js?v=6.10';
+import { hud, solve, level, guideUpdate } from './engine.js?v=6.10';
+import {roomAt,openRoom,activeDelivery,hasItems,giveItems,renderBag} from './interiors.js?v=6.10';
+import {boardFor,openBoard,closeBoard} from './activity-boards.js?v=6.10';
+import { beep, effect, conversation, stopConversation } from './audio.js?v=6.10';
 
-import {hit,nearest,hitDistance} from './hit-targets.js?v=6.9';
+import {hit,nearest,hitDistance} from './hit-targets.js?v=6.10';
 function worldPoint(e){return point(e.clientX,e.clientY);}
 
 function nearestPerson(p){return nearest(p,state.people,scale(),'person');}
@@ -108,6 +108,7 @@ export function deliverCurrent(){
  state.pendingArrival=()=>{if(!hasItems(state,rule.give))return;if(!level.questInteract({x:target.x,y:target.y},state,solve,hud))return;giveItems(state,rule.give);(state.extras.handoffs??=[]).push({x:target.x,y:target.y,items:rule.give});renderBag(state,hud);hud(rule.recipient+' received '+rule.give.join(' and ')+'.');effect('solve',state.sound);};
 }
 function openConversation(p){
+ closeBoard();
  document.getElementById('choice').classList.remove('physical-activity');
  frameConversation(p.x,p.y);
  conversation(p.name,p.cue,state.sound);

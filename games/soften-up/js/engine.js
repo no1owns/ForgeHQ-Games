@@ -2,18 +2,19 @@
 // wires DOM events to the functions exported here; nothing in here touches
 // the DOM except the HUD text/marks and the end screen, which are the
 // game's actual status display, not input.
-import {stamps,readStamps,writeStamps,stampArt,skillStamps} from './achievements.js?v=6.9';
-import {bound,focus} from './camera.js?v=6.9';
-import { state } from './state.js?v=6.9';
-import { $ } from './dom.js?v=6.9';
-import { effect } from './audio.js?v=6.9';
-import {closeRoom,renderBag,activeDelivery,hasItems} from './interiors.js?v=6.9';
-import { draw } from './render.js?v=6.9';
-import { go, updatePeople } from './characters.js?v=6.9';
-import * as gathering from './levels/gathering.js?v=6.9';
-import {cafe,garden} from './levels/scenarios.js?v=6.9';
-import {newLevels} from './levels/chapters.js?v=6.9';
-import {extendLevel} from './levels/early-extension.js?v=6.9';
+import {stamps,readStamps,writeStamps,stampArt,skillStamps} from './achievements.js?v=6.10';
+import {bound,focus} from './camera.js?v=6.10';
+import { state } from './state.js?v=6.10';
+import { $ } from './dom.js?v=6.10';
+import { effect } from './audio.js?v=6.10';
+import {closeRoom,renderBag,activeDelivery,hasItems} from './interiors.js?v=6.10';
+import {closeBoard} from './activity-boards.js?v=6.10';
+import { draw } from './render.js?v=6.10';
+import { go, updatePeople } from './characters.js?v=6.10';
+import * as gathering from './levels/gathering.js?v=6.10';
+import {cafe,garden} from './levels/scenarios.js?v=6.10';
+import {newLevels} from './levels/chapters.js?v=6.10';
+import {extendLevel} from './levels/early-extension.js?v=6.10';
 export const levels=[...[{...gathering,SKILLS:['Empathy & inclusion','Collaboration','Problem solving']},cafe,garden].map(extendLevel),...newLevels];
 const chapterIds=['park','cafe','garden',...newLevels.map(l=>l.id)];
 export let level=levels[0];
@@ -97,7 +98,7 @@ export function guideUpdate(){
  $('guide').hidden=false;
 }
 export function reset() {
-  run++;state.pendingArrival=null;closeRoom();
+  run++;state.pendingArrival=null;closeBoard();closeRoom();
   stopGuide(false);
   $('stamp-toast').hidden=true;clearTimeout(toastTimer);
   $('choice').hidden=true;

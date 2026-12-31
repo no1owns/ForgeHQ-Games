@@ -25,10 +25,19 @@ export const boards={
  'The Neighborhood Fair:6':{title:'Share the stage',mode:'match',items:[['Children’s choir · early','First slot'],['Band · later','Second slot'],['Sound check','Before both']],zones:['Second slot','Before both','First slot']}
 };
 export function boardFor(level,p){return boards[level.NAME+':'+p.id];}
-// Keep physical objects visible in their destination. Pointer dragging works
-// with touch and mouse; select/place remains available for keyboard users.
+// One board owns one drag. Dispose it whenever a conversation is replaced,
+// closed, or a chapter resets. No body-level clone can outlive the activity.
+let disposeActiveBoard=null;
+export function closeBoard(){
+ disposeActiveBoard?.();
+ disposeActiveBoard=null;
+ document.querySelectorAll('.drag-ghost').forEach(el=>el.remove());
+}
 export function openBoard(board,wrap,feedback,done,options={}){
- const placed=new Set(options.placed||[]);let selected=-1,drag=null,finished=false;
+ closeBoard();
+ const placed=new Set((options.placed||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<board.items.length));
+ let selected=-1,drag=null,finished=false,disposed=false,ignoreClick=-1;
+ const listeners=new AbortController(), signal=listeners.signal;
  const order=board.items.map((_,i)=>i).sort((a,b)=>((a*7+3)%11)-((b*7+3)%11));if(order.length>1&&order.every((v,i)=>v===i))order.reverse();
  const instructions=document.createElement('p');instructions.className='order-instruction';instructions.textContent=board.mode==='sequence'?'Build the plan in order.':'Drag each object to its destination, or select it and tap a destination.';
  const meter=document.createElement('div');meter.className='board-meter';const progress=document.createElement('progress');progress.max=board.items.length;progress.setAttribute('aria-label','Activity progress');const count=document.createElement('span');meter.append(progress,count);
@@ -43,21 +52,128 @@ export function openBoard(board,wrap,feedback,done,options={}){
   else body='<path d="M9 14L37 10 44 36 17 42Z" fill="#e2d2b5" stroke="#514d3e" stroke-width="1.6"/><path d="M16 20l18-3m-16 9 17-3m-15 9 11-2" stroke="#9a8a70" stroke-width="1.1"/>';
   return '<svg viewBox="0 0 52 48" aria-hidden="true">'+body+'</svg>';
  };
- function token(i,interactive){const b=document.createElement(interactive?'button':'span');b.className='physical-token'+(interactive?'':' placed');b.innerHTML=art(i);const t=document.createElement('span');t.textContent=name(i);b.append(t);if(options.status?.[i]){const s=document.createElement('small');s.textContent=options.status[i];b.append(s);}if(interactive){b.type='button';b.dataset.item=String(i);b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(board.mode==='sequence')choose(i);else{selected=i;render();source.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});}};if(board.mode!=='sequence')b.onpointerdown=e=>{if(e.button!==0)return;drag={i,x:e.clientX,y:e.clientY,el:b,ghost:null};b.setPointerCapture(e.pointerId);};}return b;}
- function choose(i,z,from){if(finished||placed.has(i)||!Number.isInteger(i)||i<0||i>=board.items.length)return;
-  if(board.mode==='sequence'?i!==placed.size:board.items[i][1]!==z){say(board.mode==='sequence'?'Think about what needs to happen first.':'That object belongs somewhere else. Try again.');render();return;}
-  const start=from||source.querySelector('[data-item="'+i+'"]')?.getBoundingClientRect();placed.add(i);selected=-1;options.onPlace?.(i,[...placed]);say('Nice work. '+placed.size+' of '+board.items.length+' done.');render();
-  const end=zones.querySelector('[data-placed="'+i+'"]');if(start&&end&&end.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const r=end.getBoundingClientRect();end.animate([{transform:'translate('+(start.left-r.left)+'px,'+(start.top-r.top)+'px)',opacity:.6},{transform:'translate(0,0)',opacity:1}],{duration:320,easing:'ease-out'});}
-  if(placed.size===board.items.length){finished=true;say(options.completeText||'All in place.');const b=document.createElement('button');b.className='board-finish';b.textContent='Continue';b.onclick=done;wrap.append(b);b.focus({preventScroll:true});}
+ function token(i,interactive){
+  const b=document.createElement(interactive?'button':'span');b.className='physical-token'+(interactive?'':' placed');b.innerHTML=art(i);
+  const t=document.createElement('span');t.textContent=name(i);b.append(t);
+  if(options.status?.[i]){const status=document.createElement('small');status.textContent=options.status[i];b.append(status);}
+  if(interactive){
+   b.type='button';b.dataset.item=String(i);b.setAttribute('aria-pressed',String(selected===i));
+   b.onclick=e=>{
+    if(disposed||finished||drag)return;
+    if(ignoreClick===i&&e.detail!==0){ignoreClick=-1;return;}
+    if(board.mode==='sequence')choose(i);
+    else{select(i);say('Now choose a destination.');}
+   };
+   if(board.mode!=='sequence'){
+    b.onpointerdown=e=>{
+     if(disposed||finished||drag||e.button!==0||e.isPrimary===false)return;
+     ignoreClick=-1;
+     drag={id:e.pointerId,i,x:e.clientX,y:e.clientY,el:b,ghost:null};
+     // Touch has implicit capture; explicitly capture mouse when supported.
+     // Document listeners also handle browsers that reject capture.
+     try{b.setPointerCapture(e.pointerId);}catch{}
+    };
+    b.onlostpointercapture=e=>{if(drag?.id===e.pointerId&&drag.el===b)cancelDrag();};
+   }
+  }
+  return b;
  }
- function render(){source.replaceChildren();zones.replaceChildren();progress.value=placed.size;count.textContent=placed.size+' / '+board.items.length;
+ function select(i){
+  selected=i;
+  for(const el of source.querySelectorAll('[data-item]'))el.setAttribute('aria-pressed',String(Number(el.dataset.item)===i));
+  zones.classList.toggle('has-selection',selected>=0);
+ }
+ function zoneAt(x,y){const z=document.elementFromPoint(x,y)?.closest('[data-zone]');return z&&zones.contains(z)?z:null;}
+ function clearHighlights(){for(const z of zones.querySelectorAll('.drop-target'))z.classList.remove('drop-target');}
+ function cancelDrag(){
+  const d=drag;drag=null;
+  clearHighlights();
+  if(!d)return;
+  if(d.ghost)ignoreClick=d.i;
+  d.ghost?.remove();d.el.classList.remove('is-dragging');
+  try{if(d.el.hasPointerCapture(d.id))d.el.releasePointerCapture(d.id);}catch{}
+ }
+ function choose(i,z){
+  if(disposed||finished||placed.has(i)||!Number.isInteger(i)||i<0||i>=board.items.length)return;
+  if(board.mode==='sequence'?i!==placed.size:board.items[i][1]!==z){
+   say(board.mode==='sequence'?'Think about what needs to happen first.':'That object belongs somewhere else. Try another destination.');return;
+  }
+  cancelDrag();placed.add(i);selected=-1;options.onPlace?.(i,[...placed]);
+  say('Nice work. '+placed.size+' of '+board.items.length+' done.');render();
+  if(placed.size===board.items.length){
+   finished=true;say(options.completeText||'All in place.');finishButton();
+  }else{
+   // Keyboard users can continue with the next item after the source reflows.
+   source.querySelector('button')?.focus({preventScroll:true});
+  }
+ }
+ function finishButton(){
+  const b=document.createElement('button');b.className='board-finish';b.type='button';b.textContent='Continue';
+  b.onclick=()=>{if(disposed)return;closeBoard();done();};wrap.append(b);b.focus({preventScroll:true});
+ }
+ function render(){
+  cancelDrag();source.replaceChildren();zones.replaceChildren();
+  progress.value=placed.size;count.textContent=placed.size+' / '+board.items.length;
   for(const i of order)if(!placed.has(i))source.append(token(i,true));
   if(!source.children.length){const p=document.createElement('p');p.textContent='Everything is in place.';source.append(p);}
   const labels=board.mode==='sequence'?['Your plan']:board.zones;
-  for(const z of labels){const zone=document.createElement('div');zone.className='physical-zone';zone.dataset.zone=z;const heading=document.createElement('button');heading.type='button';heading.className='zone-label';heading.textContent=z; if(board.orders?.[z]){const order=document.createElement('small');order.textContent=board.orders[z];heading.append(order);}heading.onclick=()=>{if(board.mode==='sequence')return;if(selected<0)say('Choose an object first.');else choose(selected,z);};if(board.mode==='sequence')heading.disabled=true;zone.append(heading);const tray=document.createElement('div');tray.className='physical-tray';for(const i of placed)if(board.mode==='sequence'||board.items[i][1]===z){const b=token(i,false);b.dataset.placed=String(i);tray.append(b);}zone.append(tray);zones.append(zone);}
+  for(const z of labels){
+   const zone=document.createElement('div');zone.className='physical-zone';zone.dataset.zone=z;
+   const heading=document.createElement('button');heading.type='button';heading.className='zone-label';heading.textContent=z;
+   if(board.orders?.[z]){const order=document.createElement('small');order.textContent=board.orders[z];heading.append(order);}
+   if(board.mode==='sequence')heading.disabled=true;
+   else zone.onclick=()=>{if(drag)return;if(selected<0)say('Choose an object first.');else choose(selected,z);};
+   zone.append(heading);
+   const tray=document.createElement('div');tray.className='physical-tray';
+   for(const i of placed)if(board.mode==='sequence'||board.items[i][1]===z){const b=token(i,false);b.dataset.placed=String(i);tray.append(b);}
+   zone.append(tray);zones.append(zone);
+  }
+  select(selected);
  }
- source.onpointermove=e=>{if(!drag)return;const d=drag;if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7){d.ghost=d.el.cloneNode(true);d.ghost.classList.add('drag-ghost');document.body.append(d.ghost);d.el.style.opacity='.35';}if(d.ghost){d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';}};
- source.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;if(!d.ghost)return;const from=d.ghost.getBoundingClientRect();d.ghost.remove();d.el.style.opacity='';const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-zone]');d.el.onclick=null;if(z&&zones.contains(z)){choose(d.i,z.dataset.zone,from);}else{say('Move the object onto a tray.');render();}};
- source.onpointercancel=()=>{if(drag){drag.ghost?.remove();drag.el.style.opacity='';drag=null;}};
- render();if(placed.size===board.items.length){finished=true;const b=document.createElement('button');b.textContent='Continue';b.onclick=done;wrap.append(b);}
+ function pointerMove(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(e.pointerType==='mouse'&&e.buttons===0){cancelDrag();return;}
+  const d=drag;
+  if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7){
+   // Use a non-interactive representation, never a duplicate button.
+   d.ghost=token(d.i,false);d.ghost.className='physical-token drag-ghost';
+   d.ghost.setAttribute('aria-hidden','true');const rect=d.el.getBoundingClientRect();
+   d.ghost.style.width=rect.width+'px';d.ghost.style.height=rect.height+'px';
+   document.body.append(d.ghost);d.el.classList.add('is-dragging');select(d.i);
+  }
+  if(d.ghost){
+   e.preventDefault();
+   d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
+   const target=zoneAt(e.clientX,e.clientY);clearHighlights();target?.classList.add('drop-target');
+  }
+ }
+ function pointerUp(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag,wasDragging=!!d.ghost||Math.hypot(e.clientX-d.x,e.clientY-d.y)>7;
+  // Resolve the destination before releasing capture, then always clean up.
+  const target=wasDragging?zoneAt(e.clientX,e.clientY):null;
+  cancelDrag();
+  if(!wasDragging)return; // Native click selects a tap or mouse click.
+  ignoreClick=d.i;select(d.i);e.preventDefault();
+  if(target)choose(d.i,target.dataset.zone);
+  else say('Drop onto a destination, or tap a tray to place the selected object.');
+ }
+ function pointerCancel(e){if(drag?.id===e.pointerId)cancelDrag();}
+ // Browsers may synthesize a click after a captured pointerup. Suppress only
+ // that click; the next real press resets the guard and keyboard clicks pass.
+ window.addEventListener('pointerdown',()=>{if(!drag)ignoreClick=-1;},{capture:true,signal});
+ window.addEventListener('click',e=>{if(ignoreClick!==-1&&e.detail!==0&&wrap.contains(e.target)){ignoreClick=-1;e.preventDefault();e.stopImmediatePropagation();}},{capture:true,signal});
+ window.addEventListener('pointermove',pointerMove,{capture:true,passive:false,signal});
+ window.addEventListener('pointerup',pointerUp,{capture:true,signal});
+ window.addEventListener('pointercancel',pointerCancel,{capture:true,signal});
+ window.addEventListener('blur',cancelDrag,{signal});
+ window.addEventListener('pagehide',cancelDrag,{signal});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){cancelDrag();say('Drag cancelled. Choose an object to try again.');}},{signal});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag();},{signal});
+ // A new board or any external DOM removal must also cancel an in-flight drag.
+ const observer=new MutationObserver(()=>{if(!source.isConnected||wrap.closest('[hidden]'))closeBoard();});
+ observer.observe(wrap,{childList:true});
+ const panel=wrap.closest('#choice');if(panel)observer.observe(panel,{attributes:true,attributeFilter:['hidden']});
+ disposeActiveBoard=()=>{disposed=true;listeners.abort();observer.disconnect();cancelDrag();};
+ render();if(placed.size===board.items.length){finished=true;say(options.completeText||'All in place.');finishButton();}
 }
