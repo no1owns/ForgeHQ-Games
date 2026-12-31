@@ -1,7 +1,7 @@
-import {line,poly,oval,tree,bench,stall,crate,duck} from '../render.js?v=6.8';
-import {foliage,fence,planter,flowerPatch,bicycle,umbrella,building,wheelbarrow,wateringCan,paving,steam} from '../scenery.js?v=6.8';
-import {ctx as g} from '../canvas.js?v=6.8';
-import {paper,ink,sage} from '../constants.js?v=6.8';
+import {line,poly,oval,tree,bench,stall,crate,duck} from '../render.js?v=6.9';
+import {foliage,fence,planter,flowerPatch,bicycle,umbrella,building,wheelbarrow,wateringCan,paving,steam} from '../scenery.js?v=6.9';
+import {ctx as g} from '../canvas.js?v=6.9';
+import {paper,ink,sage} from '../constants.js?v=6.9';
 
 const scenarios = [
  {name:'The Busy Café',intro:'The picnic crowd has come for tea. Jo could use a hand before the kettle gives up!',skills:['Active listening','Clear communication','Adaptability'],people:[
@@ -14,7 +14,22 @@ const scenarios = [
  {x:775,y:340,name:'Mabel',cue:'I want tomatoes. My neighbor wants flowers. Surely this little patch has room for both?',choices:['Could we plant tomatoes and flowers together?','Choose a winner immediately','Avoid the conversation'],correct:0,feedback:'Mabel: Tomatoes AND flowers. The bees will be delighted.',target:[790,390]}]}
 ];
 function label(t,x,y,size=13){g.font=size+'px Georgia';g.fillStyle=ink;g.textAlign='center';g.fillText(t,x,y);}
-function bed(x,y){oval(x+10,y+12,92,23,'#302f2912',null);poly([[x-85,y],[x+50,y-42],[x+85,y-12],[x-50,y+30]],'#d9dac5');poly([[x-85,y],[x-50,y+30],[x-50,y+42],[x-85,y+12]],'#c8c0a9');poly([[x-50,y+30],[x+85,y-12],[x+85,y],[x-50,y+42]],'#e7ddc6');for(let i=0;i<5;i++){let a=x-50+i*26,b=y-i*7;line([[a-7,b-10],[a,b],[a+7,b-12]],'#617257',2);oval(a-5,b-8,5,3,sage,ink,.7);oval(a+5,b-10,5,3,sage,ink,.7);}}
+function bed(x,y){
+ oval(x+10,y+12,92,23,'#302f2912',null);
+ poly([[x-85,y],[x+50,y-42],[x+85,y-12],[x-50,y+30]],'#e2dfc8');
+ poly([[x-85,y],[x-50,y+30],[x-50,y+42],[x-85,y+12]],'#c8c0a9');
+ poly([[x-50,y+30],[x+85,y-12],[x+85,y],[x-50,y+42]],'#e7ddc6');
+ line([[x-45,y+34],[x+15,y+16],[x+80,y-4]],'#786f5d',.8);
+ for(let i=0;i<7;i++){
+  const a=x-60+i*20,b=y-4-i*5+(i%2)*13,h=10+(i*7+Math.round(x))%10;
+  g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(a-3,b-h*.5,a+1,b-h);g.strokeStyle=ink;g.lineWidth=1.15;g.stroke();
+  for(const k of [-1,1]){
+   g.beginPath();g.moveTo(a,b-h*.4);g.quadraticCurveTo(a+k*13,b-h*1.2,a+k*10,b-h*.8);g.quadraticCurveTo(a+k*6,b-h*.25,a,b-h*.4);
+   g.fillStyle='#b9c3a0';g.fill();g.strokeStyle=ink;g.lineWidth=.7;g.stroke();
+  }
+  line([[a-9,b+3],[a-3,b+2]],'#847961',.6);
+ }
+}
 function table(x,y){oval(x+8,y+16,42,12,'#302f2915',null);line([[x-23,y],[x-23,y+30]],ink,2);line([[x+23,y],[x+23,y+30]],ink,2);oval(x,y,39,20,'#e7dcc5',ink);oval(x-8,y-4,7,5,paper,ink,1);oval(x+12,y+4,6,4,paper,ink,1);}
 function dog(x,y){
  oval(x,y+9,29,7,'#302f2912',null);g.save();g.translate(x,y);
@@ -79,3 +94,4 @@ export function makeLevel(index){
 }
 export const cafe=makeLevel(0);
 export const garden=makeLevel(1);
+
